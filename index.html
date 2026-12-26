@@ -1440,8 +1440,14 @@
     <!-- ==================== МОДАЛКА 1: ФОРЗАЦ ТЕТРАДИ ==================== -->
     <div id="modalCover" class="modal-backdrop" onclick="closeOnBackdrop(event, 'modalCover')">
       <div class="comic-card w-full max-h-[88%] flex flex-col p-4 overflow-hidden">
-        <div class="flex items-center justify-between gap-2 mb-2">
+        <div class="flex items-center justify-between gap-2 mb-2 shrink-0">
           <div class="min-w-0">
+            <h3 class="text-base font-black leading-tight">Выбор тренировки</h3>
+            <p id="tasksStatusLine" class="text-[10px] font-bold opacity-70 truncate">Загрузка базы...</p>
+          </div>
+          <button onclick="closeModal('modalCover')" class="comic-btn bg-[#F4E6CC] w-8 h-8 flex items-center justify-center text-xs font-black shrink-0">✕</button>
+        </div>
+
         <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#1C2B3E] border-2 border-[#241C15] mb-2 shrink-0">
           <button id="scopeProfileBtn" onclick="setCoverScope('profile')" class="py-1.5 rounded-lg text-xs font-black bg-[#FDF6E7] text-[#241C15] transition">Мой профиль</button>
           <button id="scopeAllBtn" onclick="setCoverScope('all')" class="py-1.5 rounded-lg text-xs font-black text-[#FDF6E7] transition">Все задачи базы</button>
@@ -1465,7 +1471,7 @@
           <button id="tabBuilder" onclick="setCoverMode('builder')" class="comic-btn py-1.5 text-xs font-black bg-[#FDF6E7] text-[#241C15]">Сборщик</button>
         </div>
 
-        <div id="coverBody" class="flex-1 overflow-y-auto no-scrollbar mb-3"></div>
+        <div id="coverBody" class="flex-1 min-h-0 overflow-y-auto no-scrollbar mb-3"></div>
 
         <button onclick="startNotebookSession()" class="comic-btn w-full py-3 text-sm font-black bg-[#225D49] text-[#FDF6E7] shrink-0">
           Открыть тетрадь и решать →
@@ -2280,61 +2286,6 @@
       }
     }
 
-    async function probeAssets() {
-      const foundMp4 = [];
-      const poolHost = document.getElementById("videoPreloadPool");
-      const pref = getAssetPrefix();
-      const keys = Object.keys(TRANS_MEDIA);
-
-      await Promise.all(keys.map(async (key) => {
-        const mp4Name = pref + TRANS_MEDIA[key].mp4;
-        const kfName = pref + TRANS_MEDIA[key].kf;
-        const poolKey = pref + key;
-
-        try {
-          const headRes = await fetchWithTimeout("./" + mp4Name, { method: "HEAD" }, 2000);
-          if (headRes.ok && (headRes.headers.get("content-type") || "").includes("video")) {
-            foundMp4.push(mp4Name);
-            if (key === "notebook" && !videoPool[poolKey]) {
-              const res = await fetchWithTimeout("./" + mp4Name, {}, 6000);
-              if (res.ok) {
-                const blob = await res.blob();
-                const vid = document.createElement("video");
-                vid.src = URL.createObjectURL(blob);
-                vid.muted = true;
-                vid.playsInline = true;
-                vid.preload = "auto";
-                vid.className = "trans-video-el";
-                poolHost.appendChild(vid);
-                videoPool[poolKey] = vid;
-              }
-            } else if (!videoPool[poolKey]) {
-              const vid = document.createElement("video");
-              vid.src = "./" + mp4Name;
-              vid.muted = true;
-              vid.playsInline = true;
-              vid.preload = "metadata";
-              vid.className = "trans-video-el";
-              poolHost.appendChild(vid);
-              videoPool[poolKey] = vid;
-            }
-          }
-        } catch (e) {}
-
-        try {
-          const imgRes = await fetchWithTimeout("./" + kfName, { method: "HEAD" }, 1800);
-          if (imgRes.ok) keyframeAvail[poolKey] = "./" + kfName;
-        } catch (e) {}
-      }));
-
-      const statusEl = document.getElementById("videoProbeStatus");
-      if (statusEl) {
-        statusEl.textContent = foundMp4.length
-          ? `Вшито видео (${foundMp4.length}): ${foundMp4.join(", ")}`
-          : "Видео-переходы не найдены — активен 3D-зум комнаты. Залей trans_notebook.mp4 в корень репозитория.";
-      }
-    }
-
     function triggerAction(action, cx = 50, cy = 50) {
       haptic("light");
       let transKey = action;
@@ -2934,6 +2885,12 @@
       coverYear = yr;
       selectedKims.clear();
       selectedVariant = "random";
+      SFX.penClick();
+      renderCover();
+    }
+
+    function setCoverMode(mode) {
+      coverMode = mode;
       SFX.penClick();
       renderCover();
     }
@@ -5331,7 +5288,7 @@
         const c = document.getElementById("drawBoardCanvas");
         if (c) dbHistory.push(c.toDataURL());
       });
-      setTimeout(() => probeAssets(), 1200);
+      setTimeout(() => probeAssets(), 300);
     });
   </script>
 </body>
