@@ -641,6 +641,162 @@
       border-color: var(--ink);
     }
 
+    /* ==================== НОВЫЕ ИГРОВЫЕ ФИШКИ (FEVER, БЛИЦ, КОНФЕТТИ) ==================== */
+    .notebook-sheet.fever-mode {
+      border-color: #F5A623;
+      box-shadow: 0 0 0 3px #241C15, 0 0 24px rgba(245, 166, 35, 0.85);
+      animation: feverPulse 1.4s ease-in-out infinite;
+    }
+
+    @keyframes feverPulse {
+      0%, 100% { box-shadow: 0 0 0 3px #241C15, 0 0 16px rgba(245, 166, 35, 0.7); }
+      50% { box-shadow: 0 0 0 3px #241C15, 0 0 30px rgba(245, 166, 35, 1); }
+    }
+
+    .float-reward {
+      position: absolute;
+      left: 50%;
+      top: 48%;
+      transform: translate(-50%, 0);
+      font-family: 'Rubik', sans-serif;
+      font-weight: 900;
+      font-size: 20px;
+      pointer-events: none;
+      z-index: 65;
+      text-shadow: -1.5px -1.5px 0 #241C15, 1.5px -1.5px 0 #241C15, -1.5px 1.5px 0 #241C15, 1.5px 1.5px 0 #241C15;
+      animation: floatUpFade 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes floatUpFade {
+      0% { transform: translate(-50%, 10px) scale(0.7); opacity: 0; }
+      20% { transform: translate(-50%, -10px) scale(1.15); opacity: 1; }
+      100% { transform: translate(-50%, -78px) scale(1); opacity: 0; }
+    }
+
+    .confetti-piece {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border: 1.5px solid #241C15;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 64;
+      animation: confettiFall 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(0.5); opacity: 0; }
+    }
+
+    .blitz-bar-wrap {
+      width: 100%;
+      height: 7px;
+      background: rgba(36, 28, 21, 0.16);
+      border: 1.5px solid #241C15;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .blitz-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #DF4B3B, #F5A623, #225D49);
+      transition: width 0.4s linear;
+    }
+
+    /* ==================== СЮЖЕТ: ПРОЛЕТАЮЩИЕ СПОЙЛЕРЫ И НОВЕЛЛА ==================== */
+    .spoiler-banner {
+      position: absolute;
+      top: 52px;
+      left: 10px;
+      right: 10px;
+      z-index: 70;
+      background: #1C2B3E;
+      color: #FDF6E7;
+      border: 2.5px solid #241C15;
+      border-radius: 16px;
+      box-shadow: 4px 4px 0 #241C15;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      transform: translateY(-130%);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+
+    .spoiler-banner.show {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .spoiler-banner.unlock-glow {
+      background: #F5A623;
+      color: #241C15;
+      cursor: pointer;
+    }
+
+    .story-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: #1C2B3E;
+      color: #FDF6E7;
+      border: 2px solid #241C15;
+      border-radius: 11px;
+      padding: 4px 9px;
+      margin-bottom: 6px;
+      font-size: 10px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .story-strip.ready {
+      background: #F5A623;
+      color: #241C15;
+      animation: pulseDot 1.6s infinite;
+    }
+
+    .vn-stage {
+      position: relative;
+      height: 175px;
+      border: 2.5px solid #241C15;
+      border-radius: 16px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #1C2B3E 0%, #2D4059 100%);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .vn-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.45;
+      filter: blur(1.5px);
+    }
+
+    .vn-sprite {
+      position: relative;
+      z-index: 2;
+      height: 158px;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 0 rgba(36, 28, 21, 0.55));
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .vn-sprite.pop {
+      transform: scale(1.06) translateY(-4px);
+    }
+
     /* Скрытие скроллбаров для аккуратности */
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -756,11 +912,17 @@
       <div id="roomBubble" class="speech-bubble" style="left: 16%; top: 14%;">
         Тыкни на тетрадку — разберём пару задач!
       </div>
+
+      <!-- Компактная кнопка сюжета в комнате -->
+      <button id="roomStoryPill" onclick="openNextAvailableChapter()" class="comic-btn absolute left-3 top-14 z-20 flex items-center gap-1.5 px-2.5 py-1.5 bg-[#1C2B3E] text-[#FDF6E7] text-[11px] font-black">
+        <span>🎬</span>
+        <span id="roomStoryPillText">Глава 1: Петля 29 мая</span>
+      </button>
     </main>
 
     <!-- ==================== ЭКРАН 2: ПУТЬ ==================== -->
     <section id="screenRoadmap" class="hidden flex-1 overflow-y-auto px-4 py-4 bg-[#EED9B7]">
-      <div class="comic-card p-4 mb-4">
+      <div class="comic-card p-4 mb-3">
         <div class="flex items-center justify-between mb-2">
           <div>
             <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#225D49]">Прогресс до экзамена</p>
@@ -776,7 +938,32 @@
         </div>
       </div>
 
-      <div id="roadmapList" class="flex flex-col gap-2.5 pb-4"></div>
+      <!-- Ежедневные квесты -->
+      <div class="comic-card p-3.5 mb-3">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-sm font-black">🏆 Дейлики на сегодня</h3>
+          <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-lg bg-[#FFF3D1] border border-[#241C15]">+монеты</span>
+        </div>
+        <div id="dailyQuestsList" class="flex flex-col gap-2"></div>
+      </div>
+
+      <!-- Сюжетные главы -->
+      <div class="comic-card p-3.5 mb-3">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-sm font-black">🎬 Сюжет: «Петля 29 мая»</h3>
+          <span id="storyProgressBadge" class="text-[10px] font-black uppercase px-2 py-0.5 rounded-lg bg-[#1C2B3E] text-[#F5A623] border border-[#241C15]">1 / 4</span>
+        </div>
+        <div id="storyChaptersList" class="flex flex-col gap-2"></div>
+      </div>
+
+      <!-- Живая статистика по номерам КИМ -->
+      <div class="comic-card p-3.5 mb-4">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-sm font-black">📊 Владение номерами КИМ</h3>
+          <span id="roadmapSolvedCount" class="text-[10px] font-black opacity-70">Решено: 0</span>
+        </div>
+        <div id="roadmapList" class="flex flex-col gap-2"></div>
+      </div>
     </section>
 
     <!-- ==================== НИЖНЯЯ НАВИГАЦИЯ ==================== -->
@@ -837,11 +1024,18 @@
           <button id="scopeAllBtn" onclick="setCoverScope('all')" class="py-1.5 rounded-lg text-xs font-black text-[#FDF6E7] transition">Все задачи базы</button>
         </div>
 
-        <!-- 3 режима: Пробник / По номерам / Конструктор -->
-        <div class="grid grid-cols-3 gap-1.5 mb-2.5">
-          <button id="tabProbnik" onclick="setCoverMode('probnik')" class="comic-btn py-2 text-xs font-black bg-[#F5A623] text-[#241C15]">📝 Пробник</button>
-          <button id="tabByKim" onclick="setCoverMode('kim')" class="comic-btn py-2 text-xs font-black bg-[#FDF6E7] text-[#241C15]">🎯 По номерам</button>
-          <button id="tabBuilder" onclick="setCoverMode('builder')" class="comic-btn py-2 text-xs font-black bg-[#FDF6E7] text-[#241C15]">🛠 Конструктор</button>
+        <!-- Кнопка работы над ошибками (показывается, если есть ошибки) -->
+        <button id="btnMistakesBanner" onclick="startMistakesSession()" class="hidden comic-btn w-full py-2 px-3 mb-2 text-xs font-black bg-[#DF4B3B] text-[#FDF6E7] flex items-center justify-between">
+          <span>🩹 Работа над ошибками (x2 монеты!)</span>
+          <span id="mistakesCountBadge" class="px-2 py-0.5 rounded-lg bg-[#241C15] text-[#F5A623] text-[10px]">0</span>
+        </button>
+
+        <!-- 4 режима: Пробник / По номерам / Конструктор / Блиц -->
+        <div class="grid grid-cols-2 gap-1.5 mb-2.5">
+          <button id="tabProbnik" onclick="setCoverMode('probnik')" class="comic-btn py-1.5 text-xs font-black bg-[#F5A623] text-[#241C15]">📝 Пробник</button>
+          <button id="tabBlitz" onclick="setCoverMode('blitz')" class="comic-btn py-1.5 text-xs font-black bg-[#FDF6E7] text-[#241C15]">⚡ Блиц 90с</button>
+          <button id="tabByKim" onclick="setCoverMode('kim')" class="comic-btn py-1.5 text-xs font-black bg-[#FDF6E7] text-[#241C15]">🎯 По номерам</button>
+          <button id="tabBuilder" onclick="setCoverMode('builder')" class="comic-btn py-1.5 text-xs font-black bg-[#FDF6E7] text-[#241C15]">🛠 Конструктор</button>
         </div>
 
         <!-- Тело форзаца -->
@@ -937,28 +1131,46 @@
         </div>
 
         <!-- ЛИСТ В КЛЕТКУ -->
-        <div class="notebook-sheet flex-1 flex flex-col overflow-hidden p-3.5 pl-8">
+        <div id="notebookSheetEl" class="notebook-sheet flex-1 flex flex-col overflow-hidden p-3.5 pl-8">
           <div class="notebook-margin-line"></div>
+
+          <!-- Полоса времени для Блиц-режима -->
+          <div id="blitzBarWrap" class="hidden relative z-10 blitz-bar-wrap">
+            <div id="blitzBarFill" class="blitz-bar-fill" style="width: 100%;"></div>
+          </div>
+
+          <!-- Полоска прогресса до следующей главы сюжета -->
+          <div id="studyStoryStrip" onclick="onStudyStoryStripClick()" class="relative z-10 story-strip">
+            <span id="studyStoryText" class="truncate">🔒 Глава 2: осталось 2 задачи</span>
+            <span id="studyStoryAction" class="shrink-0 text-[#F5A623]">🎬</span>
+          </div>
 
           <!-- Штамп ЗАЧЁТ! -->
           <div id="stampBadge" class="stamp-badge">ЗАЧЁТ!</div>
 
           <!-- Шапка задачи -->
           <div class="relative z-10 flex items-center justify-between gap-2 mb-2">
-            <div class="flex items-center gap-1.5 flex-wrap">
+            <div class="flex items-center gap-1.5 flex-wrap min-w-0">
               <span id="studyCounter" class="px-2 py-0.5 rounded-lg bg-[#241C15] text-[#FDF6E7] text-[11px] font-black">Задача 1/3</span>
-              <span id="studyTopic" class="text-[11px] font-black text-[#225D49]">ЕГЭ • №8 Производная</span>
+              <span id="studyTopic" class="text-[11px] font-black text-[#225D49] truncate">ЕГЭ • №8 Производная</span>
               <span id="studyCombo" class="hidden px-2 py-0.5 rounded-lg bg-[#F5A623] border border-[#241C15] text-[10px] font-black">🔥 x2</span>
-              <span id="studyTimer" class="hidden px-2 py-0.5 rounded-lg bg-[#F4E6CC] border border-[#241C15] text-[10px] font-black">00:00</span>
             </div>
-            <button onclick="closeStudyModal()" class="comic-btn bg-[#FDF6E7] w-7 h-7 flex items-center justify-center text-xs font-black shrink-0">✕</button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span id="studyTimer" class="hidden px-2 py-0.5 rounded-lg bg-[#DF4B3B] text-[#FDF6E7] border border-[#241C15] text-[11px] font-black">00:00</span>
+              <button onclick="closeStudyModal()" class="comic-btn bg-[#F4E6CC] w-7 h-7 flex items-center justify-center text-xs font-black">✕</button>
+            </div>
           </div>
 
-          <!-- Панель черновика -->
-          <div class="relative z-20 flex items-center justify-between gap-1.5 mb-2">
-            <button id="btnToggleScratch" onclick="toggleScratchpad()" class="comic-btn px-2.5 py-1 text-[11px] font-black bg-[#F4E6CC] text-[#241C15]">
-              ✏️ Черновик
-            </button>
+          <!-- Панель черновика и шпаргалки -->
+          <div class="relative z-20 flex items-center justify-between gap-1.5 mb-2 flex-wrap">
+            <div class="flex items-center gap-1.5">
+              <button id="btnToggleScratch" onclick="toggleScratchpad()" class="comic-btn px-2.5 py-1 text-[11px] font-black bg-[#F4E6CC] text-[#241C15]">
+                ✏️ Черновик
+              </button>
+              <button onclick="openFormulasModal()" class="comic-btn px-2.5 py-1 text-[11px] font-black bg-[#FDF6E7] text-[#29528F]">
+                📖 Формулы
+              </button>
+            </div>
             <div id="scratchTools" class="hidden flex items-center gap-1">
               <button onclick="setPenColor('#1A4B8C')" class="w-6 h-6 rounded-full bg-[#1A4B8C] border-2 border-[#241C15]" title="Синяя ручка"></button>
               <button onclick="setPenColor('#DF4B3B')" class="w-6 h-6 rounded-full bg-[#DF4B3B] border-2 border-[#241C15]" title="Красный маркер"></button>
@@ -982,9 +1194,12 @@
 
           <!-- БЛАНК ОТВЕТОВ №1 / №2 -->
           <div class="relative z-10 border-t-2 border-dashed border-[#241C15]/30 pt-2">
-            <div class="flex items-center justify-between mb-1">
+            <div class="flex items-center justify-between mb-1 gap-1 flex-wrap">
               <span id="blankHeaderLabel" class="text-[10px] font-black uppercase tracking-wider opacity-75">Бланк ответов №1</span>
               <div class="flex items-center gap-1.5">
+                <button id="btnBoosterDigit" onclick="buyFirstDigitBooster()" class="px-2 py-0.5 rounded-lg bg-[#FFF3D1] text-[#241C15] border border-[#241C15] text-[10px] font-black" title="Открыть первый символ ответа за 30 ₽">
+                  🎯 Символ (30₽)
+                </button>
                 <button onclick="showLocalHint()" class="text-[11px] font-black text-[#29528F] underline">Подсказка</button>
                 <button onclick="openAiChat(currentTask())" class="px-2 py-0.5 rounded-lg bg-[#225D49] text-[#FDF6E7] border border-[#241C15] text-[10px] font-black">
                   Спросить ИИ
@@ -1223,6 +1438,63 @@
       </div>
     </div>
 
+    <!-- ==================== МОДАЛКА 9: ШПАРГАЛКА С ФОРМУЛАМИ ==================== -->
+    <div id="modalFormulas" class="modal-backdrop" onclick="closeOnBackdrop(event, 'modalFormulas')">
+      <div class="comic-card w-full max-h-[84%] flex flex-col p-4 overflow-hidden">
+        <div class="flex items-center justify-between mb-2.5">
+          <div>
+            <p class="text-[10px] font-black uppercase text-[#29528F]">Быстрый справочник</p>
+            <h3 id="formulasTitle" class="text-lg font-black leading-tight">Шпаргалка ЕГЭ</h3>
+          </div>
+          <button onclick="closeModal('modalFormulas')" class="comic-btn bg-[#F4E6CC] w-8 h-8 flex items-center justify-center text-xs font-black">✕</button>
+        </div>
+        <div id="formulasList" class="flex-1 overflow-y-auto no-scrollbar flex flex-col gap-2"></div>
+      </div>
+    </div>
+
+    <!-- ==================== МОДАЛКА 10: ВИЗУАЛЬНАЯ НОВЕЛЛА (ГЛАВЫ СЮЖЕТА) ==================== -->
+    <div id="modalStory" class="modal-backdrop">
+      <div class="comic-card w-full max-h-[90%] flex flex-col p-3.5 bg-[#FDF6E7] overflow-hidden">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div class="min-w-0">
+            <p id="vnChapterTag" class="text-[10px] font-black uppercase tracking-wider text-[#DF4B3B]">ГЛАВА 1 • 29 МАЯ, 08:00</p>
+            <h3 id="vnChapterTitle" class="text-base font-black leading-tight truncate">День сурка и 40 пицц</h3>
+          </div>
+          <button onclick="closeModal('modalStory')" class="comic-btn bg-[#F4E6CC] w-7 h-7 flex items-center justify-center text-xs font-black shrink-0">✕</button>
+        </div>
+
+        <!-- Сцена с персонажем -->
+        <div id="vnStage" class="vn-stage">
+          <img src="./room_idle.jpg" class="vn-bg" alt="" onerror="this.style.display='none'" />
+          <img id="vnSprite" src="./cat_idle.png?v=6" class="vn-sprite" alt="" onerror="this.style.display='none'" />
+          <span id="vnSpeakerBadge" class="absolute left-2.5 bottom-2 z-10 px-2.5 py-0.5 rounded-lg bg-[#F5A623] border-2 border-[#241C15] text-[11px] font-black">Кот</span>
+        </div>
+
+        <!-- Диалоговое окно -->
+        <div class="comic-card-alt p-3 mb-2.5 min-h-[86px] flex flex-col justify-between">
+          <p id="vnLineText" class="text-[13px] font-extrabold leading-snug text-[#241C15]"></p>
+          <p id="vnProgressDots" class="text-[10px] font-black opacity-50 text-right mt-1">1 / 5</p>
+        </div>
+
+        <!-- Кнопка "Дальше" или интерактивный выбор -->
+        <div id="vnControls" class="flex flex-col gap-2">
+          <button id="vnNextBtn" onclick="advanceStoryLine()" class="comic-btn w-full py-2.5 text-xs font-black bg-[#225D49] text-[#FDF6E7]">
+            Дальше →
+          </button>
+          <div id="vnChoiceBox" class="hidden flex flex-col gap-2"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ПРОЛЕТАЮЩИЙ СПОЙЛЕР-УВЕДОМЛЕНИЕ -->
+    <div id="spoilerBanner" class="spoiler-banner" onclick="onSpoilerBannerClick()">
+      <img id="spoilerAvatar" src="./cat_idle.png?v=6" class="char-avatar !w-8 !h-8" alt="" onerror="this.style.display='none'" />
+      <div class="min-w-0 flex-1">
+        <p id="spoilerTitle" class="text-[10px] font-black uppercase tracking-wider text-[#F5A623]">🤫 Спойлер сюжета</p>
+        <p id="spoilerText" class="text-xs font-extrabold leading-tight"></p>
+      </div>
+    </div>
+
     <!-- ТОСТ -->
     <div id="toast" class="hidden absolute top-14 left-1/2 -translate-x-1/2 z-[60] bg-[#FDF6E7] border-2 border-[#241C15] shadow-[3px_3px_0_#241C15] rounded-xl px-3.5 py-1.5 text-xs font-black whitespace-nowrap"></div>
   </div>
@@ -1254,7 +1526,13 @@
       alarmEnabled: true,
       transSpeed: 2.1,
       aiProvider: "local",
-      aiKey: ""
+      aiKey: "",
+      mistakes: [],       // ID задач с ошибками
+      solvedIds: [],      // Уникальные решённые ID
+      kimStats: {},       // { "1": { ok: 2, total: 3 } }
+      dailyQuests: { date: "", solved: 0, maxCombo: 0, blitzDone: 0, claimed: [] },
+      storyRead: [],      // Прочитанные ID глав
+      storyChoices: {}    // Сделанные выборы в главах
     };
 
     let state = { ...DEFAULT_STATE };
@@ -1262,2074 +1540,467 @@
       const saved = localStorage.getItem("companion_v3");
       if (saved) state = { ...DEFAULT_STATE, ...JSON.parse(saved) };
       if (state.exam === "ЕГЭ") state.exam = "ЕГЭ Профиль";
+      if (!Array.isArray(state.mistakes)) state.mistakes = [];
+      if (!Array.isArray(state.solvedIds)) state.solvedIds = [];
+      if (!Array.isArray(state.storyRead)) state.storyRead = [];
+      if (!state.storyChoices || typeof state.storyChoices !== "object") state.storyChoices = {};
+      if (!state.kimStats || typeof state.kimStats !== "object") state.kimStats = {};
+      const todayKey = new Date().toISOString().slice(0, 10);
+      if (!state.dailyQuests || state.dailyQuests.date !== todayKey) {
+        state.dailyQuests = { date: todayKey, solved: 0, maxCombo: 0, blitzDone: 0, claimed: [] };
+      }
     } catch (e) {}
-
-    function saveState() {
-      try { localStorage.setItem("companion_v3", JSON.stringify(state)); } catch (e) {}
-    }
-
-    // ==================== 2. WEB AUDIO FOLEY & ASMR ДВИЖОК (0 КБ) ====================
-    let soundOn = true;
-    let audioCtx = null;
-
-    function getAudio() {
-      if (!soundOn) return null;
-      if (!audioCtx) {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (Ctx) audioCtx = new Ctx();
-      }
-      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-      return audioCtx;
-    }
-
-    function playNoiseBurst(dur, filterFreq, vol = 0.08, delay = 0) {
-      const ctx = getAudio();
-      if (!ctx) return;
-      const bufSize = Math.floor(ctx.sampleRate * dur);
-      const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
-      const data = buf.getChannelData(0);
-      for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
-      const src = ctx.createBufferSource();
-      src.buffer = buf;
-      const filter = ctx.createBiquadFilter();
-      filter.type = "bandpass";
-      filter.frequency.value = filterFreq;
-      const gain = ctx.createGain();
-      const t = ctx.currentTime + delay;
-      gain.gain.setValueAtTime(0.001, t);
-      gain.gain.exponentialRampToValueAtTime(vol, t + 0.03);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
-      src.connect(filter);
-      filter.connect(gain);
-      gain.connect(ctx.destination);
-      src.start(t);
-    }
-
-    function playTone(freq, dur = 0.15, type = "triangle", vol = 0.07, delay = 0, freqEnd = null) {
-      const ctx = getAudio();
-      if (!ctx) return;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      const t = ctx.currentTime + delay;
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, t);
-      if (freqEnd) osc.frequency.exponentialRampToValueAtTime(freqEnd, t + dur);
-      gain.gain.setValueAtTime(0.0001, t);
-      gain.gain.exponentialRampToValueAtTime(vol, t + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(t);
-      osc.stop(t + dur + 0.02);
-    }
-
-    const SFX = {
-      paperFlip() {
-        playNoiseBurst(0.18, 1600, 0.09, 0);
-        playNoiseBurst(0.14, 2400, 0.06, 0.12);
-      },
-      walletRich() {
-        playNoiseBurst(0.12, 900, 0.06, 0);
-        playTone(1318, 0.14, "sine", 0.07, 0.08);
-        playTone(1760, 0.18, "sine", 0.07, 0.16);
-        playTone(2349, 0.25, "triangle", 0.06, 0.24);
-      },
-      walletEmpty() {
-        playTone(293, 0.22, "sawtooth", 0.04, 0, 277);
-        playTone(261, 0.22, "sawtooth", 0.04, 0.22, 246);
-        playTone(233, 0.45, "sawtooth", 0.04, 0.44, 196);
-        playNoiseBurst(0.12, 3200, 0.03, 0.35);
-      },
-      watchTick() {
-        playTone(1200, 0.03, "square", 0.03, 0);
-        playTone(900, 0.03, "square", 0.03, 0.18);
-        playTone(1200, 0.03, "square", 0.03, 0.36);
-        playTone(1568, 0.22, "sine", 0.05, 0.48);
-      },
-      vineBoom() {
-        playTone(115, 0.65, "sine", 0.22, 0, 34);
-        playTone(70, 0.55, "triangle", 0.16, 0.02, 28);
-        playNoiseBurst(0.08, 220, 0.09, 0);
-      },
-      correct() {
-        playTone(523.25, 0.14, "triangle", 0.08, 0);
-        playTone(659.25, 0.14, "triangle", 0.08, 0.09);
-        playTone(783.99, 0.22, "triangle", 0.09, 0.18);
-      },
-      stamp() {
-        playTone(140, 0.12, "square", 0.07, 0, 55);
-        playNoiseBurst(0.07, 450, 0.08, 0);
-      },
-      penClick() {
-        playTone(920, 0.035, "triangle", 0.04, 0, 420);
-      }
-    };
-
-    function toggleSound() {
-      soundOn = !soundOn;
-      document.getElementById("iconSoundOn").classList.toggle("hidden", !soundOn);
-      document.getElementById("iconSoundOff").classList.toggle("hidden", soundOn);
-      if (soundOn) SFX.penClick();
-      showToast(soundOn ? "Звук включён" : "Звук выключен");
-    }
-
-    // ==================== 3. ДВИЖОК КИНОПЕРЕХОДОВ (MP4 -> JPG -> 3D ZOOM) ====================
-    const TRANS_MEDIA = {
-      notebook: {
-        mp4: { cat: "./trans_notebook.mp4", fox: "./fox_trans_notebook.mp4" },
-        jpg: { cat: "./cat_notebook.jpg", fox: "./fox_notebook.jpg" },
-        sfx: () => SFX.paperFlip()
-      },
-      wallet_rich: {
-        mp4: { cat: "./trans_wallet_rich.mp4", fox: "./fox_trans_wallet_rich.mp4" },
-        jpg: { cat: "./cat_wallet_rich.jpg", fox: "./fox_wallet_rich.jpg" },
-        sfx: () => SFX.walletRich()
-      },
-      wallet_empty: {
-        mp4: { cat: "./trans_wallet_empty.mp4", fox: "./fox_trans_wallet_empty.mp4" },
-        jpg: { cat: "./cat_wallet_empty.jpg", fox: "./fox_wallet_empty.jpg" },
-        sfx: () => SFX.walletEmpty()
-      },
-      watch: {
-        mp4: { cat: "./trans_watch.mp4", fox: "./fox_trans_watch.mp4" },
-        jpg: { cat: "./cat_watch.jpg", fox: "./fox_watch.jpg" },
-        sfx: () => SFX.watchTick()
-      },
-      bruh: {
-        mp4: { cat: "./trans_bruh.mp4", fox: "./fox_trans_bruh.mp4" },
-        jpg: { cat: "./cat_bruh.jpg", fox: "./fox_bruh.jpg" },
-        sfx: () => SFX.vineBoom()
-      }
-    };
-
-    const videoPool = {};
-    const probedJpg = {};
-    let activeTransCancel = null;
-
-    function activeCharKey() {
-      return state.subject === "eng" ? "fox" : "cat";
-    }
-
-    // Предзагрузка MP4 в оперативку (Blob URL + декодированный первый кадр) и проверка JPG
-    async function probeAssets() {
-      const mp4List = [];
-      const poolContainer = document.getElementById("videoPreloadPool");
-
-      const preloadMp4 = async (key, ch, url) => {
-        try {
-          const res = await fetch(url);
-          if (!res.ok) return;
-          const blob = await res.blob();
-          const objUrl = URL.createObjectURL(blob);
-
-          const v = document.createElement("video");
-          v.className = "trans-video-el";
-          v.muted = true;
-          v.playsInline = true;
-          v.setAttribute("playsinline", "");
-          v.setAttribute("webkit-playsinline", "");
-          v.preload = "auto";
-          v.src = objUrl;
-          poolContainer.appendChild(v);
-          v.load();
-
-          v.addEventListener("loadeddata", () => {
-            v.currentTime = 0;
-          }, { once: true });
-
-          videoPool[`${key}_${ch}`] = v;
-          mp4List.push(url.replace("./", ""));
-        } catch (e) {}
-      };
-
-      const checkJpg = async (key, ch, url) => {
-        try {
-          const res = await fetch(url, { method: "HEAD" });
-          probedJpg[`${key}_${ch}`] = res.ok;
-        } catch (e) {
-          probedJpg[`${key}_${ch}`] = false;
-        }
-      };
-
-      const promises = [];
-      Object.entries(TRANS_MEDIA).forEach(([key, cfg]) => {
-        ["cat", "fox"].forEach((ch) => {
-          promises.push(preloadMp4(key, ch, cfg.mp4[ch]));
-          promises.push(checkJpg(key, ch, cfg.jpg[ch]));
-        });
-      });
-
-      await Promise.all(promises);
-      const statusEl = document.getElementById("videoProbeStatus");
-      if (statusEl) {
-        statusEl.textContent = mp4List.length
-          ? `В памяти готово MP4: ${mp4List.length} (${mp4List.join(", ")})`
-          : "MP4-переходы пока не загружены — работают запасные 3D/JPG-переходы.";
-      }
-    }
-
-    function resolveMedia(type) {
-      const ch = activeCharKey();
-      const cfg = TRANS_MEDIA[type];
-      if (!cfg) return { tier: 3 };
-
-      if (videoPool[`${type}_${ch}`]) return { tier: 1, videoEl: videoPool[`${type}_${ch}`] };
-      if (videoPool[`${type}_cat`]) return { tier: 1, videoEl: videoPool[`${type}_cat`] };
-
-      if (probedJpg[`${type}_${ch}`]) return { tier: 2, url: cfg.jpg[ch] };
-      if (probedJpg[`${type}_cat`]) return { tier: 2, url: cfg.jpg.cat };
-
-      return { tier: 3 };
-    }
-
-    function playCinemaTransition(type, originX, originY, onDone, captionText = "") {
-      if (activeTransCancel) activeTransCancel();
-      const cfg = TRANS_MEDIA[type];
-      if (cfg && cfg.sfx) cfg.sfx();
-      haptic("medium");
-
-      const resolved = resolveMedia(type);
-      const layer = document.getElementById("transitionLayer");
-      const host = document.getElementById("transitionVideoHost");
-      const pool = document.getElementById("videoPreloadPool");
-      const img = document.getElementById("transitionKeyframe");
-      const cap = document.getElementById("transitionCaption");
-      const cam = document.getElementById("roomCamera");
-
-      if (captionText) {
-        cap.textContent = captionText;
-        cap.classList.remove("hidden");
-      } else {
-        cap.classList.add("hidden");
-      }
-
-      let activeVideo = null;
-      let finished = false;
-
-      const finish = () => {
-        if (finished) return;
-        finished = true;
-        activeTransCancel = null;
-        layer.classList.remove("visible");
-        layer.classList.add("fading-out");
-        cam.classList.remove("push-in", "zooming");
-        cam.style.transform = "";
-        onDone();
-
-        setTimeout(() => {
-          layer.classList.remove("active", "fading-out");
-          if (activeVideo) {
-            activeVideo.pause();
-            activeVideo.ontimeupdate = null;
-            activeVideo.onended = null;
-            activeVideo.onerror = null;
-            activeVideo.currentTime = 0;
-            pool.appendChild(activeVideo);
-            activeVideo = null;
-          }
-          host.classList.add("hidden");
-          img.classList.add("hidden");
-          img.classList.remove("kf-animate");
-          cap.classList.add("hidden");
-        }, 230);
-      };
-
-      activeTransCancel = finish;
-
-      // TIER 1: ZERO-LATENCY MP4 VIDEO (0ms старт + 120ms кроссфейд и push-in)
-      if (resolved.tier === 1 && resolved.videoEl) {
-        activeVideo = resolved.videoEl;
-        img.classList.add("hidden");
-        host.innerHTML = "";
-        host.appendChild(activeVideo);
-        host.classList.remove("hidden");
-
-        cam.style.transformOrigin = `${originX}% ${originY}%`;
-        cam.classList.add("push-in");
-
-        activeVideo.currentTime = 0;
-        activeVideo.playbackRate = state.transSpeed || 2.1;
-
-        layer.classList.remove("fading-out");
-        layer.classList.add("active");
-        requestAnimationFrame(() => {
-          layer.classList.add("visible");
-        });
-
-        let crossfadeStarted = false;
-        activeVideo.ontimeupdate = () => {
-          if (!crossfadeStarted && activeVideo.duration && activeVideo.currentTime >= activeVideo.duration - 0.22) {
-            crossfadeStarted = true;
-            finish();
-          }
-        };
-        activeVideo.onended = finish;
-        activeVideo.onerror = finish;
-        activeVideo.play().catch(finish);
-        return;
-      }
-
-      // TIER 2: KEYFRAME JPG CUT-SCENE (750ms)
-      if (resolved.tier === 2) {
-        host.classList.add("hidden");
-        img.src = resolved.url;
-        img.classList.remove("hidden", "kf-animate");
-        void img.offsetWidth;
-        img.classList.add("kf-animate");
-        layer.classList.remove("fading-out");
-        layer.classList.add("active", "visible");
-        const timer = setTimeout(finish, captionText ? 1150 : 750);
-        activeTransCancel = () => { clearTimeout(timer); finish(); };
-        return;
-      }
-
-      // TIER 3: CSS 3D CAMERA ZOOM (420ms)
-      cam.style.transformOrigin = `${originX}% ${originY}%`;
-      cam.classList.add("zooming");
-      cam.style.transform = "scale(2.15)";
-      const timer = setTimeout(() => {
-        onDone();
-        setTimeout(() => {
-          cam.classList.remove("zooming");
-          cam.style.transform = "scale(1)";
-        }, 120);
-      }, 420);
-      activeTransCancel = () => {
-        clearTimeout(timer);
-        cam.classList.remove("zooming");
-        cam.style.transform = "scale(1)";
-        onDone();
-      };
-    }
-
-    function skipTransition() {
-      if (activeTransCancel) activeTransCancel();
-    }
-
-    function triggerAction(action, ox = 50, oy = 50) {
-      if (action === "notebook") {
-        playCinemaTransition("notebook", ox, oy, () => {
-          renderCover();
-          openModal("modalCover");
-        });
-      } else if (action === "wallet") {
-        const wType = state.walletRub > 0 ? "wallet_rich" : "wallet_empty";
-        playCinemaTransition(wType, ox, oy, () => {
-          renderWallet();
-          openModal("modalWallet");
-        });
-      } else if (action === "watch") {
-        playCinemaTransition("watch", ox, oy, () => {
-          renderAlarm();
-          openModal("modalAlarm");
-        });
-      }
-    }
-
-    // ==================== 4. БАЗА ЗАДАНИЙ (tasks.json + FALLBACK) ====================
-    const FALLBACK_TASKS = [
-      {
-        id: "math_ege_8_1", exam: "ЕГЭ Профиль", subject: "math", kim: 8, topic: "Производная по графику",
-        text: "На рисунке изображён график функции y = f(x) и касательная к нему в точке x₀. Найдите значение производной f'(x₀).",
-        svg: "deriv_1", image: "", answer: ["2"],
-        hint: "Дострой прямоугольный треугольник по целым точкам касательной: Δy = 4, Δx = 2.",
-        solution: "Угловой коэффициент касательной k = Δy / Δx = 4 / 2 = 2. Значит, f'(x₀) = 2."
-      },
-      {
-        id: "math_ege_1_1", exam: "ЕГЭ Профиль", subject: "math", kim: 1, topic: "Планиметрия",
-        text: "В треугольнике ABC угол C равен 90°, AB = 10, sin A = 0,6. Найдите длину катета BC.",
-        image: "", answer: ["6"],
-        hint: "Синус острого угла равен отношению противолежащего катета BC к гипотенузе AB.",
-        solution: "BC = AB · sin A = 10 · 0,6 = 6."
-      },
-      {
-        id: "math_ege_6_1", exam: "ЕГЭ Профиль", subject: "math", kim: 6, topic: "Уравнения",
-        text: "Найдите корень уравнения: log₂(4 − x) = 5.",
-        image: "", answer: ["-28"],
-        hint: "По определению логарифма: 4 − x = 2⁵.",
-        solution: "4 − x = 32 ⇒ x = 4 − 32 = −28."
-      },
-      {
-        id: "math_oge_9_1", exam: "ОГЭ", subject: "math", kim: 9, topic: "Уравнения",
-        text: "Решите уравнение x² − 5x + 6 = 0. В ответ запишите меньший из корней.",
-        image: "", answer: ["2"],
-        hint: "По теореме Виета сумма корней равна 5, а произведение 6.",
-        solution: "Корни: 2 и 3. Меньший корень — 2."
-      },
-      {
-        id: "eng_ege_19_1", exam: "ЕГЭ", subject: "eng", kim: 19, topic: "Грамматика",
-        text: "When I arrived at the station, the train ___ (ALREADY / LEAVE).",
-        image: "", answer: ["had already left", "hadalreadyleft"],
-        hint: "Действие произошло раньше другого действия в прошлом — нужен Past Perfect.",
-        solution: "Past Perfect: had already left (в бланке ЕГЭ пишется слитно: HADALREADYLEFT)."
-      },
-      {
-        id: "eng_ege_25_1", exam: "ЕГЭ", subject: "eng", kim: 25, topic: "Словообразование",
-        text: "The new exhibition was really ___ (IMPRESS) and attracted thousands of visitors.",
-        image: "", answer: ["impressive"],
-        hint: "После наречия really требуется прилагательное от глагола impress.",
-        solution: "Прилагательное с суффиксом -ive: impressive."
-      }
-    ];
-
-    let allTasks = [...FALLBACK_TASKS];
-    let tasksSourceLabel = "встроенная база";
-
-    async function loadTasksJson() {
-      try {
-        const res = await fetch("./tasks.json?v=" + Date.now());
-        if (res.ok) {
-          const data = await res.json();
-          if (data && Array.isArray(data.tasks) && data.tasks.length > 0) {
-            allTasks = data.tasks;
-            tasksSourceLabel = "tasks.json";
-          }
-        }
-      } catch (e) {}
-      const status = document.getElementById("tasksStatusLine");
-      if (status) status.textContent = `Загружено задач: ${allTasks.length} (${tasksSourceLabel})`;
-    }
-
-    // ==================== 5. ФОРЗАЦ ТЕТРАДИ (ПРОБНИК / ПО НОМЕРАМ / КОНСТРУКТОР) ====================
-    let coverScope = "profile";
-    let coverMode = "probnik";
-    let selectedVariant = "random";
-    let selectedKims = new Set();
-    let builderCounts = {};
-
-    function getFilteredTasks() {
-      if (coverScope === "all") return allTasks;
-      return allTasks.filter((t) => {
-        const subjOk = state.subject === "both" || t.subject === state.subject;
-        if (!subjOk) return false;
-        if (!t.exam) return true;
-        if (t.subject === "eng" && state.exam.startsWith("ЕГЭ") && t.exam.startsWith("ЕГЭ")) return true;
-        return t.exam.toUpperCase() === state.exam.toUpperCase();
-      });
-    }
-
-    function setCoverScope(scope) {
-      coverScope = scope;
-      document.getElementById("scopeProfileBtn").className = scope === "profile"
-        ? "py-1.5 rounded-lg text-xs font-black bg-[#FDF6E7] text-[#241C15] transition"
-        : "py-1.5 rounded-lg text-xs font-black text-[#FDF6E7] transition";
-      document.getElementById("scopeAllBtn").className = scope === "all"
-        ? "py-1.5 rounded-lg text-xs font-black bg-[#FDF6E7] text-[#241C15] transition"
-        : "py-1.5 rounded-lg text-xs font-black text-[#FDF6E7] transition";
-      renderCover();
-    }
-
-    function setCoverMode(mode) {
-      coverMode = mode;
-      ["tabProbnik", "tabByKim", "tabBuilder"].forEach((id) => {
-        document.getElementById(id).className = "comic-btn py-2 text-xs font-black bg-[#FDF6E7] text-[#241C15]";
-      });
-      const activeId = mode === "probnik" ? "tabProbnik" : (mode === "kim" ? "tabByKim" : "tabBuilder");
-      document.getElementById(activeId).className = "comic-btn py-2 text-xs font-black bg-[#F5A623] text-[#241C15]";
-      renderCover();
-    }
-
-    function renderCover() {
-      const body = document.getElementById("coverBody");
-      const list = getFilteredTasks();
-      document.getElementById("tasksStatusLine").textContent = `Загружено задач: ${allTasks.length} (${tasksSourceLabel})`;
-
-      if (list.length === 0) {
-        body.innerHTML = `<p class="text-xs font-bold text-center py-6 opacity-75">Для этого профиля пока нет задач. Переключись на «Все задачи базы».</p>`;
-        return;
-      }
-
-      const groups = {};
-      list.forEach((t) => {
-        const key = `${t.subject}_${t.kim}_${t.topic}`;
-        if (!groups[key]) groups[key] = { kim: t.kim, topic: t.topic, subject: t.subject, isPart2: t.answerType === "part2", items: [] };
-        groups[key].items.push(t);
-      });
-      const groupArr = Object.entries(groups).sort((a, b) => a[1].kim - b[1].kim);
-
-      if (coverMode === "probnik") {
-        const variantsMap = {};
-        list.forEach((t) => {
-          if (t.variant) {
-            if (!variantsMap[t.variant]) variantsMap[t.variant] = 0;
-            variantsMap[t.variant]++;
-          }
-        });
-        const variantNames = Object.keys(variantsMap);
-        if (selectedVariant !== "random" && !variantsMap[selectedVariant]) selectedVariant = "random";
-
+// ... existing code ... -->
+      } else if (coverMode === "probnik") {
+        const variants = [...new Set(list.map((t) => t.variant).filter(Boolean))];
         body.innerHTML = `
-          <div class="comic-card-alt p-3 mb-2.5">
-            <p class="text-sm font-black mb-1">Пробник и варианты (${state.exam})</p>
-            <p class="text-xs font-bold opacity-80 leading-relaxed">
-              Выбери конкретный вариант из сборника Ященко 2026 или собери случайный пробник по всем номерам КИМ с таймером.
-            </p>
-          </div>
+          <p class="text-xs font-bold opacity-80 mb-2">Выбери готовый вариант с таймером или случайный пробник:</p>
           <div class="flex flex-col gap-2">
-            <button onclick="selectProbnikVariant('random')" class="comic-btn p-2.5 text-left flex items-center justify-between ${selectedVariant === "random" ? "bg-[#F5A623]" : "bg-[#F4E6CC]"}">
-              <div>
-                <p class="text-xs font-black">🎲 Случайный пробник</p>
-                <p class="text-[10px] font-bold opacity-75">По 1 задаче каждого доступного номера (${groupArr.length} шт.)</p>
-              </div>
-              <span class="text-xs font-black">${selectedVariant === "random" ? "✓" : ""}</span>
+            <button onclick="selectProbnikVariant('random')" class="comic-btn p-2.5 text-left ${selectedVariant === "random" ? "bg-[#F5A623]" : "bg-[#F4E6CC]"}">
+              <p class="text-xs font-black">🎲 Случайный вариант по всем темам</p>
+              <p class="text-[10px] font-bold opacity-75">Собирает по 1 задаче каждого доступного номера КИМ</p>
             </button>
-            ${variantNames.map((vName) => `
-              <button onclick="selectProbnikVariant('${vName.replace(/'/g, "\\'")}')" class="comic-btn p-2.5 text-left flex items-center justify-between ${selectedVariant === vName ? "bg-[#F5A623]" : "bg-[#F4E6CC]"}">
-                <div>
-                  <p class="text-xs font-black">📘 ${vName}</p>
-                  <p class="text-[10px] font-bold opacity-75">Заданий в варианте: ${variantsMap[vName]} шт.</p>
-                </div>
-                <span class="text-xs font-black">${selectedVariant === vName ? "✓" : ""}</span>
-              </button>
-            `).join("")}
-          </div>
-        `;
-      } else if (coverMode === "kim") {
-        body.innerHTML = `
-          <p class="text-xs font-bold opacity-80 mb-2">Выбери один или несколько номеров КИМ:</p>
-          <div class="grid grid-cols-2 gap-2">
-            ${groupArr.map(([key, g]) => {
-              const sel = selectedKims.has(key);
-              const av = g.subject === "eng" ? "./fox_idle.png?v=6" : "./cat_idle.png?v=6";
+            ${variants.map((v) => {
+              const cnt = list.filter((t) => t.variant === v).length;
               return `
-                <button onclick="toggleKimSelect('${key}')" class="comic-btn p-2.5 text-left ${sel ? "bg-[#F5A623]" : "bg-[#F4E6CC]"}">
-                  <div class="flex items-center justify-between mb-1">
-                    <span class="text-sm font-black">№${g.kim}${g.isPart2 ? ' <span class="text-[9px] px-1 py-0.5 rounded bg-[#29528F] text-white">Ч.2</span>' : ""}</span>
-                    <div class="flex items-center gap-1">
-                      <img src="${av}" class="char-avatar !w-5 !h-5" alt="" onerror="this.style.display='none'" />
-                      <span class="text-[10px] font-black">${g.items.length} шт.</span>
-                    </div>
-                  </div>
-                  <p class="text-[11px] font-extrabold leading-tight truncate">${g.topic}</p>
+                <button onclick="selectProbnikVariant('${v}')" class="comic-btn p-2.5 text-left flex items-center justify-between ${selectedVariant === v ? "bg-[#F5A623]" : "bg-[#F4E6CC]"}">
+                  <span class="text-xs font-black">${v}</span>
+                  <span class="text-[10px] font-black px-2 py-0.5 rounded-lg bg-[#FDF6E7] border border-[#241C15]">${cnt} зад.</span>
                 </button>
               `;
             }).join("")}
           </div>
         `;
-      } else {
-        body.innerHTML = `
-          <p class="text-xs font-bold opacity-80 mb-2">Собери свой вариант через − / +:</p>
-          <div class="flex flex-col gap-2">
-            ${groupArr.map(([key, g]) => {
-              const cnt = builderCounts[key] || 0;
-              return `
-                <div class="comic-card-alt px-3 py-2 flex items-center justify-between">
-                  <div class="min-w-0 pr-2">
-                    <p class="text-xs font-black">№${g.kim} • ${g.topic}</p>
-                    <p class="text-[10px] font-bold opacity-70">В базе: ${g.items.length} шт.</p>
-                  </div>
-                  <div class="flex items-center gap-2 shrink-0">
-                    <button onclick="changeBuilderCount('${key}', -1, ${g.items.length})" class="w-7 h-7 rounded-lg bg-[#FDF6E7] border-2 border-[#241C15] font-black">−</button>
-                    <span class="text-xs font-black w-4 text-center">${cnt}</span>
-                    <button onclick="changeBuilderCount('${key}', 1, ${g.items.length})" class="w-7 h-7 rounded-lg bg-[#F5A623] border-2 border-[#241C15] font-black">+</button>
-                  </div>
-                </div>
-              `;
-            }).join("")}
-          </div>
-        `;
-      }
-    }
-
-    function selectProbnikVariant(vName) {
-      SFX.penClick();
-      selectedVariant = vName;
-      renderCover();
-    }
-
-    function toggleKimSelect(key) {
-      SFX.penClick();
-      if (selectedKims.has(key)) selectedKims.delete(key);
-      else selectedKims.add(key);
-      renderCover();
-    }
-
-    function changeBuilderCount(key, delta, max) {
-      SFX.penClick();
-      const next = Math.max(0, Math.min(max, (builderCounts[key] || 0) + delta));
-      builderCounts[key] = next;
-      renderCover();
-    }
-
-    // ==================== 6. СЕССИЯ В 3D-ТЕТРАДИ + ЧЕРНОВИК + БЛАНК ====================
-    let sessionTasks = [];
-    let sessionIdx = 0;
-    let sessionCombo = 0;
-    let sessionWrongCount = 0;
-    let sessionCorrectTotal = 0;
-    let sessionResults = [];
-    let sessionTimerSec = 0;
-    let sessionTimerInterval = null;
-    let currentTaskAnswered = false;
-    let highlightDerivTriangle = false;
-
-    // Официальная шкала перевода первичных баллов ЕГЭ Профиль -> тестовые (100-балльная)
-    const EGE_PROF_SCALE = [0, 6, 11, 17, 22, 27, 34, 40, 46, 52, 58, 64, 70, 72, 74, 76, 78, 80, 82, 84, 86, 88, 90, 92, 94, 96, 98, 100];
-
-    function currentTask() {
-      return sessionTasks[sessionIdx] || null;
-    }
-
-    function startNotebookSession() {
-      const list = getFilteredTasks();
-      const groups = {};
-      list.forEach((t) => {
-        const key = `${t.subject}_${t.kim}_${t.topic}`;
-        if (!groups[key]) groups[key] = [];
-        groups[key].push(t);
-      });
-
-      let picked = [];
-      if (coverMode === "probnik") {
-        if (selectedVariant !== "random") {
-          picked = list.filter((t) => t.variant === selectedVariant).sort((a, b) => a.kim - b.kim);
-        } else {
-          Object.values(groups).forEach((arr) => picked.push(arr[Math.floor(Math.random() * arr.length)]));
-          picked.sort((a, b) => a.kim - b.kim);
-        }
       } else if (coverMode === "kim") {
-        if (selectedKims.size === 0) {
-          showToast("Выбери хотя бы один номер КИМ!");
-          return;
-        }
-        selectedKims.forEach((k) => { if (groups[k]) picked.push(...groups[k]); });
-      } else {
-        Object.entries(builderCounts).forEach(([k, cnt]) => {
-          if (cnt > 0 && groups[k]) picked.push(...groups[k].slice(0, cnt));
-        });
-        if (picked.length === 0) {
-          showToast("Добавь хотя бы 1 задачу через +");
-          return;
-        }
-      }
-
-      sessionTasks = picked;
-      sessionIdx = 0;
-      sessionCombo = 0;
-      sessionCorrectTotal = 0;
-      sessionResults = [];
-      sessionTimerSec = 0;
-      clearInterval(sessionTimerInterval);
-
-      const timerEl = document.getElementById("studyTimer");
-      if (coverMode === "probnik") {
-        timerEl.classList.remove("hidden");
-        sessionTimerInterval = setInterval(() => {
-          sessionTimerSec++;
-          const m = String(Math.floor(sessionTimerSec / 60)).padStart(2, "0");
-          const s = String(sessionTimerSec % 60).padStart(2, "0");
-          timerEl.textContent = `${m}:${s}`;
-        }, 1000);
-      } else {
-        timerEl.classList.add("hidden");
-      }
-
-      closeModal("modalCover");
-      openModal("modalStudy");
-      renderStudyTask();
-    }
-
-    function setStudyEmotion(emo, speech) {
-      const t = currentTask();
-      const ch = t && t.subject === "eng" ? "fox" : "cat";
-      document.getElementById("studyCharImg").src = `./${ch}_${emo}.png?v=6`;
-      document.getElementById("studyCharSpeech").textContent = speech;
-    }
-
-    function renderStudyTask() {
-      const t = currentTask();
-      if (!t) return;
-      currentTaskAnswered = false;
-      sessionWrongCount = 0;
-      highlightDerivTriangle = false;
-
-      const isPart2 = t.answerType === "part2";
-      document.getElementById("studyCounter").textContent = `Задача ${sessionIdx + 1}/${sessionTasks.length}`;
-      document.getElementById("studyTopic").textContent = `${t.exam || state.exam} • №${t.kim} ${t.topic}`;
-
-      const comboEl = document.getElementById("studyCombo");
-      if (sessionCombo >= 2) {
-        comboEl.textContent = `🔥 x${Math.min(3, sessionCombo)}`;
-        comboEl.classList.remove("hidden");
-      } else {
-        comboEl.classList.add("hidden");
-      }
+// ... existing code ... -->
+      const boosterBtn = document.getElementById("btnBoosterDigit");
+      if (boosterBtn) boosterBtn.classList.toggle("hidden", isPart2);
+      updateStudyStoryStrip();
 
       setStudyEmotion("idle", isPart2
-        ? `Часть 2 (до ${t.maxPoints || 2} б.)! Реши на черновике и сверь с критериями ФИПИ.`
-        : (state.mood === "toxic"
-          ? "Ну давай, покажи, что ты там нарешал..."
-          : "Смотри внимательно на условие — я рядом!"));
+// ... existing code ... -->
+        // Обновляем дейлики и сюжетные спойлеры
+        state.dailyQuests.solved++;
+        if (sessionCombo > state.dailyQuests.maxCombo) state.dailyQuests.maxCombo = sessionCombo;
 
-      const qEl = document.getElementById("studyQuestionText");
-      qEl.textContent = "";
-      let i = 0;
-      clearInterval(window._typeTimer);
-      window._typeTimer = setInterval(() => {
-        qEl.textContent += t.text.slice(i, i + 4);
-        i += 4;
-        if (i >= t.text.length) clearInterval(window._typeTimer);
-      }, 14);
+        const prevSolved = state.solvedIds.length - (state.solvedIds[state.solvedIds.length - 1] === t.id ? 1 : 0);
+        checkStoryTriggerAfterSolve(prevSolved, state.solvedIds.length);
+        updateStudyStoryStrip();
 
-      renderTaskVisual(t);
-
-      document.getElementById("studySolutionBox").classList.add("hidden");
-      document.getElementById("stampBadge").classList.remove("show");
-
-      // Переключение интерфейса: Бланк №1 vs Бланк №2
-      const p1 = document.getElementById("part1Controls");
-      const p2 = document.getElementById("part2Controls");
-      const headerLbl = document.getElementById("blankHeaderLabel");
-      const fmtHint = document.getElementById("blankFormatHint");
-
-      if (isPart2) {
-        headerLbl.textContent = `Бланк ответов №2 (макс. ${t.maxPoints || 2} б.)`;
-        p1.classList.add("hidden");
-        p2.classList.remove("hidden");
-        document.getElementById("part2Input").value = "";
-        document.getElementById("btnShowCriteria").classList.remove("hidden");
-        document.getElementById("part2GradeBar").classList.add("hidden");
-      } else {
-        headerLbl.textContent = "Бланк ответов №1";
-        p1.classList.remove("hidden");
-        p2.classList.add("hidden");
-
-        if (t.answerType === "match") {
-          const cols = t.matchLabels || ["А", "Б", "В", "Г"];
-          fmtHint.textContent = `Установи соответствие (${cols.join("–")}): запиши последовательность цифр без пробелов`;
-        } else if (t.answerType === "multi") {
-          fmtHint.textContent = "Запиши номера выбранных ответов без пробелов и запятых (порядок не важен)";
-        } else if (t.subject === "eng") {
-          fmtHint.textContent = "В бланк ЕГЭ слова пишутся ЗАГЛАВНЫМИ латинскими буквами слитно без пробелов";
-        } else {
-          fmtHint.textContent = "Целое число или конечная десятичная дробь (минус и запятая — в отдельной клетке)";
-        }
-
-        document.getElementById("answerInput").value = "";
-        document.getElementById("btnCheckAnswer").classList.remove("hidden");
-        document.getElementById("btnNextTask").classList.add("hidden");
-        syncBlankCells();
-      }
-      clearScratchpad();
+        sessionResults.push({
+// ... existing code ... -->
+      document.getElementById("aiProviderSelect").value = state.aiProvider;
+      document.getElementById("aiKeyInput").value = state.aiKey;
+      updateRoomStoryPill();
     }
-
-    // ==================== 6.5 БИБЛИОТЕКА ЧЕРТЕЖЕЙ ФИПИ (SVG) + РИСОВАНИЕ НА ЧЕРТЕЖЕ ====================
-    const taskDrawings = {}; // id задачи -> { dataUrl, strokes }
-
-    function buildCoordGrid(opts) {
-      const { xMin, xMax, yMin, yMax, width = 280, height = 175, curves = [], dots = [], vLines = [], xTicks = [], label = "" } = opts;
-      const padL = 18, padR = 16, padT = 16, padB = 16;
-      const gw = width - padL - padR;
-      const gh = height - padT - padB;
-      const sx = (x) => padL + ((x - xMin) / (xMax - xMin)) * gw;
-      const sy = (y) => padT + ((yMax - y) / (yMax - yMin)) * gh;
-
-      let grid = "";
-      for (let x = Math.ceil(xMin); x <= Math.floor(xMax); x++) {
-        const px = sx(x).toFixed(1);
-        grid += `<line x1="${px}" y1="${padT}" x2="${px}" y2="${height - padB}" stroke="#C9DCF5" stroke-width="0.9"/>`;
-      }
-      for (let y = Math.ceil(yMin); y <= Math.floor(yMax); y++) {
-        const py = sy(y).toFixed(1);
-        grid += `<line x1="${padL}" y1="${py}" x2="${width - padR}" y2="${py}" stroke="#C9DCF5" stroke-width="0.9"/>`;
-      }
-
-      const ox = sx(0).toFixed(1);
-      const oy = sy(0).toFixed(1);
-      const axes = `
-        <line x1="${padL - 4}" y1="${oy}" x2="${width - padR + 8}" y2="${oy}" stroke="#1F1A17" stroke-width="1.8"/>
-        <polygon points="${width - padR + 9},${oy} ${width - padR + 2},${(+oy - 3.5).toFixed(1)} ${width - padR + 2},${(+oy + 3.5).toFixed(1)}" fill="#1F1A17"/>
-        <line x1="${ox}" y1="${height - padB + 4}" x2="${ox}" y2="${padT - 8}" stroke="#1F1A17" stroke-width="1.8"/>
-        <polygon points="${ox},${padT - 9} ${(+ox - 3.5).toFixed(1)},${padT - 2} ${(+ox + 3.5).toFixed(1)},${padT - 2}" fill="#1F1A17"/>
-        <text x="${width - padR + 4}" y="${(+oy + 12).toFixed(1)}" font-size="10" font-style="italic" font-weight="800" fill="#1F1A17">x</text>
-        <text x="${(+ox - 11).toFixed(1)}" y="${padT - 1}" font-size="10" font-style="italic" font-weight="800" fill="#1F1A17">y</text>
-        <text x="${(+ox - 8).toFixed(1)}" y="${(+oy + 11).toFixed(1)}" font-size="9" font-weight="800" fill="#1F1A17">0</text>
-        <text x="${(sx(1) - 2).toFixed(1)}" y="${(+oy + 11).toFixed(1)}" font-size="9" font-weight="800" fill="#1F1A17">1</text>
-        <text x="${(+ox - 9).toFixed(1)}" y="${(sy(1) + 3).toFixed(1)}" font-size="9" font-weight="800" fill="#1F1A17">1</text>
-      `;
-
-      const vLinesSvg = vLines.map((vl) => {
-        const px = sx(vl.x).toFixed(1);
-        return `<line x1="${px}" y1="${padT}" x2="${px}" y2="${height - padB}" stroke="#1F1A17" stroke-width="1.4" stroke-dasharray="4 3"/>`;
-      }).join("");
-
-      const curvesSvg = curves.map((c) => {
-        const pts = [];
-        const steps = c.steps || 90;
-        for (let i = 0; i <= steps; i++) {
-          const x = c.from + ((c.to - c.from) * i) / steps;
-          const y = c.fn(x);
-          if (!Number.isFinite(y) || y < yMin - 0.8 || y > yMax + 0.8) continue;
-          pts.push(`${sx(x).toFixed(1)},${sy(y).toFixed(1)}`);
-        }
-        return pts.length > 1
-          ? `<polyline points="${pts.join(" ")}" fill="none" stroke="${c.color || "#1F1A17"}" stroke-width="${c.w || 2.2}" stroke-linecap="round" stroke-linejoin="round"/>`
-          : "";
-      }).join("");
-
-      const polySvg = (opts.polylines || []).map((pl) => {
-        const pts = pl.pts.map(([x, y]) => `${sx(x).toFixed(1)},${sy(y).toFixed(1)}`).join(" ");
-        return `<polyline points="${pts}" fill="none" stroke="${pl.color || "#1F1A17"}" stroke-width="2.2" stroke-linejoin="round"/>`;
-      }).join("");
-
-      const ticksSvg = xTicks.map((tk) => {
-        const px = sx(tk.x).toFixed(1);
-        const py = sy(tk.y).toFixed(1);
+// ... existing code ... -->
+      document.getElementById("roadmapList").innerHTML = statEntries.map(([kim, st]) => {
+        const pct = st.total > 0 ? Math.round((st.ok / st.total) * 100) : 0;
+        const barCol = pct >= 80 ? "#225D49" : (pct >= 50 ? "#F5A623" : "#DF4B3B");
         return `
-          <line x1="${px}" y1="${oy}" x2="${px}" y2="${py}" stroke="#1F1A17" stroke-width="1.2" stroke-dasharray="3 2"/>
-          <circle cx="${px}" cy="${py}" r="3" fill="#1F1A17"/>
-          <text x="${(+px - 5).toFixed(1)}" y="${(+oy + (tk.y >= 0 ? 12 : -5)).toFixed(1)}" font-size="9" font-weight="800" fill="#1F1A17">${tk.label}</text>
+          <div class="comic-card-alt p-2.5">
+            <div class="flex items-center justify-between text-xs font-black mb-1">
+              <span>№${kim} • ${st.topic || "КИМ"}</span>
+              <span style="color:${barCol}">${pct}% (${st.ok}/${st.total})</span>
+            </div>
+            <div class="w-full h-2.5 bg-[#241C15]/15 border border-[#241C15] rounded-full overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-500" style="width:${pct}%; background:${barCol};"></div>
+            </div>
+          </div>
         `;
       }).join("");
 
-      const dotsSvg = dots.map(([x, y, hollow]) =>
-        `<circle cx="${sx(x).toFixed(1)}" cy="${sy(y).toFixed(1)}" r="3.5" fill="${hollow ? "#FFFDF8" : "#1F1A17"}" stroke="#1F1A17" stroke-width="1.6"/>`
-      ).join("");
-
-      const labelSvg = label
-        ? `<text x="${width - padR - 52}" y="${padT + 14}" font-size="11" font-style="italic" font-weight="800" fill="#1F1A17">${label}</text>`
-        : "";
-
-      return `<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg"><rect width="${width}" height="${height}" fill="#FFFDF8"/>${grid}${vLinesSvg}${axes}${curvesSvg}${polySvg}${ticksSvg}${dotsSvg}${labelSvg}</svg>`;
+      renderStoryChaptersList();
     }
 
-    function renderDiagramSvg(svgId) {
-      const S = "#1F1A17";
-      switch (svgId) {
-        case "iso_tri_bisector":
-          return `<svg viewBox="0 0 260 175" xmlns="http://www.w3.org/2000/svg">
-            <polygon points="130,20 42,150 218,150" fill="none" stroke="${S}" stroke-width="2.3" stroke-linejoin="round"/>
-            <line x1="42" y1="150" x2="180" y2="94" stroke="${S}" stroke-width="2"/>
-            <line x1="80" y1="80" x2="92" y2="88" stroke="${S}" stroke-width="1.7"/>
-            <line x1="168" y1="88" x2="180" y2="80" stroke="${S}" stroke-width="1.7"/>
-            <path d="M 67,150 A 25,25 0 0 0 64,141" fill="none" stroke="${S}" stroke-width="1.5"/>
-            <path d="M 64,141 A 25,25 0 0 0 56,129" fill="none" stroke="${S}" stroke-width="1.5"/>
-            <text x="125" y="14" font-size="14" font-style="italic" font-weight="800" fill="${S}">B</text>
-            <text x="26" y="158" font-size="14" font-style="italic" font-weight="800" fill="${S}">A</text>
-            <text x="223" y="158" font-size="14" font-style="italic" font-weight="800" fill="${S}">C</text>
-            <text x="186" y="92" font-size="14" font-style="italic" font-weight="800" fill="${S}">F</text>
-          </svg>`;
-
-        case "two_cylinders":
-          return `<svg viewBox="0 0 270 165" xmlns="http://www.w3.org/2000/svg">
-            <ellipse cx="72" cy="30" rx="34" ry="11" fill="none" stroke="${S}" stroke-width="2"/>
-            <line x1="38" y1="30" x2="38" y2="140" stroke="${S}" stroke-width="2"/>
-            <line x1="106" y1="30" x2="106" y2="140" stroke="${S}" stroke-width="2"/>
-            <path d="M 38,140 A 34,11 0 0 0 106,140" fill="none" stroke="${S}" stroke-width="2"/>
-            <path d="M 38,140 A 34,11 0 0 1 106,140" fill="none" stroke="${S}" stroke-width="1.6" stroke-dasharray="4 3"/>
-            <ellipse cx="192" cy="96" rx="58" ry="13" fill="none" stroke="${S}" stroke-width="2"/>
-            <line x1="134" y1="96" x2="134" y2="140" stroke="${S}" stroke-width="2"/>
-            <line x1="250" y1="96" x2="250" y2="140" stroke="${S}" stroke-width="2"/>
-            <path d="M 134,140 A 58,13 0 0 0 250,140" fill="none" stroke="${S}" stroke-width="2"/>
-            <path d="M 134,140 A 58,13 0 0 1 250,140" fill="none" stroke="${S}" stroke-width="1.6" stroke-dasharray="4 3"/>
-          </svg>`;
-
-        case "iso_tri_height_ah":
-          return `<svg viewBox="0 0 260 175" xmlns="http://www.w3.org/2000/svg">
-            <polygon points="130,20 44,150 216,150" fill="none" stroke="${S}" stroke-width="2.3" stroke-linejoin="round"/>
-            <line x1="44" y1="150" x2="177" y2="91" stroke="${S}" stroke-width="2"/>
-            <polyline points="168,95 172,104 181,100" fill="none" stroke="${S}" stroke-width="1.6"/>
-            <text x="125" y="14" font-size="14" font-style="italic" font-weight="800" fill="${S}">B</text>
-            <text x="27" y="158" font-size="14" font-style="italic" font-weight="800" fill="${S}">A</text>
-            <text x="222" y="158" font-size="14" font-style="italic" font-weight="800" fill="${S}">C</text>
-            <text x="184" y="88" font-size="14" font-style="italic" font-weight="800" fill="${S}">H</text>
-          </svg>`;
-
-        case "cube_sphere":
-          return `<svg viewBox="0 0 220 175" xmlns="http://www.w3.org/2000/svg">
-            <rect x="48" y="45" width="96" height="96" fill="none" stroke="${S}" stroke-width="2"/>
-            <polyline points="48,45 80,22 176,22 144,45" fill="none" stroke="${S}" stroke-width="2"/>
-            <polyline points="176,22 176,118 144,141" fill="none" stroke="${S}" stroke-width="2"/>
-            <polyline points="80,22 80,118 48,141" fill="none" stroke="${S}" stroke-width="1.5" stroke-dasharray="4 3"/>
-            <line x1="80" y1="118" x2="176" y2="118" stroke="${S}" stroke-width="1.5" stroke-dasharray="4 3"/>
-            <circle cx="112" cy="82" r="46" fill="none" stroke="${S}" stroke-width="1.8" stroke-dasharray="5 3"/>
-            <ellipse cx="112" cy="82" rx="46" ry="14" fill="none" stroke="${S}" stroke-width="1.5" stroke-dasharray="4 3"/>
-          </svg>`;
-
-        case "inscribed_quad":
-          return `<svg viewBox="0 0 220 175" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="110" cy="88" r="72" fill="none" stroke="${S}" stroke-width="2"/>
-            <polygon points="62,34 180,76 92,158 46,122" fill="none" stroke="${S}" stroke-width="2.2" stroke-linejoin="round"/>
-          </svg>`;
-
-        case "inscribed_quad_diags":
-          return `<svg viewBox="0 0 230 175" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="115" cy="88" r="70" fill="none" stroke="${S}" stroke-width="2"/>
-            <polygon points="46,96 132,20 182,70 144,152" fill="none" stroke="${S}" stroke-width="2.1" stroke-linejoin="round"/>
-            <line x1="46" y1="96" x2="182" y2="70" stroke="${S}" stroke-width="1.8"/>
-            <line x1="132" y1="20" x2="144" y2="152" stroke="${S}" stroke-width="1.8"/>
-            <text x="30" y="102" font-size="13" font-style="italic" font-weight="800" fill="${S}">A</text>
-            <text x="130" y="15" font-size="13" font-style="italic" font-weight="800" fill="${S}">B</text>
-            <text x="187" y="74" font-size="13" font-style="italic" font-weight="800" fill="${S}">C</text>
-            <text x="148" y="166" font-size="13" font-style="italic" font-weight="800" fill="${S}">D</text>
-          </svg>`;
-
-        case "parallelepiped_abcda1b1c1d1":
-          return `<svg viewBox="0 0 260 175" xmlns="http://www.w3.org/2000/svg">
-            <polygon points="44,54 156,64 212,38 100,28" fill="none" stroke="${S}" stroke-width="2"/>
-            <polyline points="44,54 44,132 156,142 212,116 212,38" fill="none" stroke="${S}" stroke-width="2"/>
-            <line x1="156" y1="64" x2="156" y2="142" stroke="${S}" stroke-width="2"/>
-            <polyline points="100,28 100,106 44,132" fill="none" stroke="${S}" stroke-width="1.6" stroke-dasharray="4 3"/>
-            <line x1="100" y1="106" x2="212" y2="116" stroke="${S}" stroke-width="1.6" stroke-dasharray="4 3"/>
-            <text x="27" y="140" font-size="12" font-style="italic" font-weight="800" fill="${S}">A</text>
-            <text x="155" y="158" font-size="12" font-style="italic" font-weight="800" fill="${S}">B</text>
-            <text x="218" y="122" font-size="12" font-style="italic" font-weight="800" fill="${S}">C</text>
-            <text x="86" y="104" font-size="12" font-style="italic" font-weight="800" fill="${S}">D</text>
-            <text x="24" y="54" font-size="12" font-style="italic" font-weight="800" fill="${S}">A₁</text>
-            <text x="160" y="75" font-size="12" font-style="italic" font-weight="800" fill="${S}">B₁</text>
-            <text x="218" y="42" font-size="12" font-style="italic" font-weight="800" fill="${S}">C₁</text>
-            <text x="95" y="21" font-size="12" font-style="italic" font-weight="800" fill="${S}">D₁</text>
-          </svg>`;
-
-        case "trapezoid_midline_diag":
-          return `<svg viewBox="0 0 260 155" xmlns="http://www.w3.org/2000/svg">
-            <polygon points="72,32 182,32 228,132 32,132" fill="none" stroke="${S}" stroke-width="2.2" stroke-linejoin="round"/>
-            <line x1="52" y1="82" x2="205" y2="82" stroke="${S}" stroke-width="1.9"/>
-            <line x1="32" y1="132" x2="182" y2="32" stroke="${S}" stroke-width="1.9"/>
-            <circle cx="107" cy="82" r="3" fill="${S}"/>
-          </svg>`;
-
-        case "cylinder_cone":
-          return `<svg viewBox="0 0 210 175" xmlns="http://www.w3.org/2000/svg">
-            <ellipse cx="105" cy="30" rx="52" ry="13" fill="none" stroke="${S}" stroke-width="2"/>
-            <line x1="53" y1="30" x2="53" y2="142" stroke="${S}" stroke-width="2"/>
-            <line x1="157" y1="30" x2="157" y2="142" stroke="${S}" stroke-width="2"/>
-            <path d="M 53,142 A 52,13 0 0 0 157,142" fill="none" stroke="${S}" stroke-width="2"/>
-            <path d="M 53,142 A 52,13 0 0 1 157,142" fill="none" stroke="${S}" stroke-width="1.5" stroke-dasharray="4 3"/>
-            <line x1="105" y1="30" x2="53" y2="142" stroke="${S}" stroke-width="1.8" stroke-dasharray="5 3"/>
-            <line x1="105" y1="30" x2="157" y2="142" stroke="${S}" stroke-width="1.8" stroke-dasharray="5 3"/>
-            <circle cx="105" cy="30" r="2.8" fill="${S}"/>
-          </svg>`;
-
-        case "right_tri_ch_cd":
-          return `<svg viewBox="0 0 265 165" xmlns="http://www.w3.org/2000/svg">
-            <polygon points="82,28 28,136 236,136" fill="none" stroke="${S}" stroke-width="2.2" stroke-linejoin="round"/>
-            <line x1="82" y1="28" x2="82" y2="136" stroke="${S}" stroke-width="1.8"/>
-            <line x1="82" y1="28" x2="122" y2="136" stroke="${S}" stroke-width="1.8"/>
-            <polyline points="82,126 92,126 92,136" fill="none" stroke="${S}" stroke-width="1.5"/>
-            <polyline points="75,42 89,49 96,35" fill="none" stroke="${S}" stroke-width="1.5"/>
-            <text x="77" y="21" font-size="13" font-style="italic" font-weight="800" fill="${S}">C</text>
-            <text x="16" y="148" font-size="13" font-style="italic" font-weight="800" fill="${S}">A</text>
-            <text x="238" y="148" font-size="13" font-style="italic" font-weight="800" fill="${S}">B</text>
-            <text x="76" y="152" font-size="13" font-style="italic" font-weight="800" fill="${S}">H</text>
-            <text x="118" y="152" font-size="13" font-style="italic" font-weight="800" fill="${S}">D</text>
-          </svg>`;
-
-        case "sphere_great_circle":
-          return `<svg viewBox="0 0 210 170" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="105" cy="85" r="64" fill="none" stroke="${S}" stroke-width="2.2"/>
-            <path d="M 41,85 A 64,20 0 0 0 169,85" fill="none" stroke="${S}" stroke-width="2"/>
-            <path d="M 41,85 A 64,20 0 0 1 169,85" fill="none" stroke="${S}" stroke-width="1.6" stroke-dasharray="4 3"/>
-            <circle cx="105" cy="85" r="2.5" fill="${S}"/>
-          </svg>`;
-
-        case "hex_prism":
-          return `<svg viewBox="0 0 230 175" xmlns="http://www.w3.org/2000/svg">
-            <polygon points="52,44 82,26 148,26 178,44 148,62 82,62" fill="none" stroke="${S}" stroke-width="2"/>
-            <polyline points="52,44 52,126 82,144 148,144 178,126 178,44" fill="none" stroke="${S}" stroke-width="2"/>
-            <line x1="82" y1="62" x2="82" y2="144" stroke="${S}" stroke-width="2"/>
-            <line x1="148" y1="62" x2="148" y2="144" stroke="${S}" stroke-width="2"/>
-            <polyline points="82,26 82,108 52,126" fill="none" stroke="${S}" stroke-width="1.5" stroke-dasharray="4 3"/>
-            <polyline points="148,26 148,108 178,126" fill="none" stroke="${S}" stroke-width="1.5" stroke-dasharray="4 3"/>
-            <line x1="82" y1="108" x2="148" y2="108" stroke="${S}" stroke-width="1.5" stroke-dasharray="4 3"/>
-            <text x="36" y="132" font-size="11" font-style="italic" font-weight="800" fill="${S}">A</text>
-            <text x="74" y="159" font-size="11" font-style="italic" font-weight="800" fill="${S}">B</text>
-            <text x="148" y="159" font-size="11" font-style="italic" font-weight="800" fill="${S}">C</text>
-            <text x="183" y="132" font-size="11" font-style="italic" font-weight="800" fill="${S}">D</text>
-            <text x="150" y="104" font-size="11" font-style="italic" font-weight="800" fill="${S}">E</text>
-            <text x="86" y="104" font-size="11" font-style="italic" font-weight="800" fill="${S}">F</text>
-            <text x="148" y="20" font-size="11" font-style="italic" font-weight="800" fill="${S}">E₁</text>
-          </svg>`;
-
-        case "circle_secants_acb":
-          return `<svg viewBox="0 0 265 175" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="96" cy="94" r="64" fill="none" stroke="${S}" stroke-width="2"/>
-            <line x1="33" y1="84" x2="244" y2="26" stroke="${S}" stroke-width="2"/>
-            <line x1="94" y1="158" x2="244" y2="26" stroke="${S}" stroke-width="2"/>
-            <line x1="94" y1="158" x2="138" y2="55" stroke="${S}" stroke-width="2"/>
-            <text x="88" y="172" font-size="13" font-style="italic" font-weight="800" fill="${S}">A</text>
-            <text x="17" y="88" font-size="13" font-style="italic" font-weight="800" fill="${S}">B</text>
-            <text x="247" y="28" font-size="13" font-style="italic" font-weight="800" fill="${S}">C</text>
-            <text x="132" y="47" font-size="13" font-style="italic" font-weight="800" fill="${S}">D</text>
-            <text x="168" y="108" font-size="13" font-style="italic" font-weight="800" fill="${S}">E</text>
-          </svg>`;
-
-        case "cylinder_sphere":
-          return `<svg viewBox="0 0 210 175" xmlns="http://www.w3.org/2000/svg">
-            <ellipse cx="105" cy="28" rx="56" ry="13" fill="none" stroke="${S}" stroke-width="2"/>
-            <line x1="49" y1="28" x2="49" y2="140" stroke="${S}" stroke-width="2"/>
-            <line x1="161" y1="28" x2="161" y2="140" stroke="${S}" stroke-width="2"/>
-            <path d="M 49,140 A 56,13 0 0 0 161,140" fill="none" stroke="${S}" stroke-width="2"/>
-            <path d="M 49,140 A 56,13 0 0 1 161,140" fill="none" stroke="${S}" stroke-width="1.5" stroke-dasharray="4 3"/>
-            <circle cx="105" cy="84" r="56" fill="none" stroke="${S}" stroke-width="1.8" stroke-dasharray="5 3"/>
-            <path d="M 49,84 A 56,14 0 0 0 161,84" fill="none" stroke="${S}" stroke-width="1.6"/>
-            <path d="M 49,84 A 56,14 0 0 1 161,84" fill="none" stroke="${S}" stroke-width="1.4" stroke-dasharray="4 3"/>
-          </svg>`;
-
-        case "tri_midline_de":
-          return `<svg viewBox="0 0 250 165" xmlns="http://www.w3.org/2000/svg">
-            <polygon points="125,22 36,146 214,146" fill="none" stroke="${S}" stroke-width="2.2" stroke-linejoin="round"/>
-            <line x1="80" y1="84" x2="170" y2="84" stroke="${S}" stroke-width="2"/>
-            <text x="120" y="15" font-size="13" font-style="italic" font-weight="800" fill="${S}">C</text>
-            <text x="20" y="154" font-size="13" font-style="italic" font-weight="800" fill="${S}">A</text>
-            <text x="220" y="154" font-size="13" font-style="italic" font-weight="800" fill="${S}">B</text>
-            <text x="64" y="88" font-size="13" font-style="italic" font-weight="800" fill="${S}">D</text>
-            <text x="176" y="88" font-size="13" font-style="italic" font-weight="800" fill="${S}">E</text>
-          </svg>`;
-
-        case "cone_section":
-          return `<svg viewBox="0 0 210 175" xmlns="http://www.w3.org/2000/svg">
-            <line x1="105" y1="20" x2="42" y2="146" stroke="${S}" stroke-width="2.1"/>
-            <line x1="105" y1="20" x2="168" y2="146" stroke="${S}" stroke-width="2.1"/>
-            <path d="M 42,146 A 63,14 0 0 0 168,146" fill="none" stroke="${S}" stroke-width="2.1"/>
-            <path d="M 42,146 A 63,14 0 0 1 168,146" fill="none" stroke="${S}" stroke-width="1.5" stroke-dasharray="4 3"/>
-            <ellipse cx="105" cy="83" rx="31.5" ry="7.5" fill="rgba(245,166,35,0.16)" stroke="${S}" stroke-width="1.8"/>
-          </svg>`;
-
-        case "trapezoid_inscribed_circle":
-          return `<svg viewBox="0 0 255 155" xmlns="http://www.w3.org/2000/svg">
-            <polygon points="74,26 174,26 226,130 34,130" fill="none" stroke="${S}" stroke-width="2.2" stroke-linejoin="round"/>
-            <circle cx="128" cy="78" r="52" fill="none" stroke="${S}" stroke-width="2"/>
-          </svg>`;
-
-        case "parallelepiped_cylinder":
-          return `<svg viewBox="0 0 245 170" xmlns="http://www.w3.org/2000/svg">
-            <polygon points="44,48 148,48 192,22 88,22" fill="none" stroke="${S}" stroke-width="1.9"/>
-            <polyline points="44,48 44,138 148,138 192,112 192,22" fill="none" stroke="${S}" stroke-width="1.9"/>
-            <line x1="148" y1="48" x2="148" y2="138" stroke="${S}" stroke-width="1.9"/>
-            <polyline points="88,22 88,112 44,138" fill="none" stroke="${S}" stroke-width="1.4" stroke-dasharray="4 3"/>
-            <line x1="88" y1="112" x2="192" y2="112" stroke="${S}" stroke-width="1.4" stroke-dasharray="4 3"/>
-            <ellipse cx="118" cy="35" rx="44" ry="11" fill="none" stroke="${S}" stroke-width="1.8"/>
-            <line x1="74" y1="35" x2="74" y2="125" stroke="${S}" stroke-width="1.6" stroke-dasharray="4 3"/>
-            <line x1="162" y1="35" x2="162" y2="125" stroke="${S}" stroke-width="1.6" stroke-dasharray="4 3"/>
-            <ellipse cx="118" cy="125" rx="44" ry="11" fill="none" stroke="${S}" stroke-width="1.5" stroke-dasharray="4 3"/>
-          </svg>`;
-
-        case "v2_8":
-          return buildCoordGrid({
-            xMin: -2, xMax: 18, yMin: -4, yMax: 5, label: "y = f'(x)",
-            polylines: [{ pts: [[-1,-1],[0,0],[2,3.4],[3,0],[5,-3.3],[6,0],[8,4],[10,0],[12,-3.8],[13,-1.2],[15,-2.8],[16,0],[17,3.8]] }],
-            dots: [[-1,-1,true],[17,3.8,true]]
-          });
-
-        case "v2_11":
-          return buildCoordGrid({
-            xMin: -3, xMax: 6, yMin: -2, yMax: 7,
-            curves: [{ from: -1.4, to: 4.4, fn: (x) => -(x + 1) * (x - 4) }],
-            dots: [[-1, 0], [0, 4], [4, 0]]
-          });
-
-        case "v7_8":
-          return buildCoordGrid({
-            xMin: -3, xMax: 6, yMin: -4, yMax: 4, label: "y = f(x)",
-            polylines: [{ pts: [[-2.5,0.5],[-1,3.2],[0,-0.8],[1,-3.1],[1.8,-1.8],[2.4,-2.9],[3,2.1],[3.8,-2.2],[4,-1.5],[4.8,-0.5]] }],
-            xTicks: [{ x: -1, y: 3.2, label: "−1" }, { x: 1, y: -3.1, label: "1" }, { x: 3, y: 2.1, label: "3" }, { x: 4, y: -1.5, label: "4" }]
-          });
-
-        case "v7_11":
-          return buildCoordGrid({
-            xMin: -5, xMax: 4, yMin: -3, yMax: 6,
-            curves: [
-              { from: -4.4, to: 0.6, fn: (x) => -x * x - 4 * x },
-              { from: -1.2, to: 2.3, fn: (x) => 2.5 * x }
-            ],
-            dots: [[-4, 0], [-2, 4], [0, 0], [2, 5]]
-          });
-
-        case "v8_8":
-          return buildCoordGrid({
-            xMin: -3, xMax: 5, yMin: -4, yMax: 4, label: "y = f(x)",
-            polylines: [{ pts: [[-2.4,-2],[-1.3,3],[-1,2.5],[-0.3,0.6],[1,3.3],[1.8,-3.3],[2,-2.6],[3,1.5],[4,-1.2],[4.7,2]] }],
-            xTicks: [{ x: -1, y: 2.5, label: "−1" }, { x: 1, y: 3.3, label: "1" }, { x: 2, y: -2.6, label: "2" }, { x: 3, y: 1.5, label: "3" }]
-          });
-
-        case "v8_11":
-          return buildCoordGrid({
-            xMin: -2, xMax: 4, yMin: -3, yMax: 8,
-            curves: [
-              { from: -1.1, to: 3.2, fn: (x) => 2 * x * x - 4 * x },
-              { from: -0.8, to: 2.2, fn: (x) => 3.5 * x }
-            ],
-            dots: [[0, 0], [1, -2], [2, 0], [2, 7]]
-          });
-
-        case "v11_8":
-          return buildCoordGrid({
-            xMin: -23, xMax: 3, yMin: -4, yMax: 4, label: "y = f'(x)",
-            polylines: [{ pts: [[-22,-2],[-20,2],[-17,-3],[-14,3],[-11,-2],[-9,-1],[-8,-2.8],[-6,3],[-4,1],[-2,3],[0,0],[1,-2.2],[2,1]] }],
-            dots: [[-22,-2,true],[2,1,true]]
-          });
-
-        case "v11_11":
-          return buildCoordGrid({
-            xMin: -5, xMax: 5, yMin: -5, yMax: 5,
-            vLines: [{ x: -1 }],
-            curves: [
-              { from: -5, to: -1.3, fn: (x) => 4 / (x + 1) },
-              { from: -0.7, to: 5, fn: (x) => 4 / (x + 1) }
-            ],
-            dots: [[0, 4], [-3, -2]]
-          });
-
-        case "v19_8":
-          return buildCoordGrid({
-            xMin: -5, xMax: 8, yMin: -4, yMax: 4, label: "y = f(x)",
-            polylines: [{ pts: [[-4,-2.5],[-1,2.4],[0,1],[1,3],[2,2],[3,3],[5.5,-3],[7,-1]] }],
-            dots: [[-4,-2.5,true],[7,-1,true]]
-          });
-
-        case "v19_11":
-          return buildCoordGrid({
-            xMin: -2, xMax: 5, yMin: -5, yMax: 4,
-            curves: [{ from: 0, to: 4, fn: (x) => 3 - 4 * Math.sqrt(x) }],
-            dots: [[0, 3], [1, -1]]
-          });
-
-        case "v20_8":
-          return buildCoordGrid({
-            xMin: -6, xMax: 10, yMin: -4, yMax: 3, label: "y = f(x)",
-            polylines: [{ pts: [[-5,2],[-2,-3],[-1,-2],[0,-3.2],[1,-2.3],[2,-3.2],[5,1],[6,-0.5],[7,1.8],[9,-2.5]] }],
-            dots: [[-5,2,true],[9,-2.5,true]]
-          });
-
-        case "v20_11":
-          return buildCoordGrid({
-            xMin: -1, xMax: 7, yMin: -3, yMax: 2,
-            curves: [{ from: 0, to: 6.5, fn: (x) => -2 + 0.5 * Math.sqrt(x) }],
-            dots: [[0, -2], [4, -1]]
-          });
-
-        case "v23_8":
-          return buildCoordGrid({
-            xMin: -4, xMax: 8, yMin: -4, yMax: 4, label: "y = f'(x)",
-            polylines: [{ pts: [[-3.5,-3],[-2.5,2.5],[-1,3.2],[0,-0.6],[1,-2.6],[2,-3.2],[3.5,3.5],[5,-1.5],[6,-2.8],[7,-1.2],[7.6,-3]] }],
-            xTicks: [
-              { x: -3.2, y: -2.4, label: "x₁" }, { x: -2.5, y: 2.5, label: "x₂" }, { x: -1.8, y: 2.8, label: "x₃" },
-              { x: -1, y: 3.2, label: "x₄" }, { x: 1, y: -2.6, label: "x₅" }, { x: 2.2, y: -2.7, label: "x₆" },
-              { x: 5, y: -1.5, label: "x₇" }, { x: 5.8, y: -2.7, label: "x₈" }, { x: 7.4, y: -2.6, label: "x₉" }
-            ]
-          });
-
-        case "v23_11":
-          return buildCoordGrid({
-            xMin: -4, xMax: 5, yMin: -2, yMax: 5,
-            curves: [{ from: -2, to: 5, fn: (x) => 1.5 * Math.sqrt(x + 2) }],
-            dots: [[-2, 0], [2, 3]]
-          });
-
-        case "v24_8":
-          return buildCoordGrid({
-            xMin: -4, xMax: 8, yMin: -4, yMax: 4, label: "y = f'(x)",
-            polylines: [{ pts: [[-3.5,-2.8],[-2.5,2.5],[-1,3],[0,-0.5],[1,-3],[2,-2.6],[3.2,2.5],[4,1.8],[5.2,3.6],[6.5,2.5],[7.3,1.5],[7.8,-3]] }],
-            xTicks: [
-              { x: -3.2, y: -2.1, label: "x₁" }, { x: -2.5, y: 2.5, label: "x₂" }, { x: -1.2, y: 2.9, label: "x₃" },
-              { x: 1, y: -3, label: "x₄" }, { x: 1.8, y: -2.7, label: "x₅" }, { x: 3.2, y: 2.5, label: "x₆" },
-              { x: 4, y: 1.8, label: "x₇" }, { x: 5.2, y: 3.6, label: "x₈" }, { x: 6.5, y: 2.5, label: "x₉" }, { x: 7.3, y: 1.5, label: "x₁₀" }
-            ]
-          });
-
-        case "deriv_1":
-          return `<svg viewBox="0 0 260 170" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <pattern id="g20" width="20" height="20" patternUnits="userSpaceOnUse">
-                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#B7D1F5" stroke-width="1"/>
-              </pattern>
-            </defs>
-            <rect width="260" height="170" fill="url(#g20)"/>
-            <line x1="20" y1="130" x2="245" y2="130" stroke="#241C15" stroke-width="2"/>
-            <line x1="80" y1="155" x2="80" y2="15" stroke="#241C15" stroke-width="2"/>
-            <text x="238" y="144" font-size="11" font-weight="800" fill="#241C15">x</text>
-            <text x="68" y="24" font-size="11" font-weight="800" fill="#241C15">y</text>
-            <path d="M 35 148 Q 95 115 120 70 T 215 35" fill="none" stroke="#1A4B8C" stroke-width="2.6"/>
-            <polygon id="derivTri" points="100,110 140,110 140,30" fill="rgba(245,166,35,0.32)" stroke="#DF4B3B" stroke-width="2" stroke-dasharray="4 3" class="${highlightDerivTriangle ? "" : "hidden"}"/>
-            <line x1="85" y1="140" x2="150" y2="10" stroke="#DF4B3B" stroke-width="2.2"/>
-            <circle cx="100" cy="110" r="4.5" fill="#DF4B3B" stroke="#241C15" stroke-width="1.5"/>
-            <circle cx="140" cy="30" r="4.5" fill="#DF4B3B" stroke="#241C15" stroke-width="1.5"/>
-            <circle cx="120" cy="70" r="4" fill="#225D49" stroke="#241C15" stroke-width="1.5"/>
-            <text x="126" y="74" font-size="10" font-weight="900" fill="#225D49">x₀</text>
-          </svg>`;
-
-        default:
-          return "";
-      }
-    }
-
-    function renderTaskVisual(t) {
-      const box = document.getElementById("studyVisualBox");
-      box.innerHTML = "";
-      const hasSvg = Boolean(t.svg && renderDiagramSvg(t.svg));
-      const hasImg = Boolean(t.image);
-
-      if (!hasSvg && !hasImg) {
-        box.classList.add("hidden");
-        return;
-      }
-
-      box.classList.remove("hidden");
-      const wrap = document.createElement("div");
-      wrap.className = "fipi-img-wrap";
-
-      const mediaSlot = document.createElement("div");
-      mediaSlot.className = "w-full flex items-center justify-center";
-
-      if (hasImg) {
-        const img = document.createElement("img");
-        img.src = t.image;
-        img.alt = `Чертёж №${t.kim}`;
-        img.onerror = () => {
-          if (hasSvg) {
-            mediaSlot.innerHTML = renderDiagramSvg(t.svg);
-          } else {
-            mediaSlot.innerHTML = `<p class="text-[11px] font-bold opacity-70 p-2 text-center">Положи скрин <code>${t.image}</code> в папку img/</p>`;
+    // ==================== 9.5 СЮЖЕТНЫЙ ДВИЖОК: «ПЕТЛЯ 29 МАЯ: ОПЕРАЦИЯ БЮДЖЕТ» ====================
+    const STORY_CHAPTERS = [
+      {
+        id: "ch1",
+        num: 1,
+        needSolved: 0,
+        tag: "ГЛАВА 1 • 29 МАЯ, 08:00 (ВИТОК #17)",
+        title: "День сурка и 40 пицц",
+        spoilers: [],
+        lines: [
+          { who: "cat", name: "Кот", emo: "upset", sfx: "watchTick", text: "Стой. Не трогай кружку! Посмотри на календарь... Опять 29 мая. Мы проживаем день перед экзаменом уже в 17-й раз!" },
+          { who: "fox", name: "Лего-лис", emo: "happy", text: "А я говорил, что это имба! Я заказал 40 коробок пиццы в кредит — в полночь петля всё равно сбросит долг!" },
+          { who: "cat", name: "Кот", emo: "upset", sfx: "vineBoom", shake: true, text: "Ты серьёзно?! У нас в Кошельке дисциплины и так ветер свистит, а ты пиццу берёшь?!" },
+          { who: "cat", name: "Кот", emo: "idle", sfx: "paperFlip", text: "Погоди... На полях твоей тетради появилась свежая записка ТВОИМ почерком: «Не верь Злому будильнику. Лис что-то скрывает»." }
+        ],
+        choices: [
+          {
+            label: "🍕 Отобрать у Лиса пиццу и вернуть деньги (+40 ₽)",
+            reward: 40,
+            reply: { who: "fox", name: "Лего-лис", emo: "upset", text: "Эй, нечестно! Ладно... Реши 2 задачи в тетради — и я покажу, почему будильник сошёл с ума." }
+          },
+          {
+            label: "⏰ Осмотреть «Злой будильник» на тумбочке (+40 ₽)",
+            reward: 40,
+            reply: { who: "cat", name: "Кот", emo: "idle", text: "Стрелки дрожат! Чтобы разблокировать его память, нам нужно решить 2 задачи. Погнали!" }
           }
-        };
-        mediaSlot.appendChild(img);
+        ]
+      },
+      {
+        id: "ch2",
+        num: 2,
+        needSolved: 2,
+        tag: "ГЛАВА 2 • 29 МАЯ, 19:30",
+        title: "Секрет из рюкзака Лиса",
+        spoilers: [
+          "📱 Кот шепчет: «Стой... ты видел, как стрелка будильника только что дёрнулась назад?»",
+          "🤫 Спойлер Главы 2: Лис случайно уронил кружку и из его куртки выпал странный пропуск..."
+        ],
+        lines: [
+          { who: "cat", name: "Кот", emo: "idle", sfx: "watchTick", text: "Есть! После твоих задач будильник перестал мигать красным... Стоп, а что это вывалилось из кармана Лиса?" },
+          { who: "fox", name: "Лего-лис", emo: "upset", sfx: "vineBoom", shake: true, text: "Ой! Не смотри! Это просто... э-э... фантик от жвачки из Лондона!" },
+          { who: "cat", name: "Кот", emo: "upset", text: "Лис, на нём написано «ДОПУСК В СЕРВЕРНУЮ ФИПИ • 30 МАЯ». Как ты вообще попал в завтрашний день?!" },
+          { who: "fox", name: "Лего-лис", emo: "idle", text: "Ладно, признаюсь... Я пытался сбежать из петли сам, но меня выбросило обратно. Нам нужен «Код выхода» — он спрятан в задачах!" }
+        ],
+        choices: [
+          {
+            label: "🕵️ Поверить Лису и взломать петлю вместе (+50 ₽)",
+            reward: 50,
+            reply: { who: "fox", name: "Лего-лис", emo: "happy", text: "Красава! Реши ещё 3 задачи — и мы перехватим сигнал на ноутбуке!" }
+          },
+          {
+            label: "🤨 Взять Лиса под жёсткий контроль Кота (+50 ₽)",
+            reward: 50,
+            reply: { who: "cat", name: "Кот", emo: "happy", text: "Правильно! Никакой пиццы, пока не добьём ещё 3 задачи до Главы 3!" }
+          }
+        ]
+      },
+      {
+        id: "ch3",
+        num: 3,
+        needSolved: 5,
+        tag: "ГЛАВА 3 • 29 МАЯ, 23:45",
+        title: "Задача-босс и звонок на ноут",
+        spoilers: [
+          "💻 На ноутбуке само открылось окно видеозвонка с неизвестного аккаунта...",
+          "🤫 Спойлер Главы 3: У Кота задымилась кружка с «π», а Лис рассыпался на кубики от страха!",
+          "🔥 Осталась 1 задача до Главы 3 — кто же звонит на ноутбук?!"
+        ],
+        lines: [
+          { who: "fox", name: "Лего-лис", emo: "upset", sfx: "vineBoom", shake: true, text: "Бро, тревога! До сброса петли 15 минут, а перед нами «Задача-босс» — у меня аж Лего-ухо отвалилось!" },
+          { who: "cat", name: "Кот", emo: "upset", text: "У меня в кружке кофе закипел от этой задачи... Но смотри — на ноутбуке мигает входящий вызов!" },
+          { who: "cat", name: "Кот", emo: "happy", text: "Слушай, тут нужна тяжёлая артиллерия. На ноуте есть реальный препод — первый разбор 1-на-1 полностью бесплатный. Позовём его или пробьём сами?" }
+        ],
+        choices: [
+          {
+            label: "💻 Позвать препода (бесплатный разбор 1-на-1) (+60 ₽)",
+            reward: 60,
+            openTutorAfter: true,
+            reply: { who: "cat", name: "Кот", emo: "happy", text: "Гениально! Открываю окно записи на разбор, а для финала петли останется добить ещё 3 задачи!" }
+          },
+          {
+            label: "💪 Мы сами монстры, добьём без помощи! (+60 ₽)",
+            reward: 60,
+            reply: { who: "fox", name: "Лего-лис", emo: "happy", text: "Вот это настрой! Ещё 3 задачи — и мы взломаем финал петли в Главе 4!" }
+          }
+        ]
+      },
+      {
+        id: "ch4",
+        num: 4,
+        needSolved: 8,
+        tag: "ГЛАВА 4 • 30 МАЯ, 00:00 (ФИНАЛ СЕЗОНА 1)",
+        title: "Код выхода: 30 мая",
+        spoilers: [
+          "⚡ Будильник начал дымиться и впервые показал 23:59:58...",
+          "🤫 Спойлер финала: На стене комнаты проступили цифры Кода выхода!",
+          "🔓 Осталась 1 задача — и временная петля рухнет!"
+        ],
+        lines: [
+          { who: "cat", name: "Кот", emo: "happy", sfx: "fever", text: "ТИХО! Смотри на будильник... 23:59... 00:00! На календаре 30 МАЯ! Мы разорвали петлю!" },
+          { who: "fox", name: "Лего-лис", emo: "happy", text: "ЕССС! Мы на бюджете! Подожди... а счёт за 40 пицц всё-таки пришёл на телефон Кота..." },
+          { who: "cat", name: "Кот", emo: "upset", sfx: "vineBoom", shake: true, text: "ЛИС!! БЕГИ!! ...А тебе, бро, респект — Сезон 1 пройден! Продолжай качать баллы, скоро выйдет Сезон 2: «День экзамена»." }
+        ],
+        choices: [
+          {
+            label: "🏆 Забрать награду финала сезона (+120 ₽)",
+            reward: 120,
+            reply: { who: "cat", name: "Кот", emo: "happy", text: "+120 ₽ в Кошелёк! Ты легенда. Ждём тебя в Блац-режиме и пробниках!" }
+          }
+        ]
+      }
+    ];
+
+    let activeVnChapter = null;
+    let activeVnIdx = 0;
+    let pendingSpoilerChapterId = null;
+
+    function getUnlockedChapters() {
+      const solved = state.solvedIds.length;
+      return STORY_CHAPTERS.filter((c) => solved >= c.needSolved);
+    }
+
+    function getNextUnreadChapter() {
+      return getUnlockedChapters().find((c) => !state.storyRead.includes(c.id)) || null;
+    }
+
+    function getNextLockedChapter() {
+      const solved = state.solvedIds.length;
+      return STORY_CHAPTERS.find((c) => solved < c.needSolved) || null;
+    }
+
+    function updateRoomStoryPill() {
+      const txt = document.getElementById("roomStoryPillText");
+      const btn = document.getElementById("roomStoryPill");
+      if (!txt || !btn) return;
+      const unread = getNextUnreadChapter();
+      const locked = getNextLockedChapter();
+      if (unread) {
+        txt.textContent = `🔓 Глава ${unread.num}: Читать!`;
+        btn.className = "comic-btn absolute left-3 top-14 z-20 flex items-center gap-1.5 px-2.5 py-1.5 bg-[#F5A623] text-[#241C15] text-[11px] font-black";
+      } else if (locked) {
+        const left = locked.needSolved - state.solvedIds.length;
+        txt.textContent = `Глава ${locked.num} (ещё ${left} зад.)`;
+        btn.className = "comic-btn absolute left-3 top-14 z-20 flex items-center gap-1.5 px-2.5 py-1.5 bg-[#1C2B3E] text-[#FDF6E7] text-[11px] font-black";
       } else {
-        mediaSlot.innerHTML = renderDiagramSvg(t.svg);
+        txt.textContent = "🎬 Сезон 1 пройден";
+        btn.className = "comic-btn absolute left-3 top-14 z-20 flex items-center gap-1.5 px-2.5 py-1.5 bg-[#225D49] text-[#FDF6E7] text-[11px] font-black";
       }
-      wrap.appendChild(mediaSlot);
-
-      // Если ученик уже рисовал на этом чертеже — показываем его пометки поверх!
-      const saved = taskDrawings[t.id];
-      if (saved && saved.dataUrl) {
-        const ov = document.createElement("img");
-        ov.className = "fipi-saved-overlay";
-        ov.src = saved.dataUrl;
-        ov.alt = "";
-        wrap.appendChild(ov);
-      }
-
-      const bar = document.createElement("button");
-      bar.type = "button";
-      bar.className = "fipi-draw-bar";
-      bar.innerHTML = `<span>✏️ Рисовать на чертеже</span>`;
-      bar.onclick = () => openDrawBoard(t);
-      wrap.appendChild(bar);
-
-      box.appendChild(wrap);
     }
 
-    // ==================== ИНТЕРАКТИВНАЯ ДОСКА РИСОВАНИЯ НА ЧЕРТЕЖЕ ====================
-    let dbTask = null;
-    let dbTool = "pen"; // pen | marker | eraser
-    let dbColor = "#1A4B8C";
-    let dbWidth = 3;
-    let dbStrokes = [];
-    let dbCurrentStroke = null;
-    let dbDrawing = false;
-
-    function openDrawBoard(t) {
-      dbTask = t;
-      SFX.penClick();
-      const bg = document.getElementById("drawBoardBg");
-      bg.innerHTML = "";
-
-      const hasSvg = Boolean(t.svg && renderDiagramSvg(t.svg));
-      if (t.image) {
-        const img = document.createElement("img");
-        img.src = t.image;
-        img.onerror = () => {
-          if (hasSvg) bg.innerHTML = renderDiagramSvg(t.svg);
-        };
-        bg.appendChild(img);
-      } else if (hasSvg) {
-        bg.innerHTML = renderDiagramSvg(t.svg);
-      }
-
-      dbStrokes = taskDrawings[t.id] ? JSON.parse(JSON.stringify(taskDrawings[t.id].strokes || [])) : [];
-      openModal("modalDrawBoard");
-      requestAnimationFrame(() => {
-        resizeDrawBoard();
-        redrawBoardStrokes();
-      });
-    }
-
-    function resizeDrawBoard() {
-      const stage = document.getElementById("drawBoardStage");
-      const canvas = document.getElementById("drawBoardCanvas");
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, stage.clientWidth * dpr);
-      canvas.height = Math.max(1, stage.clientHeight * dpr);
-      const ctx = canvas.getContext("2d");
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-
-    function setDrawBoardTool(tool, color, width) {
-      dbTool = tool;
-      dbColor = color;
-      dbWidth = width;
-      ["dbColorBlue", "dbColorRed", "dbColorGreen", "dbColorMark", "dbToolEraser"].forEach((id) => {
-        document.getElementById(id).classList.remove("draw-tool-active");
-      });
-      const activeId = tool === "eraser" ? "dbToolEraser"
-        : (tool === "marker" ? "dbColorMark"
-          : (color === "#DF4B3B" ? "dbColorRed" : (color === "#1E7E4E" ? "dbColorGreen" : "dbColorBlue")));
-      document.getElementById(activeId).classList.add("draw-tool-active");
-    }
-
-    function redrawBoardStrokes() {
-      const stage = document.getElementById("drawBoardStage");
-      const canvas = document.getElementById("drawBoardCanvas");
-      const ctx = canvas.getContext("2d");
-      const w = stage.clientWidth;
-      const h = stage.clientHeight;
-      ctx.clearRect(0, 0, w, h);
-
-      dbStrokes.forEach((st) => {
-        if (!st.pts || st.pts.length < 2) return;
-        ctx.save();
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-        ctx.lineWidth = st.width;
-        if (st.tool === "eraser") {
-          ctx.globalCompositeOperation = "destination-out";
-          ctx.strokeStyle = "rgba(0,0,0,1)";
-        } else {
-          ctx.globalCompositeOperation = "source-over";
-          ctx.strokeStyle = st.color;
-        }
-        ctx.beginPath();
-        ctx.moveTo(st.pts[0][0] * w, st.pts[0][1] * h);
-        for (let i = 1; i < st.pts.length; i++) {
-          ctx.lineTo(st.pts[i][0] * w, st.pts[i][1] * h);
-        }
-        ctx.stroke();
-        ctx.restore();
-      });
-    }
-
-    function undoDrawBoard() {
-      if (!dbStrokes.length) return;
-      dbStrokes.pop();
-      redrawBoardStrokes();
-      SFX.penClick();
-    }
-
-    function clearDrawBoard() {
-      dbStrokes = [];
-      redrawBoardStrokes();
-      SFX.penClick();
-    }
-
-    function saveAndCloseDrawBoard() {
-      if (dbTask) {
-        const canvas = document.getElementById("drawBoardCanvas");
-        taskDrawings[dbTask.id] = {
-          strokes: dbStrokes,
-          dataUrl: dbStrokes.length ? canvas.toDataURL("image/png") : ""
-        };
-        renderTaskVisual(dbTask);
-      }
-      closeModal("modalDrawBoard");
-      SFX.penClick();
-    }
-
-    function initDrawBoardEvents() {
-      const canvas = document.getElementById("drawBoardCanvas");
-      const stage = document.getElementById("drawBoardStage");
-
-      const getNormPos = (e) => {
-        const r = stage.getBoundingClientRect();
-        const pt = e.touches ? e.touches[0] : e;
-        return [
-          Math.max(0, Math.min(1, (pt.clientX - r.left) / r.width)),
-          Math.max(0, Math.min(1, (pt.clientY - r.top) / r.height))
-        ];
-      };
-
-      const start = (e) => {
-        e.preventDefault();
-        dbDrawing = true;
-        const p = getNormPos(e);
-        dbCurrentStroke = { tool: dbTool, color: dbColor, width: dbWidth, pts: [p, p] };
-        dbStrokes.push(dbCurrentStroke);
-        redrawBoardStrokes();
-      };
-
-      const move = (e) => {
-        if (!dbDrawing || !dbCurrentStroke) return;
-        e.preventDefault();
-        dbCurrentStroke.pts.push(getNormPos(e));
-        redrawBoardStrokes();
-      };
-
-      const end = () => {
-        dbDrawing = false;
-        dbCurrentStroke = null;
-      };
-
-      canvas.addEventListener("mousedown", start);
-      canvas.addEventListener("mousemove", move);
-      window.addEventListener("mouseup", end);
-      canvas.addEventListener("touchstart", start, { passive: false });
-      canvas.addEventListener("touchmove", move, { passive: false });
-      canvas.addEventListener("touchend", end);
-    }
-
-    function syncBlankCells() {
-      const t = currentTask();
-      const rawVal = document.getElementById("answerInput").value || "";
-      const row = document.getElementById("blankCellsRow");
-      row.innerHTML = "";
-
-      // Форматирование строго по правилам Бланка ответов №1 ЕГЭ
-      let formatted = rawVal.toUpperCase();
-      if (t && t.subject === "eng") {
-        formatted = formatted.replace(/\s+/g, "");
+    function openNextAvailableChapter() {
+      const unread = getNextUnreadChapter();
+      if (unread) {
+        openStoryChapter(unread.id);
       } else {
-        formatted = formatted.replace(/\./g, ",").replace(/\s+/g, "");
-      }
-
-      if (t && t.answerType === "match") {
-        const labels = t.matchLabels || ["А", "Б", "В", "Г"];
-        labels.forEach((lbl, idx) => {
-          const ch = formatted[idx] || "";
-          const col = document.createElement("div");
-          col.className = "blank-match-col";
-          col.innerHTML = `<span class="blank-match-label">${lbl}</span><div class="blank-cell ${ch ? "filled" : ""}">${ch}</div>`;
-          row.appendChild(col);
-        });
-        return;
-      }
-
-      const count = Math.max(10, formatted.length + 1);
-      for (let i = 0; i < count; i++) {
-        const ch = formatted[i] || "";
-        const cell = document.createElement("div");
-        cell.className = `blank-cell ${ch ? "filled" : ""}`;
-        cell.textContent = ch;
-        row.appendChild(cell);
+        switchView("roadmap");
       }
     }
 
-    function showLocalHint() {
-      const t = currentTask();
-      if (!t) return;
-      SFX.penClick();
-      if (t.svg === "deriv_1") {
-        highlightDerivTriangle = true;
-        renderTaskVisual(t);
-      }
-      setStudyEmotion("idle", `Подсказка: ${t.hint || "Попробуй разбить задачу на шаги на черновике!"}`);
-    }
+    function updateStudyStoryStrip() {
+      const strip = document.getElementById("studyStoryStrip");
+      const txt = document.getElementById("studyStoryText");
+      const act = document.getElementById("studyStoryAction");
+      if (!strip || !txt) return;
 
-    function normalizeEgeAnswer(str, t) {
-      let s = String(str || "").trim().toLowerCase();
-      if (t.subject === "eng") {
-        return s.replace(/[\s'’\-]+/g, "");
-      }
-      s = s.replace(/\s+/g, "").replace(/\./g, ",").replace(/−/g, "-");
-      if (t.answerType === "multi") {
-        return s.replace(/[^0-9]/g, "").split("").sort().join("");
-      }
-      return s;
-    }
-
-    function checkStudyAnswer() {
-      if (currentTaskAnswered) return;
-      const t = currentTask();
-      const rawInput = (document.getElementById("answerInput").value || "").trim();
-      if (!rawInput) {
-        showToast("Впиши ответ в бланк!");
-        return;
-      }
-
-      const userNorm = normalizeEgeAnswer(rawInput, t);
-      const valid = t.answer.some((a) => normalizeEgeAnswer(a, t) === userNorm);
-
-      if (valid) {
-        currentTaskAnswered = true;
-        sessionCombo++;
-        sessionCorrectTotal++;
-        sessionResults.push({
-          kim: t.kim,
-          topic: t.topic,
-          user: rawInput,
-          correct: t.answer[0],
-          earned: 1,
-          max: 1
-        });
-
-        const mult = Math.min(3, Math.max(1, sessionCombo));
-        const reward = 20 * mult;
-        state.walletRub += reward;
-        state.score = Math.min(100, state.score + 1);
-        saveState();
-        renderHUD();
-
-        SFX.correct();
-        setTimeout(() => SFX.stamp(), 180);
-        haptic("success");
-
-        setStudyEmotion("happy", `Красавчик! +${reward} ₽ в кошелёк${mult > 1 ? ` (комбо x${mult})` : ""}!`);
-        document.getElementById("stampBadge").classList.add("show");
-
-        const sol = document.getElementById("studySolutionBox");
-        sol.innerHTML = `<span class="text-[#225D49]">Разбор:</span> ${t.solution}`;
-        sol.classList.remove("hidden");
-
-        document.getElementById("btnCheckAnswer").classList.add("hidden");
-        document.getElementById("btnNextTask").classList.remove("hidden");
+      const unread = getNextUnreadChapter();
+      const locked = getNextLockedChapter();
+      if (unread) {
+        strip.classList.add("ready");
+        txt.textContent = `🔓 Глава ${unread.num} открыта: «${unread.title}»`;
+        act.textContent = "Читать →";
+        act.className = "shrink-0 font-black";
+      } else if (locked) {
+        strip.classList.remove("ready");
+        const left = Math.max(1, locked.needSolved - state.solvedIds.length);
+        txt.textContent = `🔒 Глава ${locked.num}: «${locked.title}» — ещё ${left} зад.`;
+        act.textContent = "🎬";
+        act.className = "shrink-0 text-[#F5A623]";
       } else {
-        sessionWrongCount++;
-        sessionCombo = 0;
-        haptic("error");
+        strip.classList.remove("ready");
+        txt.textContent = "🏆 Сезон 1 сюжета «Петля 29 мая» пройден!";
+        act.textContent = "★";
+        act.className = "shrink-0 text-[#F5A623]";
+      }
+    }
 
-        const frame = document.getElementById("appFrame");
-        frame.classList.remove("shake-hit");
-        void frame.offsetWidth;
-        frame.classList.add("shake-hit");
-
-        // В режиме Пробник фиксируем ответ с первой попытки (или после 2-й в тренировке)
-        if (coverMode === "probnik") {
-          currentTaskAnswered = true;
-          sessionResults.push({
-            kim: t.kim,
-            topic: t.topic,
-            user: rawInput,
-            correct: t.answer[0],
-            earned: 0,
-            max: 1
-          });
-          const sol = document.getElementById("studySolutionBox");
-          sol.innerHTML = `<span class="text-[#DF4B3B]">Верный ответ: ${t.answer[0]}</span><br/>${t.solution}`;
-          sol.classList.remove("hidden");
-          document.getElementById("btnCheckAnswer").classList.add("hidden");
-          document.getElementById("btnNextTask").classList.remove("hidden");
-        }
-
-        if (sessionWrongCount >= 2 || state.mood === "toxic") {
-          playCinemaTransition("bruh", 50, 35, () => {
-            setStudyEmotion("upset", "Бро, ты серьёзно? Жми «Подсказка» или спроси ИИ!");
-          }, "Бро, ты серьёзно?");
-        } else {
-          SFX.vineBoom();
-          setStudyEmotion("upset", coverMode === "probnik"
-            ? `Мимо! В пробнике ответ фиксируется. Верный: ${t.answer[0]}`
-            : "Мимо! Подумай ещё раз или открой черновик.");
+    function onStudyStoryStripClick() {
+      const unread = getNextUnreadChapter();
+      if (unread) {
+        openStoryChapter(unread.id);
+      } else {
+        const locked = getNextLockedChapter();
+        if (locked) {
+          const left = locked.needSolved - state.solvedIds.length;
+          showToast(`Реши ещё ${left} задач(и), чтобы открыть Главу ${locked.num}!`);
         }
       }
     }
 
-    function revealPart2Criteria() {
-      const t = currentTask();
-      if (!t) return;
-      SFX.paperFlip();
-      const sol = document.getElementById("studySolutionBox");
-      sol.innerHTML = `
-        <p class="text-[#225D49] font-black mb-1">Официальный ответ: ${t.answer[0]}</p>
-        <p class="mb-1.5">${t.solution}</p>
-        ${t.criteria ? `<p class="text-[11px] bg-[#F4E6CC] p-1.5 rounded-lg border border-[#241C15]/30"><strong>Критерии ФИПИ:</strong> ${t.criteria}</p>` : ""}
-      `;
-      sol.classList.remove("hidden");
-      document.getElementById("btnShowCriteria").classList.add("hidden");
-      document.getElementById("part2GradeBar").classList.remove("hidden");
+    function showSpoilerBanner(title, text, who = "cat", unlockChapterId = null) {
+      const el = document.getElementById("spoilerBanner");
+      const av = document.getElementById("spoilerAvatar");
+      const ttl = document.getElementById("spoilerTitle");
+      const body = document.getElementById("spoilerText");
 
-      const maxP = t.maxPoints || 2;
-      const btns = document.getElementById("part2GradeBtns");
-      btns.innerHTML = "";
-      for (let p = 0; p <= maxP; p++) {
-        const b = document.createElement("button");
-        b.className = `comic-btn flex-1 py-1.5 text-xs font-black ${p === maxP ? "bg-[#225D49] text-[#FDF6E7]" : (p === 0 ? "bg-[#DF4B3B] text-white" : "bg-[#F5A623] text-[#241C15]")}`;
-        b.textContent = `${p} б.`;
-        b.onclick = () => gradePart2(p, maxP);
-        btns.appendChild(b);
-      }
-    }
+      pendingSpoilerChapterId = unlockChapterId;
+      av.src = `./${who}_idle.png?v=6`;
+      ttl.textContent = title;
+      body.textContent = text;
 
-    function gradePart2(earned, maxP) {
-      const t = currentTask();
-      const userTxt = (document.getElementById("part2Input").value || "На черновике").trim();
-      sessionResults.push({
-        kim: t.kim,
-        topic: t.topic,
-        user: userTxt,
-        correct: t.answer[0],
-        earned,
-        max: maxP
-      });
-
-      if (earned > 0) {
-        const reward = earned * 25;
-        state.walletRub += reward;
-        saveState();
-        renderHUD();
-        SFX.correct();
-        showToast(`+${earned} перв. б. (+${reward} ₽)`);
+      if (unlockChapterId) {
+        el.classList.add("unlock-glow");
+        ttl.className = "text-[10px] font-black uppercase tracking-wider text-[#241C15]";
       } else {
-        SFX.penClick();
+        el.classList.remove("unlock-glow");
+        ttl.className = "text-[10px] font-black uppercase tracking-wider text-[#F5A623]";
       }
-      nextStudyTask();
+
+      el.classList.add("show");
+      clearTimeout(window._spoilerTimer);
+      window._spoilerTimer = setTimeout(() => {
+        el.classList.remove("show");
+      }, unlockChapterId ? 5500 : 3800);
     }
 
-    function nextStudyTask() {
-      SFX.paperFlip();
-      if (sessionIdx < sessionTasks.length - 1) {
-        sessionIdx++;
-        renderStudyTask();
-      } else {
-        closeStudyModal();
-        showSessionResults();
-      }
-    }
-
-    function showSessionResults() {
-      const primaryEarned = sessionResults.reduce((s, r) => s + r.earned, 0);
-      const primaryMax = sessionResults.reduce((s, r) => s + r.max, 0);
-      const secondary = EGE_PROF_SCALE[Math.min(primaryEarned, EGE_PROF_SCALE.length - 1)] || 0;
-
-      document.getElementById("resPrimaryVal").textContent = `${primaryEarned} / ${primaryMax}`;
-      document.getElementById("resSecondaryVal").textContent = `${secondary}`;
-
-      document.getElementById("resTableList").innerHTML = sessionResults.map((r) => `
-        <div class="comic-card-alt px-3 py-2 flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <p class="text-xs font-black">№${r.kim} • ${r.topic}</p>
-            <p class="text-[10px] font-bold opacity-75 truncate">Твой: ${r.user} | Верный: ${r.correct}</p>
-          </div>
-          <span class="px-2 py-0.5 rounded-lg border-2 border-[#241C15] text-[11px] font-black shrink-0 ${r.earned === r.max ? "bg-[#225D49] text-[#FDF6E7]" : (r.earned > 0 ? "bg-[#F5A623]" : "bg-[#DF4B3B] text-white")}">
-            ${r.earned}/${r.max}
-          </span>
-        </div>
-      `).join("");
-
-      openModal("modalResults");
-    }
-
-    function closeStudyModal() {
-      clearInterval(sessionTimerInterval);
-      closeModal("modalStudy");
-    }
-
-    // ==================== 7. ЧЕРНОВИК-РИСОВАЛКА (CANVAS) ====================
-    let scratchOn = false;
-    let drawing = false;
-    let penColor = "#1A4B8C";
-    let penWidth = 2.6;
-    let eraserMode = false;
-
-    function toggleScratchpad() {
-      scratchOn = !scratchOn;
-      const canvas = document.getElementById("scratchCanvas");
-      const tools = document.getElementById("scratchTools");
-      const btn = document.getElementById("btnToggleScratch");
-
-      canvas.classList.toggle("hidden", !scratchOn);
-      tools.classList.toggle("hidden", !scratchOn);
-      btn.className = scratchOn
-        ? "comic-btn px-2.5 py-1 text-[11px] font-black bg-[#F5A623] text-[#241C15]"
-        : "comic-btn px-2.5 py-1 text-[11px] font-black bg-[#F4E6CC] text-[#241C15]";
-
-      if (scratchOn) resizeScratchpad();
-    }
-
-    function resizeScratchpad() {
-      const area = document.getElementById("studyWorkArea");
-      const canvas = document.getElementById("scratchCanvas");
-      canvas.width = area.clientWidth;
-      canvas.height = Math.max(area.clientHeight, area.scrollHeight);
-    }
-
-    function setPenColor(c) { eraserMode = false; penColor = c; penWidth = 2.6; }
-    function setPenEraser() { eraserMode = true; penWidth = 16; }
-    function clearScratchpad() {
-      const c = document.getElementById("scratchCanvas");
-      const ctx = c.getContext("2d");
-      if (ctx) ctx.clearRect(0, 0, c.width, c.height);
-    }
-
-    function initScratchEvents() {
-      const c = document.getElementById("scratchCanvas");
-      const ctx = c.getContext("2d");
-
-      const getPos = (e) => {
-        const r = c.getBoundingClientRect();
-        const pt = e.touches ? e.touches[0] : e;
-        return { x: pt.clientX - r.left, y: pt.clientY - r.top };
-      };
-
-      const start = (e) => {
-        if (!scratchOn) return;
-        drawing = true;
-        const p = getPos(e);
-        ctx.beginPath();
-        ctx.moveTo(p.x, p.y);
-      };
-
-      const move = (e) => {
-        if (!drawing) return;
-        e.preventDefault();
-        const p = getPos(e);
-        ctx.lineCap = "round";
-        ctx.lineWidth = penWidth;
-        if (eraserMode) {
-          ctx.globalCompositeOperation = "destination-out";
-        } else {
-          ctx.globalCompositeOperation = "source-over";
-          ctx.strokeStyle = penColor;
-        }
-        ctx.lineTo(p.x, p.y);
-        ctx.stroke();
-      };
-
-      const end = () => { drawing = false; };
-
-      c.addEventListener("mousedown", start);
-      c.addEventListener("mousemove", move);
-      window.addEventListener("mouseup", end);
-      c.addEventListener("touchstart", start, { passive: false });
-      c.addEventListener("touchmove", move, { passive: false });
-      c.addEventListener("touchend", end);
-    }
-
-    // ==================== 8. КОШЕЛЁК, БУДИЛЬНИК И ИИ-РЕПЕТИТОР ====================
-    function renderWallet() {
-      const bal = state.walletRub;
-      document.getElementById("walletBalanceDisplay").textContent = `${bal} ₽`;
-      document.getElementById("walletProgress1500").textContent = `${Math.min(100, Math.round((bal / 1500) * 100))}%`;
-
-      const hint = document.getElementById("walletStatusHint");
-      const moth = document.getElementById("walletMothBox");
-      const glow = document.getElementById("walletGlowIcon");
-
-      if (bal > 0) {
-        hint.textContent = "Золотой свет! +20 ₽ за каждую верную задачу";
-        hint.className = "text-[11px] font-bold text-[#225D49] mt-0.5";
-        moth.classList.add("hidden");
-        glow.classList.remove("hidden");
-      } else {
-        hint.textContent = "Пусто... Даже моль вылетела! Реши задачу.";
-        hint.className = "text-[11px] font-bold text-[#DF4B3B] mt-0.5";
-        moth.classList.remove("hidden");
-        glow.classList.add("hidden");
+    function onSpoilerBannerClick() {
+      const el = document.getElementById("spoilerBanner");
+      el.classList.remove("show");
+      if (pendingSpoilerChapterId) {
+        openStoryChapter(pendingSpoilerChapterId);
+        pendingSpoilerChapterId = null;
       }
     }
 
-    function toggleTestWalletBalance() {
-      state.walletRub = state.walletRub > 0 ? 0 : 640;
-      saveState();
-      renderHUD();
-      renderWallet();
-      if (state.walletRub > 0) SFX.walletRich();
-      else SFX.walletEmpty();
-      showToast(state.walletRub > 0 ? "Баланс: 640 ₽ (золотой свет)" : "Баланс: 0 ₽ (моль!)");
-    }
-
-    function buyStreakFreeze() {
-      if (state.walletRub < 200) {
-        showToast("Недостаточно монет в кошельке!");
-        return;
-      }
-      state.walletRub -= 200;
-      saveState();
-      renderHUD();
-      renderWallet();
-      SFX.correct();
-      showToast("Заморозка стрика активирована!");
-    }
-
-    function renderAlarm() {
-      document.getElementById("alarmTimeInput").value = state.alarmTime;
-      const [hh, mm] = state.alarmTime.split(":").map(Number);
-      const hAng = ((hh % 12) + mm / 60) * 30;
-      const mAng = mm * 6;
-      document.getElementById("clockHourHand").setAttribute("transform", `rotate(${hAng} 50 50)`);
-      document.getElementById("clockMinHand").setAttribute("transform", `rotate(${mAng} 50 50)`);
-
-      const btn = document.getElementById("alarmToggleBtn");
-      btn.textContent = state.alarmEnabled ? "ВКЛ" : "ВЫКЛ";
-      btn.className = state.alarmEnabled
-        ? "comic-btn px-3 py-1.5 text-xs font-black bg-[#225D49] text-[#FDF6E7]"
-        : "comic-btn px-3 py-1.5 text-xs font-black bg-[#F4E6CC] text-[#241C15]";
-    }
-
-    function saveAlarmTime() {
-      state.alarmTime = document.getElementById("alarmTimeInput").value || "19:30";
-      saveState();
-      renderHUD();
-      renderAlarm();
-      SFX.watchTick();
-    }
-
-    function toggleAlarmEnabled() {
-      state.alarmEnabled = !state.alarmEnabled;
-      saveState();
-      renderAlarm();
-      SFX.penClick();
-    }
-
-    // ИИ-репетитор
-    let aiContextTask = null;
-
-    function openAiChat(task) {
-      aiContextTask = task;
-      const ch = activeCharKey();
-      document.getElementById("aiAvatarImg").src = `./${ch}_idle.png?v=6`;
-      const provLabels = {
-        local: "Локальные подсказки",
-        openrouter: "OpenRouter AI",
-        gemini: "Google Gemini",
-        proxy: "Custom Proxy AI"
-      };
-      document.getElementById("aiProviderBadge").textContent = provLabels[state.aiProvider] || "Локальные подсказки";
-
-      const box = document.getElementById("aiMessages");
-      box.innerHTML = "";
-      appendAiMsg("bot", task
-        ? `Разбираем №${task.kim} (${task.topic}). Что именно непонятно?`
-        : "Привет! Спроси любую тему по ОГЭ или ЕГЭ — объясню просто.");
-      openModal("modalAi");
-    }
-
-    function appendAiMsg(role, text) {
-      const box = document.getElementById("aiMessages");
-      const div = document.createElement("div");
-      div.className = role === "user"
-        ? "self-end max-w-[85%] bg-[#225D49] text-[#FDF6E7] border-2 border-[#241C15] rounded-xl px-3 py-2 text-xs font-bold"
-        : "self-start max-w-[88%] bg-[#FDF6E7] text-[#241C15] border-2 border-[#241C15] rounded-xl px-3 py-2 text-xs font-bold leading-relaxed";
-      div.textContent = text;
-      box.appendChild(div);
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function askAiQuick(text) {
-      document.getElementById("aiInput").value = text;
-      sendAiMessage();
-    }
-
-    async function sendAiMessage() {
-      const inp = document.getElementById("aiInput");
-      const q = inp.value.trim();
-      if (!q) return;
-      inp.value = "";
-      appendAiMsg("user", q);
-
-      const sysPrompt = `Ты — дружелюбный репетитор (${activeCharKey() === "fox" ? "лего-лис по английскому" : "рыжий кот по математике"}) для подготовки к ${state.exam}. Объясняй коротко (2-4 предложения), без воды. ${aiContextTask ? `Текущая задача: "${aiContextTask.text}". Подсказка: "${aiContextTask.hint}".` : ""}`;
-
-      if (state.aiProvider === "local" || !state.aiKey) {
+    function checkStoryTriggerAfterSolve(prevCount, newCount) {
+      if (newCount <= prevCount) return;
+      // Проверяем, открылась ли новая глава ровно на этом количестве задач
+      const justUnlocked = STORY_CHAPTERS.find((c) => c.needSolved > prevCount && c.needSolved <= newCount);
+      if (justUnlocked) {
         setTimeout(() => {
-          if (aiContextTask) {
-            appendAiMsg("bot", `${aiContextTask.hint} ${q.toLowerCase().includes("нуля") ? "Разбор: " + aiContextTask.solution : ""}`);
-          } else {
-            appendAiMsg("bot", "Чтобы общаться со мной свободно по любым темам, укажи бесплатный ключ OpenRouter или Gemini в настройках (шестерёнка сверху).");
-          }
-        }, 350);
+          SFX.fever();
+          showSpoilerBanner(
+            `🔓 ГЛАВА ${justUnlocked.num} ОТКРЫТА!`,
+            `«${justUnlocked.title}» — тапни сюда, чтобы посмотреть, что случилось →`,
+            "cat",
+            justUnlocked.id
+          );
+        }, 550);
         return;
       }
 
-      appendAiMsg("bot", "Думаю...");
-      const box = document.getElementById("aiMessages");
-      const loadingEl = box.lastElementChild;
-
-      try {
-        let reply = "";
-        if (state.aiProvider === "openrouter") {
-          const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "Authorization": `Bearer ${state.aiKey}` },
-            body: JSON.stringify({
-              model: "google/gemini-2.0-flash-exp:free",
-              messages: [{ role: "system", content: sysPrompt }, { role: "user", content: q }]
-            })
-          });
-          const data = await res.json();
-          reply = data.choices?.[0]?.message?.content || "Не удалось получить ответ.";
-        } else if (state.aiProvider === "gemini") {
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${state.aiKey}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ contents: [{ parts: [{ text: `${sysPrompt}\n\nВопрос ученика: ${q}` }] }] })
-          });
-          const data = await res.json();
-          reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "Не удалось получить ответ.";
-        } else if (state.aiProvider === "proxy") {
-          const res = await fetch(state.aiKey, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ system: sysPrompt, message: q })
-          });
-          const data = await res.json();
-          reply = data.reply || data.text || JSON.stringify(data);
-        }
-        loadingEl.textContent = reply;
-      } catch (e) {
-        loadingEl.textContent = "Ошибка соединения с ИИ. Проверь ключ в настройках.";
+      // Иначе показываем пролетающий спойлер к ближайшей закрытой главе
+      const nextLocked = getNextLockedChapter();
+      if (nextLocked && nextLocked.spoilers && nextLocked.spoilers.length) {
+        const spIdx = (newCount - 1) % nextLocked.spoilers.length;
+        const left = nextLocked.needSolved - newCount;
+        setTimeout(() => {
+          showSpoilerBanner(
+            `🤫 Спойлер Главы ${nextLocked.num} (осталось ${left} зад.)`,
+            nextLocked.spoilers[spIdx],
+            spIdx % 2 === 0 ? "cat" : "fox",
+            null
+          );
+        }, 650);
       }
     }
 
-    // ==================== 9. КОМНАТА, ПРОФИЛЬ, НАСТРОЙКИ, HUD ====================
-    function renderHUD() {
-      const subjMap = { math: "Математика", eng: "Английский", both: "Оба предмета" };
-      const examLabel = (state.subject === "eng" && state.exam.startsWith("ЕГЭ")) ? "ЕГЭ" : state.exam;
-      document.getElementById("profilePillText").textContent = `${examLabel} • ${subjMap[state.subject]}`;
-      document.getElementById("hudStreak").textContent = `${state.streak} дней`;
-      document.getElementById("hudScore").textContent = state.score;
-      document.getElementById("hudScoreBar").style.width = `${Math.min(100, state.score)}%`;
-      document.getElementById("badgeAlarmTime").textContent = state.alarmTime;
-      document.getElementById("badgeWalletSum").textContent = `${state.walletRub} ₽`;
+    function renderStoryChaptersList() {
+      const listEl = document.getElementById("storyChaptersList");
+      const badgeEl = document.getElementById("storyProgressBadge");
+      if (!listEl) return;
+      const unlocked = getUnlockedChapters();
+      if (badgeEl) badgeEl.textContent = `${unlocked.length} / ${STORY_CHAPTERS.length}`;
 
-      const moodLabels = { chill: "Чилл", toxic: "Токсик", sad: "Скучал" };
-      document.getElementById("moodBtn").textContent = moodLabels[state.mood] || "Чилл";
-      const room = document.getElementById("screenRoom");
-      room.classList.toggle("mood-sad", state.mood === "sad");
-      room.classList.toggle("mood-toxic", state.mood === "toxic");
-
-      document.getElementById("profEgeProf").className = state.exam === "ЕГЭ Профиль" ? "comic-btn py-2 px-1 text-[11px] font-black bg-[#F5A623]" : "comic-btn py-2 px-1 text-[11px] font-black bg-[#F4E6CC]";
-      document.getElementById("profEgeBase").className = state.exam === "ЕГЭ База" ? "comic-btn py-2 px-1 text-[11px] font-black bg-[#F5A623]" : "comic-btn py-2 px-1 text-[11px] font-black bg-[#F4E6CC]";
-      document.getElementById("profOge").className = state.exam === "ОГЭ" ? "comic-btn py-2 px-1 text-[11px] font-black bg-[#F5A623]" : "comic-btn py-2 px-1 text-[11px] font-black bg-[#F4E6CC]";
-
-      ["profMath", "profEng", "profBoth"].forEach((id) => {
-        document.getElementById(id).classList.remove("bg-[#225D49]", "text-[#FDF6E7]");
-        document.getElementById(id).classList.add("bg-[#F4E6CC]", "text-[#241C15]");
-      });
-      const activeSubjId = state.subject === "math" ? "profMath" : (state.subject === "eng" ? "profEng" : "profBoth");
-      document.getElementById(activeSubjId).classList.remove("bg-[#F4E6CC]", "text-[#241C15]");
-      document.getElementById(activeSubjId).classList.add("bg-[#225D49]", "text-[#FDF6E7]");
-
-      document.getElementById("speedFastBtn").className = state.transSpeed > 1.5
-        ? "comic-btn py-2 text-xs font-black bg-[#F5A623]"
-        : "comic-btn py-2 text-xs font-black bg-[#F4E6CC]";
-      document.getElementById("speedTiktokBtn").className = state.transSpeed <= 1.5
-        ? "comic-btn py-2 text-xs font-black bg-[#F5A623]"
-        : "comic-btn py-2 text-xs font-black bg-[#F4E6CC]";
-
-      document.getElementById("aiProviderSelect").value = state.aiProvider;
-      document.getElementById("aiKeyInput").value = state.aiKey;
-    }
-
-    function cycleMood() {
-      const order = ["chill", "toxic", "sad"];
-      state.mood = order[(order.indexOf(state.mood) + 1) % order.length];
-      saveState();
-      renderHUD();
-      SFX.penClick();
-      if (state.mood === "toxic") showRoomBubble("Включён режим Токсик. Ошибёшься — пощады не будет.");
-      else if (state.mood === "sad") showRoomBubble("Ты давно не заходил... Реши хотя бы 1 задачу.");
-      else showRoomBubble("Чилл-вайб! Погнали спокойно порешаем.");
-    }
-
-    function tapCharacter(ch) {
-      SFX.penClick();
-      haptic("light");
-      const lines = ch === "fox"
-        ? ["Chill, English is easy!", "Тапай по тетрадке — погнали!", "Let's push your score to 90+!"]
-        : ["Кофе стынет, открывай тетрадь!", "Производная сама себя не возьмёт.", "Проверь кошелёк — монеты на месте?"];
-      showRoomBubble(lines[Math.floor(Math.random() * lines.length)]);
-    }
-
-    function showRoomBubble(text) {
-      const b = document.getElementById("roomBubble");
-      b.textContent = text;
-      b.classList.add("visible");
-      clearTimeout(window._bubbleTimer);
-      window._bubbleTimer = setTimeout(() => b.classList.remove("visible"), 3600);
-    }
-
-    function setProfileExam(ex) {
-      state.exam = ex;
-      selectedVariant = "random";
-      saveState();
-      renderHUD();
-    }
-
-    function setProfileSubject(subj) {
-      state.subject = subj;
-      selectedVariant = "random";
-      saveState();
-      renderHUD();
-    }
-
-    function setTransSpeed(spd) {
-      state.transSpeed = spd;
-      saveState();
-      renderHUD();
-      showToast(spd > 1.5 ? "Переходы: 2.1x (быстро)" : "Переходы: 1.0x (кино для TikTok)");
-    }
-
-    function saveAiConfig() {
-      state.aiProvider = document.getElementById("aiProviderSelect").value;
-      state.aiKey = document.getElementById("aiKeyInput").value.trim();
-      saveState();
-      showToast("Настройки ИИ сохранены");
-    }
-
-    function switchView(view) {
-      const isRoom = view === "room";
-      document.getElementById("screenRoom").classList.toggle("hidden", !isRoom);
-      document.getElementById("screenRoadmap").classList.toggle("hidden", isRoom);
-      document.getElementById("navRoom").classList.toggle("active", isRoom);
-      document.getElementById("navRoadmap").classList.toggle("active", !isRoom);
-      if (!isRoom) renderRoadmap();
-    }
-
-    function renderRoadmap() {
-      document.getElementById("roadmapScoreVal").textContent = state.score;
-      document.getElementById("roadmapBar").style.width = `${Math.min(100, state.score)}%`;
-      const nodes = [
-        { pts: "45 б.", title: "База: Уравнения и времена", done: true },
-        { pts: "65 б.", title: "Вероятность и словообразование", done: true },
-        { pts: "84 б.", title: "Производная по графику и грамматика", active: true },
-        { pts: "95+ б.", title: "Сложная часть и финальный пробник", locked: true }
-      ];
-      document.getElementById("roadmapList").innerHTML = nodes.map((n) => `
-        <div onclick="${n.active ? "triggerAction('notebook', 50, 50)" : ""}" class="comic-card p-3.5 flex items-center justify-between ${n.active ? "cursor-pointer ring-2 ring-[#F5A623]" : (n.locked ? "opacity-60" : "")}">
-          <div class="flex items-center gap-3">
-            <span class="px-2.5 py-1 rounded-xl border-2 border-[#241C15] text-xs font-black ${n.done ? "bg-[#225D49] text-[#FDF6E7]" : (n.active ? "bg-[#F5A623]" : "bg-[#E2D2B8]")}">${n.pts}</span>
-            <p class="text-sm font-black leading-tight">${n.title}</p>
+      listEl.innerHTML = STORY_CHAPTERS.map((c) => {
+        const isOpen = state.solvedIds.length >= c.needSolved;
+        const isRead = state.storyRead.includes(c.id);
+        const left = Math.max(0, c.needSolved - state.solvedIds.length);
+        return `
+          <div class="comic-card-alt px-3 py-2 flex items-center justify-between gap-2 ${isOpen ? "" : "opacity-65"}">
+            <div class="min-w-0">
+              <p class="text-xs font-black truncate">Глава ${c.num}. ${c.title}</p>
+              <p class="text-[10px] font-bold opacity-75">${isOpen ? (isRead ? "Пройдена ✓" : "Доступна к просмотру!") : `Реши ещё ${left} зад. для открытия`}</p>
+            </div>
+            ${isOpen
+              ? `<button onclick="openStoryChapter('${c.id}')" class="comic-btn px-2.5 py-1 text-[11px] font-black shrink-0 ${isRead ? "bg-[#FDF6E7]" : "bg-[#F5A623]"}">${isRead ? "Повтор" : "Читать"}</button>`
+              : `<span class="px-2 py-1 rounded-lg bg-[#241C15]/10 text-[10px] font-black shrink-0">🔒 ${c.needSolved}</span>`}
           </div>
-          ${n.active ? `<span class="comic-btn bg-[#225D49] text-[#FDF6E7] px-2.5 py-1 text-[11px] font-black">Старт</span>` : ""}
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
-    function bookTutor() {
-      const url = "https://t.me/your_tutor_username";
-      if (tg && tg.openTelegramLink) tg.openTelegramLink(url);
-      else window.open(url, "_blank");
-      closeModal("modalTutor");
+    function openStoryChapter(chId) {
+      const ch = STORY_CHAPTERS.find((c) => c.id === chId);
+      if (!ch) return;
+      activeVnChapter = ch;
+      activeVnIdx = 0;
+      document.getElementById("vnChapterTag").textContent = ch.tag;
+      document.getElementById("vnChapterTitle").textContent = ch.title;
+      document.getElementById("vnNextBtn").classList.remove("hidden");
+      document.getElementById("vnChoiceBox").classList.add("hidden");
+      openModal("modalStory");
+      renderStoryLine();
     }
 
-    function openModal(id) { document.getElementById(id).classList.add("open"); }
-    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
-    function closeOnBackdrop(e, id) { if (e.target.id === id) closeModal(id); }
+    function renderStoryLine() {
+      if (!activeVnChapter) return;
+      const line = activeVnChapter.lines[activeVnIdx];
+      if (!line) return;
 
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.remove("hidden");
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => t.classList.add("hidden"), 2300);
+      const sp = document.getElementById("vnSprite");
+      sp.src = `./${line.who}_${line.emo || "idle"}.png?v=6`;
+      sp.classList.remove("pop");
+      void sp.offsetWidth;
+      sp.classList.add("pop");
+
+      document.getElementById("vnSpeakerBadge").textContent = line.name;
+      document.getElementById("vnLineText").textContent = line.text;
+      document.getElementById("vnProgressDots").textContent = `${activeVnIdx + 1} / ${activeVnChapter.lines.length}`;
+
+      if (line.sfx && SFX[line.sfx]) SFX[line.sfx]();
+      else SFX.penClick();
+
+      if (line.shake) {
+        const st = document.getElementById("vnStage");
+        st.classList.remove("shake-hit");
+        void st.offsetWidth;
+        st.classList.add("shake-hit");
+      }
     }
 
-    // ==================== 10. ИНИЦИАЛИЗАЦИЯ ====================
-    (function init() {
-      const img = document.getElementById("roomImage");
-      const fallbackBg = document.getElementById("roomFallbackBg");
-      const fallbacks = ["./room_idle.png", "./room_empty.jpg"];
-      let idx = 0;
+    function advanceStoryLine() {
+      if (!activeVnChapter) return;
+      if (activeVnIdx < activeVnChapter.lines.length - 1) {
+        activeVnIdx++;
+        renderStoryLine();
+      } else {
+        // Показываем интерактивный выбор в конце главы
+        document.getElementById("vnNextBtn").classList.add("hidden");
+        const cBox = document.getElementById("vnChoiceBox");
+        cBox.classList.remove("hidden");
+        cBox.innerHTML = activeVnChapter.choices.map((opt, idx) => `
+          <button onclick="pickStoryChoice(${idx})" class="comic-btn w-full py-2.5 px-3 text-left text-xs font-black bg-[#F5A623] text-[#241C15]">
+            ${opt.label}
+          </button>
+        `).join("");
+      }
+    }
 
-      const onBgLoaded = () => {
-        img.classList.remove("hidden");
-        fallbackBg.classList.add("hidden");
-      };
+    function pickStoryChoice(idx) {
+      if (!activeVnChapter) return;
+      const opt = activeVnChapter.choices[idx];
+      if (!opt) return;
 
-      img.onload = onBgLoaded;
-      img.onerror = () => {
-        if (idx < fallbacks.length) {
-          img.src = fallbacks[idx++];
-        } else {
-          img.classList.add("hidden");
+      const alreadyRead = state.storyRead.includes(activeVnChapter.id);
+      if (!alreadyRead) {
+        state.storyRead.push(activeVnChapter.id);
+        state.storyChoices[activeVnChapter.id] = idx;
+        if (opt.reward) {
+          state.walletRub += opt.reward;
+          spawnFloatText(`+${opt.reward} ₽`, "#F5A623");
+          spawnConfetti();
         }
-      };
-      if (img.complete && img.naturalWidth > 0) onBgLoaded();
+        saveState();
+        renderHUD();
+        updateStudyStoryStrip();
+        renderStoryChaptersList();
+      }
 
-      renderHUD();
-      initScratchEvents();
-      initDrawBoardEvents();
-      loadTasksJson();
-      // Запускаем предзагрузку MP4 чуть позже, чтобы не тормозить загрузку фона комнаты
-      setTimeout(probeAssets, 400);
-    })();
-  </script>
-</body>
-</html>
+      // Показываем финальную реакцию персонажа
+      const rep = opt.reply;
+      document.getElementById("vnSprite").src = `./${rep.who}_${rep.emo || "happy"}.png?v=6`;
+      document.getElementById("vnSpeakerBadge").textContent = rep.name;
+      document.getElementById("vnLineText").textContent = rep.text;
+      SFX.correct();
+
+      const cBox = document.getElementById("vnChoiceBox");
+      cBox.innerHTML = `
+        <button onclick="finishStoryModal(${Boolean(opt.openTutorAfter)})" class="comic-btn w-full py-2.5 text-xs font-black bg-[#225D49] text-[#FDF6E7]">
+          ${opt.openTutorAfter ? "Открыть запись на разбор 1-на-1 →" : "Закрыть главу и решать дальше →"}
+        </button>
+      `;
+    }
+
+    function finishStoryModal(shouldOpenTutor) {
+      closeModal("modalStory");
+      if (shouldOpenTutor) {
+        openModal("modalTutor");
+      }
+    }
+// ... existing code ... -->
