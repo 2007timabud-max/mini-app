@@ -1753,9 +1753,10 @@
         <div id="aiMessages" class="flex-1 overflow-y-auto no-scrollbar bg-[#F4E6CC] border-2 border-[#241C15] rounded-xl p-2.5 flex flex-col gap-2 mb-2.5 min-h-[200px] max-h-[320px]"></div>
 
         <div class="flex gap-1.5 mb-2 overflow-x-auto no-scrollbar">
-          <button onclick="askAiQuick('Объясни решение с нуля простыми словами')" class="shrink-0 px-2.5 py-1 rounded-lg bg-[#FDF6E7] border border-[#241C15] text-[10px] font-black">Объясни с нуля</button>
-          <button onclick="askAiQuick('Дай наводящую подсказку без ответа')" class="shrink-0 px-2.5 py-1 rounded-lg bg-[#FDF6E7] border border-[#241C15] text-[10px] font-black">Подсказка</button>
-          <button onclick="askAiQuick('Где тут чаще всего ошибаются?')" class="shrink-0 px-2.5 py-1 rounded-lg bg-[#FDF6E7] border border-[#241C15] text-[10px] font-black">Ловушки</button>
+          <button onclick="askAiQuick('С чего начать решение? Дай короткую наводку без ответа')" class="shrink-0 px-2.5 py-1 rounded-lg bg-[#FDF6E7] border border-[#241C15] text-[10px] font-black">С чего начать?</button>
+          <button onclick="askAiQuick('Почему здесь работает именно эта формула или теорема?')" class="shrink-0 px-2.5 py-1 rounded-lg bg-[#FDF6E7] border border-[#241C15] text-[10px] font-black">Почему так?</button>
+          <button onclick="askAiQuick('Разбери задачу по шагам простым языком')" class="shrink-0 px-2.5 py-1 rounded-lg bg-[#FDF6E7] border border-[#241C15] text-[10px] font-black">Разбор по шагам</button>
+          <button onclick="askAiQuick('Где в этой задаче чаще всего ловят на ошибке?')" class="shrink-0 px-2.5 py-1 rounded-lg bg-[#FDF6E7] border border-[#241C15] text-[10px] font-black">Ловушки</button>
         </div>
 
         <div class="flex gap-2">
@@ -1815,11 +1816,11 @@
 
         <p class="text-[11px] font-black uppercase opacity-70 mb-1.5">ИИ-репетитор (опционально)</p>
         <select id="aiProviderSelect" onchange="saveAiConfig()" class="w-full bg-[#F4E6CC] border-2 border-[#241C15] rounded-xl px-3 py-2 text-xs font-black mb-2 outline-none">
-          <option value="local">Локальные подсказки (без ключа)</option>
-          <option value="openrouter">OpenRouter (без VPN/Cloudflare)</option>
-          <option value="gemini">Google Gemini API</option>
-          <option value="proxy">Свой Proxy URL</option>
+          <option value="gemini">Gemini 3 Flash (встроенный ИИ)</option>
+          <option value="openrouter">OpenRouter (свой ключ)</option>
+          <option value="local">Только локальные подсказки</option>
         </select>
+        <input id="aiKeyInput" type="password" placeholder="Свой API-ключ (если нужен вне Canvas)..." onchange="saveAiConfig()" class="w-full bg-[#FDF6E7] border-2 border-[#241C15] rounded-xl px-3 py-2 text-xs font-bold mb-3 outline-none" />
         <input id="aiKeyInput" type="password" placeholder="API-ключ или Proxy URL..." onchange="saveAiConfig()" class="w-full bg-[#FDF6E7] border-2 border-[#241C15] rounded-xl px-3 py-2 text-xs font-bold mb-3 outline-none" />
 
         <div id="videoProbeStatus" class="text-[10px] font-bold opacity-75 bg-[#F4E6CC] border border-[#241C15] rounded-xl p-2">
@@ -2100,7 +2101,7 @@
       alarmEnabled: true,
       soundEnabled: true,
       transSpeed: 2.1,
-      aiProvider: "local",
+      aiProvider: "gemini",
       aiKey: "",
       mistakes: [],
       solvedIds: [],
@@ -2115,6 +2116,7 @@
       const saved = localStorage.getItem("companion_v3");
       if (saved) state = { ...DEFAULT_STATE, ...JSON.parse(saved) };
       if (state.exam === "ЕГЭ") state.exam = "ЕГЭ Профиль";
+      if (!state.aiProvider || state.aiProvider === "local") state.aiProvider = "gemini";
       if (!Array.isArray(state.mistakes)) state.mistakes = [];
       if (!Array.isArray(state.solvedIds)) state.solvedIds = [];
       if (!Array.isArray(state.storyRead)) state.storyRead = [];
@@ -3727,11 +3729,88 @@
       openModal("modalResults");
     }
 
-    function showLocalHint() {
+    const aiHintCache = {};
+
+    async function callGeminiAPI(contents, systemPrompt) {
+      const apiKey = state.aiKey || "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const payload = {
+        contents,
+        systemInstruction: { parts: [{ text: systemPrompt }] }
+      };
+
+      const delays = [1000, 2000, 4000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const res = await fetch(apiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (res.ok) {
+            const data = await res.json();
+            const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (txt) return txt.trim();
+          }
+          if (res.status === 429 || res.status >= 500) {
+            if (attempt < delays.length) {
+              await new Promise((r) => setTimeout(r, delays[attempt]));
+              continue;
+            }
+          }
+          break;
+        } catch (e) {
+          if (attempt < delays.length) {
+            await new Promise((r) => setTimeout(r, delays[attempt]));
+            continue;
+          }
+          break;
+        }
+      }
+      return null;
+    }
+
+    async function showLocalHint() {
       const t = currentTask();
       if (!t) return;
       SFX.penClick();
-      setStudyEmotion("idle", "💡 Подсказка: " + (t.hint || "Внимательно проверь формулу и единицы измерения."));
+
+      if (aiHintCache[t.id]) {
+        setStudyEmotion("idle", "💡 " + aiHintCache[t.id]);
+        return;
+      }
+
+      if (state.aiProvider !== "local") {
+        setStudyEmotion("idle", "💭 Подбираю аккуратную подсказку без спойлера...");
+        const sys = "Ты дружелюбный репетитор ЕГЭ (Кот-компаньон). Дай ОДНУ короткую наводящую подсказку (1–2 предложения, до 160 символов) к задаче. СТРОГО ЗАПРЕЩЕНО писать ответ, подставлять готовые числа и решать за ученика. Намекни на идею, правило или первый шаг понятным человеческим языком.";
+        const userText = `Задача (${t.exam}, №${t.kim}, ${t.topic}): ${t.text}`;
+        let hintText = null;
+
+        if (state.aiProvider === "gemini") {
+          hintText = await callGeminiAPI([{ role: "user", parts: [{ text: userText }] }], sys);
+        } else if (state.aiProvider === "openrouter" && state.aiKey) {
+          try {
+            const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "Authorization": `Bearer ${state.aiKey}` },
+              body: JSON.stringify({
+                model: "google/gemini-2.0-flash-001",
+                messages: [{ role: "system", content: sys }, { role: "user", content: userText }]
+              })
+            });
+            const d = await r.json();
+            hintText = d?.choices?.[0]?.message?.content?.trim() || null;
+          } catch (e) {}
+        }
+
+        if (hintText && currentTask() && currentTask().id === t.id) {
+          aiHintCache[t.id] = hintText;
+          setStudyEmotion("idle", "💡 " + hintText);
+          return;
+        }
+      }
+
+      setStudyEmotion("idle", "💡 Наводка: " + (t.hint || "Внимательно перечитай условие и подумай, какая базовая формула связывает данные величины."));
     }
 
     function buyFirstDigitBooster() {
@@ -5130,17 +5209,145 @@
     }
 
     let aiContextTask = null;
+    let aiChatHistory = [];
+    let aiBusy = false;
+
     function openAiChat(task) {
       aiContextTask = task;
+      aiChatHistory = [];
+      aiBusy = false;
       const who = (task && task.subject === "eng") || state.subject === "eng" ? "fox" : "cat";
       document.getElementById("aiAvatarImg").src = `./${who}_idle.png?v=6`;
-      document.getElementById("aiProviderBadge").textContent = state.aiProvider === "local" ? "Локальные подсказки" : `API: ${state.aiProvider}`;
+      document.getElementById("aiProviderBadge").textContent = state.aiProvider === "local"
+        ? "Локальный режим"
+        : (state.aiProvider === "gemini" ? "Gemini 3 Flash • ИИ-репетитор" : `API: ${state.aiProvider}`);
+
       const box = document.getElementById("aiMessages");
       box.innerHTML = "";
-      appendAiMsg("bot", task
-        ? `Разбираем №${task.kim} (${task.topic}). Спрашивай любой шаг — помогу разобраться!`
-        : "Привет! Спроси любую формулу, правило или тему ЕГЭ/ОГЭ.");
-      openModal("modalAi");
+
+      if (task) {
+        const taskCard = document.createElement("div");
+        taskCard.className = "bg-[#FFFDF8] text-[#241C15] px-2.5 py-2 rounded-xl text-[11px] font-bold border-2 border-dashed border-[#241C15]/50";
+        taskCard.innerHTML = `<span class="text-[#225D49] font-black uppercase text-[10px]">📌 Условие №${task.kim} (${task.topic}) отправлено ИИ:</span><br/>${task.text}`;
+        box.appendChild(taskCard);
+        openModal("modalAi");
+        autoAnalyzeTaskWithAi(task);
+      } else {
+        appendAiMsg("bot", "Привет! Спроси любую формулу, теорему или сложный момент ЕГЭ/ОГЭ — объясню по-человечески.");
+        openModal("modalAi");
+      }
+    }
+
+    async function autoAnalyzeTaskWithAi(task) {
+      if (state.aiProvider === "local") {
+        appendAiMsg("bot", `Вижу задачу №${task.kim}! Наводка для старта: ${task.hint || "разбей условие на шаги"}. Напиши, на каком шаге застрял — разберём.`);
+        return;
+      }
+      const typingEl = appendAiMsg("bot", "💭 Читаю условие задачи...");
+      const sys = buildAiSystemPrompt(task);
+      const introPrompt = "Я открыл эту задачу и прошу помочь разобраться. Кратко (в 2–3 предложения) объясни, с какой идеи лучше начать, НЕ называя финальный ответ.";
+      aiChatHistory.push({ role: "user", parts: [{ text: introPrompt }] });
+
+      const reply = await requestAiReply(sys);
+      typingEl.remove();
+      if (reply) {
+        aiChatHistory.push({ role: "model", parts: [{ text: reply }] });
+        appendAiMsg("bot", reply);
+      } else {
+        aiChatHistory.pop();
+        appendAiMsg("bot", `Вижу задачу №${task.kim}! Начни с идеи: ${task.hint || "выпиши, что дано и что нужно найти"}. Спроси «почему так?» или «разбор по шагам», если нужно подробнее.`);
+      }
+    }
+
+    function buildAiSystemPrompt(task) {
+      const base = "Ты крутой, понятный и дружелюбный репетитор ЕГЭ/ОГЭ (Кот-компаньон). Общайся на «ты», коротко, структурированно и без воды. Всегда объясняй ПОЧЕМУ работает формула или правило, если ученик спрашивает «почему так». Не используй LaTeX-символы вроде \\frac или $ — пиши обычными читаемыми символами (√, ², π, ½, ⇒).";
+      if (!task) return base;
+      return `${base}\n\nКОНТЕКСТ ТЕКУЩЕЙ ЗАДАЧИ:\nЭкзамен: ${task.exam}, КИМ №${task.kim} (${task.topic})\nУсловие: ${task.text}\nЭталонный ответ (для твоей сверки — НЕ раскрывай его сразу, если ученик просит только подсказку, но раскрой, если он прямо просит полный разбор): ${(task.answer || [])[0] || ""}\nКраткая схема решения: ${task.solution || ""}`;
+    }
+
+    async function requestAiReply(sysPrompt) {
+      if (state.aiProvider === "gemini") {
+        return await callGeminiAPI(aiChatHistory, sysPrompt);
+      }
+      if (state.aiProvider === "openrouter" && state.aiKey) {
+        try {
+          const msgs = [{ role: "system", content: sysPrompt }].concat(
+            aiChatHistory.map((m) => ({
+              role: m.role === "model" ? "assistant" : "user",
+              content: m.parts[0].text
+            }))
+          );
+          const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": `Bearer ${state.aiKey}` },
+            body: JSON.stringify({ model: "google/gemini-2.0-flash-001", messages: msgs })
+          });
+          const d = await r.json();
+          return d?.choices?.[0]?.message?.content?.trim() || null;
+        } catch (e) {
+          return null;
+        }
+      }
+      return null;
+    }
+
+    function appendAiMsg(role, text) {
+      const box = document.getElementById("aiMessages");
+      const div = document.createElement("div");
+      div.className = role === "user"
+        ? "self-end max-w-[85%] bg-[#225D49] text-[#FDF6E7] px-3 py-2 rounded-2xl text-xs font-bold border-2 border-[#241C15] whitespace-pre-line"
+        : "self-start max-w-[88%] bg-[#FDF6E7] text-[#241C15] px-3 py-2 rounded-2xl text-xs font-bold border-2 border-[#241C15] whitespace-pre-line";
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+      return div;
+    }
+
+    function askAiQuick(q) {
+      document.getElementById("aiInput").value = q;
+      sendAiMessage();
+    }
+
+    async function sendAiMessage() {
+      if (aiBusy) return;
+      const inp = document.getElementById("aiInput");
+      const q = inp.value.trim();
+      if (!q) return;
+      inp.value = "";
+      appendAiMsg("user", q);
+      SFX.penClick();
+
+      if (state.aiProvider === "local") {
+        appendAiMsg("bot", buildLocalFallbackReply(q, aiContextTask));
+        return;
+      }
+
+      aiBusy = true;
+      const typingEl = appendAiMsg("bot", "💭 Думаю над объяснением...");
+      aiChatHistory.push({ role: "user", parts: [{ text: q }] });
+
+      const reply = await requestAiReply(buildAiSystemPrompt(aiContextTask));
+      typingEl.remove();
+      aiBusy = false;
+
+      if (reply) {
+        aiChatHistory.push({ role: "model", parts: [{ text: reply }] });
+        appendAiMsg("bot", reply);
+      } else {
+        aiChatHistory.pop();
+        appendAiMsg("bot", buildLocalFallbackReply(q, aiContextTask));
+      }
+    }
+
+    function buildLocalFallbackReply(q, task) {
+      if (!task) return "Открой «📖 Формулы» в тетради или впиши свой Gemini / OpenRouter ключ в Настройках (⚙️), чтобы ИИ отвечал на любые вопросы.";
+      if (/подсказ|начать|навод/i.test(q)) {
+        return "💡 Идея для старта: " + (task.hint || "Разбей условие на известные величины и найди связывающую их формулу.");
+      }
+      if (/ловуш|ошиб/i.test(q)) {
+        return "⚠️ Чаще всего здесь ошибаются в знаках, ОДЗ или единицах измерения (минуты/часы, градусы, «больший» или «меньший» корень).";
+      }
+      return `📘 Идея: ${task.hint || ""}\n\nПо шагам: ${task.solution || "Проверь формулы по теме " + task.topic}.`;
     }
 
     function appendAiMsg(role, text) {
