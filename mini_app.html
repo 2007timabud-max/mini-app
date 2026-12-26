@@ -1,0 +1,1605 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>КОМПАНЬОН — ОГЭ/ЕГЭ</title>
+
+  <!-- Telegram WebApp SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Шрифты для теплого комикс-интерфейса -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Rubik:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==================== КОМИКС-ПАЛИТРА И ПЕРЕМЕННЫЕ ==================== */
+    :root {
+      --navy-header: #1E2D40;
+      --cream-card: #FBF3E4;
+      --parchment: #F5E6CC;
+      --ink: #2B2118;
+      --alarm-red: #E0523E;
+      --amber: #F2A93B;
+      --math-green: #2E6F56;
+      --eng-blue: #2E5A9B;
+      --paper-shadow: 3px 3px 0 #2B2118;
+      --paper-shadow-sm: 2px 2px 0 #2B2118;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #161F2C;
+      color: var(--ink);
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    h1, h2, h3, .comic-title {
+      font-family: 'Rubik', 'Nunito', sans-serif;
+    }
+
+    /* Оболочка 9:16 для десктопа и полный экран для смартфона */
+    .app-frame {
+      width: 100%;
+      max-width: 430px;
+      height: 100dvh;
+      max-height: 920px;
+      margin: 0 auto;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: #E9D2AF;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    @media (min-width: 460px) {
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .app-frame {
+        height: min(94dvh, 860px);
+        border-radius: 26px;
+        border: 3px solid var(--ink);
+      }
+    }
+
+    /* ==================== КОМИКС-КНОПКИ И КАРТОЧКИ ==================== */
+    .comic-card {
+      background: var(--cream-card);
+      border: 2.5px solid var(--ink);
+      border-radius: 18px;
+      box-shadow: var(--paper-shadow);
+    }
+
+    .comic-card-alt {
+      background: var(--parchment);
+      border: 2.5px solid var(--ink);
+      border-radius: 16px;
+      box-shadow: var(--paper-shadow-sm);
+    }
+
+    .comic-btn {
+      border: 2.5px solid var(--ink);
+      border-radius: 14px;
+      box-shadow: var(--paper-shadow);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.12s ease;
+      cursor: pointer;
+    }
+
+    .comic-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+
+    /* Контурный текст для плавающего HUD */
+    .hud-stroke {
+      color: #FFF9EC;
+      font-family: 'Rubik', sans-serif;
+      font-weight: 900;
+      text-shadow:
+        -1.5px -1.5px 0 var(--ink),
+         1.5px -1.5px 0 var(--ink),
+        -1.5px  1.5px 0 var(--ink),
+         1.5px  1.5px 0 var(--ink),
+         0px    2.5px 0 var(--ink);
+    }
+
+    /* ==================== СЦЕНА КОМНАТЫ ==================== */
+    .room-stage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      overflow: hidden;
+      background: #E7CEAA;
+    }
+
+    .room-media {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      pointer-events: none;
+    }
+
+    /* Кликабельные зоны поверх 4 предметов */
+    .hotspot {
+      position: absolute;
+      cursor: pointer;
+      border-radius: 18px;
+      border: 2px dashed rgba(255, 250, 235, 0.0);
+      transition: transform 0.15s ease, background 0.2s ease;
+      z-index: 15;
+    }
+
+    .hotspot::after {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      border-radius: 20px;
+      border: 2.5px solid rgba(255, 249, 236, 0.72);
+      box-shadow: 0 0 14px rgba(255, 244, 214, 0.55);
+      animation: hotspotPulse 2.6s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .hotspot:active {
+      transform: scale(0.95);
+    }
+
+    .hotspot-label {
+      position: absolute;
+      left: 50%;
+      bottom: -10px;
+      transform: translateX(-50%);
+      background: var(--cream-card);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+      border-radius: 10px;
+      padding: 2px 7px;
+      font-size: 10px;
+      font-weight: 900;
+      white-space: nowrap;
+      letter-spacing: 0.02em;
+      pointer-events: none;
+    }
+
+    @keyframes hotspotPulse {
+      0%, 100% { opacity: 0.32; transform: scale(1); }
+      50% { opacity: 0.85; transform: scale(1.03); }
+    }
+
+    /* ==================== АТМОСФЕРНЫЕ ЭФФЕКТЫ (ПАР, ГИРЛЯНДА, ТРЕВОГА) ==================== */
+    .steam-wisp {
+      position: absolute;
+      width: 12px;
+      height: 26px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0) 75%);
+      filter: blur(2px);
+      pointer-events: none;
+      z-index: 12;
+      animation: steamRise 3.4s ease-in-out infinite;
+    }
+
+    @keyframes steamRise {
+      0% { transform: translateY(6px) scaleX(0.8); opacity: 0; }
+      35% { opacity: 0.75; }
+      100% { transform: translateY(-28px) translateX(5px) scaleX(1.3); opacity: 0; }
+    }
+
+    .fairy-bulb {
+      animation: fairyTwinkle 2.4s ease-in-out infinite;
+    }
+    .fairy-bulb:nth-child(2n) { animation-delay: 0.7s; }
+    .fairy-bulb:nth-child(3n) { animation-delay: 1.4s; }
+
+    @keyframes fairyTwinkle {
+      0%, 100% { opacity: 0.65; filter: drop-shadow(0 0 3px #FFD97D); }
+      50% { opacity: 1; filter: drop-shadow(0 0 8px #FFE8A3); }
+    }
+
+    /* Диалоговые облачка */
+    .speech-bubble {
+      position: absolute;
+      max-width: 165px;
+      background: #FFFDF8;
+      color: var(--ink);
+      border: 2.5px solid var(--ink);
+      border-radius: 16px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.25;
+      box-shadow: 3px 3px 0 var(--ink);
+      z-index: 18;
+      opacity: 0;
+      transform: translateY(6px) scale(0.92);
+      transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .speech-bubble.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -9px;
+      width: 14px;
+      height: 14px;
+      background: #FFFDF8;
+      border-right: 2.5px solid var(--ink);
+      border-bottom: 2.5px solid var(--ink);
+      transform: rotate(45deg);
+    }
+
+    .bubble-cat::after { left: 26px; }
+    .bubble-fox::after { right: 26px; }
+
+    /* Режим Злого Будильника на сцене */
+    .alarm-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 16;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .alarm-active .alarm-vignette {
+      opacity: 1;
+      animation: sirenPulse 0.9s infinite;
+    }
+
+    @keyframes sirenPulse {
+      0%, 100% { box-shadow: inset 0 0 0 6px rgba(224, 82, 62, 0.95), inset 0 0 70px rgba(224, 82, 62, 0.5); }
+      50% { box-shadow: inset 0 0 0 10px rgba(224, 82, 62, 0.45), inset 0 0 110px rgba(224, 82, 62, 0.78); }
+    }
+
+    .shake-alarm {
+      animation: alarmShake 0.28s infinite;
+    }
+
+    @keyframes alarmShake {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-6deg); }
+      75% { transform: rotate(6deg); }
+    }
+
+    /* Модалки и экран Пути */
+    .sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(22, 31, 44, 0.68);
+      backdrop-filter: blur(3px);
+      z-index: 40;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .sheet-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .sheet-panel {
+      width: 100%;
+      max-height: 85%;
+      overflow-y: auto;
+      animation: slideUp 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(28px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .nav-item.active {
+      color: var(--ink);
+      transform: translateY(-2px);
+    }
+    .nav-item.active .nav-pill {
+      background: #F2A93B;
+      border-color: var(--ink);
+    }
+  </style>
+</head>
+<body>
+  <div id="appFrame" class="app-frame">
+
+    <!-- ==================== ВЕРХНЯЯ ШАПКА MINI APP ==================== -->
+    <header class="relative z-30 flex items-center justify-between px-4 py-2.5 bg-[#1E2D40] border-b-[2.5px] border-[#2B2118] text-[#FBF3E4]">
+      <div class="flex items-center gap-2">
+        <span class="comic-title text-lg font-black tracking-wide">КОМПАНЬОН</span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Загрузка своей картинки/видео прямо в превью -->
+        <label
+          for="customMediaInput"
+          title="Загрузить свой room_idle.jpg или .mp4"
+          class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 flex items-center justify-center cursor-pointer transition"
+        >
+          <svg class="w-4 h-4 text-[#FBF3E4]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+            <circle cx="12" cy="13" r="4"/>
+          </svg>
+        </label>
+        <input id="customMediaInput" type="file" accept="image/*,video/mp4,video/webm" class="hidden" onchange="handleCustomMediaUpload(event)" />
+
+        <!-- Вкл/выкл звука -->
+        <button
+          id="soundBtn"
+          onclick="toggleSound()"
+          title="Звук"
+          class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 flex items-center justify-center cursor-pointer transition"
+        >
+          <svg id="soundOnIcon" class="w-4 h-4 text-[#FBF3E4]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <svg id="soundOffIcon" class="w-4 h-4 text-[#FBF3E4] hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <line x1="23" y1="9" x2="17" y2="15"/>
+            <line x1="17" y1="9" x2="23" y2="15"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== ЭКРАН 1: ЖИВАЯ КОМНАТА ==================== -->
+    <main id="screenRoom" class="room-stage">
+
+      <!-- СЛОЙ 1: FALLBACK SVG-КОМНАТА (показывается, пока нет room_idle.jpg / .mp4) -->
+      <svg id="roomFallbackSvg" class="room-media" viewBox="0 0 420 720" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <!-- Стена и пол -->
+        <rect width="420" height="460" fill="#F2D8B3"/>
+        <rect y="460" width="420" height="260" fill="#C98F5B"/>
+        <!-- Линии досок пола -->
+        <g stroke="#9B673B" stroke-width="1.5" opacity="0.65">
+          <line x1="0" y1="495" x2="420" y2="495"/>
+          <line x1="0" y1="540" x2="420" y2="540"/>
+          <line x1="0" y1="595" x2="420" y2="595"/>
+          <line x1="0" y1="660" x2="420" y2="660"/>
+          <line x1="120" y1="460" x2="70" y2="720"/>
+          <line x1="280" y1="460" x2="340" y2="720"/>
+        </g>
+
+        <!-- Окно справа -->
+        <g>
+          <rect x="295" y="125" width="115" height="170" rx="6" fill="#CBE7F8" stroke="#2B2118" stroke-width="3"/>
+          <line x1="352" y1="125" x2="352" y2="295" stroke="#2B2118" stroke-width="3"/>
+          <line x1="295" y1="210" x2="410" y2="210" stroke="#2B2118" stroke-width="3"/>
+          <!-- Штора -->
+          <path d="M292 122 Q312 180 298 298 L280 298 L280 122 Z" fill="#D97B59" stroke="#2B2118" stroke-width="2.5"/>
+        </g>
+
+        <!-- Пробковая доска слева -->
+        <g>
+          <rect x="14" y="135" width="102" height="135" rx="6" fill="#B57B4C" stroke="#2B2118" stroke-width="3"/>
+          <rect x="26" y="150" width="34" height="42" fill="#FFF9EC" stroke="#2B2118" stroke-width="2"/>
+          <rect x="68" y="162" width="36" height="32" fill="#FCE59B" stroke="#2B2118" stroke-width="2"/>
+          <path d="M32 178 Q42 158 54 178" fill="none" stroke="#2E6F56" stroke-width="2"/>
+          <rect x="36" y="205" width="54" height="46" fill="#FBF3E4" stroke="#2B2118" stroke-width="2"/>
+        </g>
+
+        <!-- Гирлянда под потолком -->
+        <path d="M0 92 Q105 130 210 96 T420 104" fill="none" stroke="#2B2118" stroke-width="2.5"/>
+        <g>
+          <circle class="fairy-bulb" cx="42" cy="107" r="6" fill="#FFE082" stroke="#2B2118" stroke-width="1.8"/>
+          <circle class="fairy-bulb" cx="98" cy="116" r="6" fill="#FFE082" stroke="#2B2118" stroke-width="1.8"/>
+          <circle class="fairy-bulb" cx="156" cy="112" r="6" fill="#FFE082" stroke="#2B2118" stroke-width="1.8"/>
+          <circle class="fairy-bulb" cx="215" cy="98" r="6" fill="#FFE082" stroke="#2B2118" stroke-width="1.8"/>
+          <circle class="fairy-bulb" cx="278" cy="102" r="6" fill="#FFE082" stroke="#2B2118" stroke-width="1.8"/>
+          <circle class="fairy-bulb" cx="342" cy="111" r="6" fill="#FFE082" stroke="#2B2118" stroke-width="1.8"/>
+          <circle class="fairy-bulb" cx="395" cy="105" r="6" fill="#FFE082" stroke="#2B2118" stroke-width="1.8"/>
+        </g>
+
+        <!-- Кровать на заднем плане -->
+        <rect x="175" y="300" width="160" height="75" rx="10" fill="#FFF8EA" stroke="#2B2118" stroke-width="3"/>
+        <rect x="175" y="340" width="160" height="45" fill="#E39B6D" stroke="#2B2118" stroke-width="3"/>
+
+        <!-- ПИСЬМЕННЫЙ СТОЛ КОТА (СЛЕВА) -->
+        <g>
+          <polygon points="10,360 220,340 245,405 10,435" fill="#B57A4A" stroke="#2B2118" stroke-width="3"/>
+          <rect x="24" y="425" width="16" height="95" fill="#8C5932" stroke="#2B2118" stroke-width="2.5"/>
+          <rect x="195" y="395" width="16" height="105" fill="#8C5932" stroke="#2B2118" stroke-width="2.5"/>
+        </g>
+
+        <!-- РЫЖИЙ КОТ-МАТЕМАТИК В ЗЕЛЕНОМ ХУДИ -->
+        <g id="svgCat">
+          <!-- Тело в худи -->
+          <path d="M52 365 Q50 302 108 302 Q162 302 165 365 Z" fill="#2E6F56" stroke="#2B2118" stroke-width="3"/>
+          <!-- Голова кота -->
+          <ellipse cx="106" cy="272" rx="40" ry="34" fill="#E9964D" stroke="#2B2118" stroke-width="3"/>
+          <!-- Уши -->
+          <polygon points="72,252 68,220 94,240" fill="#E9964D" stroke="#2B2118" stroke-width="3"/>
+          <polygon points="140,252 144,220 118,240" fill="#E9964D" stroke="#2B2118" stroke-width="3"/>
+          <!-- Карандаш за ухом -->
+          <line x1="60" y1="246" x2="102" y2="224" stroke="#F2C94C" stroke-width="6" stroke-linecap="round"/>
+          <line x1="60" y1="246" x2="102" y2="224" stroke="#2B2118" stroke-width="1.5"/>
+          <!-- Глаза и мордочка -->
+          <circle cx="92" cy="268" r="5" fill="#2B2118"/>
+          <circle cx="120" cy="268" r="5" fill="#2B2118"/>
+          <circle cx="94" cy="266" r="1.8" fill="#FFF"/>
+          <circle cx="122" cy="266" r="1.8" fill="#FFF"/>
+          <polygon points="103,276 111,276 107,281" fill="#D96B52" stroke="#2B2118" stroke-width="1.5"/>
+          <!-- Кружка с числом Пи -->
+          <rect x="128" y="286" width="32" height="34" rx="5" fill="#FFF9EC" stroke="#2B2118" stroke-width="2.5"/>
+          <text x="144" y="310" text-anchor="middle" font-size="20" font-weight="900" fill="#2B2118">π</text>
+        </g>
+
+        <!-- ОТКРЫТАЯ ТЕТРАДЬ НА СТОЛЕ (Хотспот 1) -->
+        <g id="svgNotebook">
+          <polygon points="82,368 175,356 205,388 112,402" fill="#FFFDF7" stroke="#2B2118" stroke-width="2.8"/>
+          <line x1="128" y1="362" x2="158" y2="395" stroke="#2B2118" stroke-width="2"/>
+          <text x="145" y="381" text-anchor="middle" font-size="9" font-weight="900" fill="#2B2118" transform="rotate(-7 145 381)">НАЧАТЬ БЛОК</text>
+        </g>
+
+        <!-- ЛЕГО-ЛИС АНГЛИЧАНИН (СПРАВА) -->
+        <g id="svgFox">
+          <!-- Стул -->
+          <rect x="242" y="395" width="95" height="22" rx="5" fill="#B5493E" stroke="#2B2118" stroke-width="2.8"/>
+          <!-- Джинсы -->
+          <rect x="240" y="398" width="42" height="72" rx="6" fill="#2E5A9B" stroke="#2B2118" stroke-width="2.8"/>
+          <rect x="284" y="398" width="42" height="72" rx="6" fill="#2E5A9B" stroke="#2B2118" stroke-width="2.8"/>
+          <!-- Синяя бомбер-куртка -->
+          <rect x="255" y="302" width="84" height="98" rx="10" fill="#2E5A9B" stroke="#2B2118" stroke-width="3"/>
+          <rect x="282" y="306" width="32" height="90" fill="#FBF3E4" stroke="#2B2118" stroke-width="2"/>
+          <text x="322" y="346" text-anchor="middle" font-size="19" font-weight="900" fill="#F2A93B" stroke="#2B2118" stroke-width="1">E</text>
+          <!-- Блочная лего-голова лиса -->
+          <rect x="268" y="232" width="66" height="58" rx="6" fill="#EC7A2B" stroke="#2B2118" stroke-width="3"/>
+          <rect x="256" y="264" width="36" height="22" rx="4" fill="#FFF6E5" stroke="#2B2118" stroke-width="2.5"/>
+          <rect x="256" y="264" width="10" height="9" fill="#2B2118"/>
+          <!-- Лего-уши -->
+          <polygon points="274,232 280,206 294,232" fill="#EC7A2B" stroke="#2B2118" stroke-width="3"/>
+          <polygon points="310,232 324,206 330,232" fill="#EC7A2B" stroke="#2B2118" stroke-width="3"/>
+          <!-- Глаза -->
+          <rect x="280" y="250" width="9" height="9" fill="#2B2118"/>
+          <rect x="306" y="250" width="9" height="9" fill="#2B2118"/>
+          <!-- Кружка -->
+          <rect x="228" y="304" width="28" height="32" rx="4" fill="#FFF9EC" stroke="#2B2118" stroke-width="2.5"/>
+        </g>
+
+        <!-- ТУМБОЧКА СЛЕВА ВНИЗУ + ЗЛОЙ БУДИЛЬНИК (Хотспот 2) -->
+        <g>
+          <polygon points="0,565 145,540 165,610 0,660" fill="#A66D3E" stroke="#2B2118" stroke-width="3"/>
+          <rect x="0" y="610" width="155" height="110" fill="#8C5932" stroke="#2B2118" stroke-width="3"/>
+          <!-- Красный будильник -->
+          <g id="svgAlarmClock">
+            <circle cx="66" cy="548" r="36" fill="#E0523E" stroke="#2B2118" stroke-width="3"/>
+            <circle cx="66" cy="548" r="27" fill="#FFF9EC" stroke="#2B2118" stroke-width="2.2"/>
+            <circle cx="42" cy="516" r="11" fill="#F2A93B" stroke="#2B2118" stroke-width="2.5"/>
+            <circle cx="90" cy="516" r="11" fill="#F2A93B" stroke="#2B2118" stroke-width="2.5"/>
+            <text x="66" y="545" text-anchor="middle" font-size="8.5" font-weight="900" fill="#2B2118">ЗЛОЙ</text>
+            <text x="66" y="556" text-anchor="middle" font-size="7.5" font-weight="900" fill="#E0523E">БУДИЛЬНИК</text>
+          </g>
+        </g>
+
+        <!-- СТОЛИК СПРАВА ВНИЗУ: КОПИЛКА + НОУТБУК + КАЛЕНДАРЬ -->
+        <g>
+          <polygon points="180,585 420,490 420,720 180,720" fill="#B57A4A" stroke="#2B2118" stroke-width="3"/>
+
+          <!-- Стеклянная банка-копилка (Хотспот 3) -->
+          <g id="svgCoinJar">
+            <rect x="345" y="458" width="54" height="68" rx="12" fill="#E8F6FA" fill-opacity="0.88" stroke="#2B2118" stroke-width="2.8"/>
+            <rect x="352" y="450" width="40" height="11" rx="3" fill="#C98A4B" stroke="#2B2118" stroke-width="2.5"/>
+            <!-- Монетки внутри -->
+            <ellipse cx="372" cy="514" rx="18" ry="6" fill="#F2A93B" stroke="#2B2118" stroke-width="1.8"/>
+            <ellipse cx="372" cy="506" rx="18" ry="6" fill="#FFD166" stroke="#2B2118" stroke-width="1.8"/>
+            <rect x="350" y="474" width="44" height="24" rx="4" fill="#FFF9EC" stroke="#2B2118" stroke-width="1.8"/>
+            <text x="372" y="485" text-anchor="middle" font-size="6.8" font-weight="900" fill="#2B2118">КОПИЛКА</text>
+            <text x="372" y="493" text-anchor="middle" font-size="5.8" font-weight="800" fill="#2B2118">ДИСЦИПЛИНЫ</text>
+          </g>
+
+          <!-- Ноутбук (Хотспот 4) -->
+          <g id="svgLaptop">
+            <polygon points="242,542 332,554 322,608 232,596" fill="#3B495E" stroke="#2B2118" stroke-width="2.8"/>
+            <polygon points="248,548 326,558 318,601 240,591" fill="#A6D9F7" stroke="#2B2118" stroke-width="1.8"/>
+            <circle cx="284" cy="570" r="10" fill="#F4C7A1" stroke="#2B2118" stroke-width="1.8"/>
+            <polygon points="228,598 322,610 296,635 202,622" fill="#CBD5E1" stroke="#2B2118" stroke-width="2.8"/>
+          </g>
+
+          <!-- Настольный календарь (часть Хотспота 4) -->
+          <g>
+            <polygon points="342,585 404,598 392,662 330,648" fill="#FFF9EC" stroke="#2B2118" stroke-width="2.8"/>
+            <text x="369" y="612" text-anchor="middle" font-size="8.5" font-weight="900" fill="#2B2118" transform="rotate(11 369 612)">РАЗБОР</text>
+            <text x="366" y="623" text-anchor="middle" font-size="8" font-weight="900" fill="#2E6F56" transform="rotate(11 366 623)">1-НА-1</text>
+          </g>
+        </g>
+      </svg>
+
+      <!-- СЛОЙ 2: ТВОЯ СТАТИЧНАЯ КАРТИНКА (подхватывается автоматически из ./room_idle.jpg) -->
+      <img id="roomImage" class="room-media hidden" alt="Комната Компаньона" />
+
+      <!-- СЛОЙ 3: ВИДЕО-ЛУП (подхватывается автоматически из ./room_idle.mp4 и др.) -->
+      <video id="roomVideo" class="room-media hidden" autoplay loop muted playsinline></video>
+
+      <!-- АТМОСФЕРНЫЙ ПАР ИЗ КРУЖЕК -->
+      <div class="steam-wisp" style="left: 34%; top: 37%;"></div>
+      <div class="steam-wisp" style="left: 36%; top: 36%; animation-delay: 1.5s;"></div>
+      <div class="steam-wisp" style="left: 57%; top: 39%; animation-delay: 0.7s;"></div>
+
+      <!-- КРАСНАЯ ВИНЬЕТКА ТРЕВОГИ -->
+      <div class="alarm-vignette"></div>
+
+      <!-- ПЛАВАЮЩИЙ ВЕРХНИЙ HUD (БЕЗ ТЯЖЕЛОЙ ПЛАШКИ) -->
+      <div class="absolute top-3 left-3.5 right-3.5 z-20 flex items-center justify-between pointer-events-none">
+        <!-- Лево: Огонек + Стрик -->
+        <div class="flex items-center gap-1.5">
+          <svg class="w-7 h-7 drop-shadow-[0_2px_0_#2B2118]" viewBox="0 0 32 32">
+            <path d="M16 3C16 3 25 10.5 25 19C25 24.5 21 29 16 29C11 29 7 24.5 7 19C7 14 10.5 10.5 11.5 9.5C11.5 12 13 13.5 13 13.5C13 13.5 13.5 7.5 16 3Z" fill="#F2A93B" stroke="#2B2118" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M16 14C16 14 20.5 17.5 20.5 21.5C20.5 24.2 18.5 26 16 26C13.5 26 11.5 24.2 11.5 21.5C11.5 18.5 14 16 16 14Z" fill="#E0523E"/>
+          </svg>
+          <span id="hudStreak" class="hud-stroke text-lg tracking-tight">14 дней</span>
+        </div>
+
+        <!-- Право: Мишень + Прогноз + Мини-шкала -->
+        <div class="flex items-center gap-1.5">
+          <svg class="w-6 h-6 drop-shadow-[0_2px_0_#2B2118]" viewBox="0 0 32 32">
+            <circle cx="16" cy="16" r="12" fill="#FFF9EC" stroke="#2B2118" stroke-width="2.4"/>
+            <circle cx="16" cy="16" r="7.5" fill="#E0523E" stroke="#2B2118" stroke-width="1.8"/>
+            <circle cx="16" cy="16" r="3" fill="#FFF9EC"/>
+          </svg>
+          <span id="hudScore" class="hud-stroke text-lg">84</span>
+          <div class="w-20 h-3.5 bg-[#2B2118]/75 border-2 border-[#2B2118] rounded-full p-0.5 shadow-[0_2px_0_#2B2118]">
+            <div id="hudScoreBar" class="h-full rounded-full bg-gradient-to-r from-[#E0523E] via-[#F2A93B] to-[#68C47B] transition-all duration-500" style="width: 84%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ДИНАМИЧЕСКИЕ ОБЛАЧКА ДИАЛОГОВ (ПО ОЧЕРЕДИ) -->
+      <div id="bubbleCat" onclick="advanceDialogue(true)" class="speech-bubble bubble-cat" style="left: 24%; top: 15%;">
+        Опять эти синусы...
+      </div>
+      <div id="bubbleFox" onclick="advanceDialogue(true)" class="speech-bubble bubble-fox" style="right: 16%; top: 24%;">
+        Chill, справимся!
+      </div>
+
+      <!-- 4 КЛИКАБЕЛЬНЫХ ПРЕДМЕТА В КОМНАТЕ -->
+      <!-- 1. Открытая тетрадь (Начать блок) -->
+      <div
+        id="hotspotNotebook"
+        onclick="openSprintModal()"
+        class="hotspot"
+        style="left: 18%; top: 47%; width: 32%; height: 11%;"
+        aria-label="Начать блок заданий"
+      >
+        <span class="hotspot-label">БЛОК ЗАДАНИЙ</span>
+      </div>
+
+      <!-- 2. Красный будильник (Злой будильник) -->
+      <div
+        id="hotspotAlarm"
+        onclick="openAlarmModal()"
+        class="hotspot"
+        style="left: 3%; top: 69%; width: 25%; height: 17%;"
+        aria-label="Злой будильник"
+      >
+        <span class="hotspot-label text-[#E0523E]">БУДИЛЬНИК</span>
+      </div>
+
+      <!-- 3. Стеклянная банка (Копилка дисциплины) -->
+      <div
+        id="hotspotJar"
+        onclick="openJarModal()"
+        class="hotspot"
+        style="right: 2%; top: 60%; width: 20%; height: 16%;"
+        aria-label="Копилка дисциплины"
+      >
+        <span id="jarBadge" class="hotspot-label">640 ₽</span>
+      </div>
+
+      <!-- 4. Ноутбук и календарь (Разбор 1-на-1) -->
+      <div
+        id="hotspotTutor"
+        onclick="openTutorModal()"
+        class="hotspot"
+        style="right: 3%; top: 76%; width: 45%; height: 18%;"
+        aria-label="Разбор 1-на-1"
+      >
+        <span class="hotspot-label text-[#2E6F56]">РАЗБОР 1-НА-1</span>
+      </div>
+    </main>
+
+    <!-- ==================== ЭКРАН 2: ПУТЬ (РОАДМАП) ==================== -->
+    <section id="screenRoadmap" class="hidden flex-1 overflow-y-auto px-4 py-4 bg-[#EED9B7]">
+      <div class="comic-card p-4 mb-4">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#2E6F56]">Карта до экзамена</p>
+            <h2 class="text-xl font-black">Твой путь к 100 баллам</h2>
+          </div>
+          <div class="comic-card-alt px-3 py-1.5 text-center">
+            <p class="text-[10px] font-extrabold uppercase opacity-70">Прогноз</p>
+            <p id="roadmapScoreVal" class="text-lg font-black text-[#2E6F56]">84</p>
+          </div>
+        </div>
+        <div class="w-full h-3.5 bg-[#2B2118]/15 border-2 border-[#2B2118] rounded-full overflow-hidden">
+          <div id="roadmapBar" class="h-full bg-gradient-to-r from-[#E0523E] via-[#F2A93B] to-[#2E6F56] transition-all duration-500" style="width: 84%;"></div>
+        </div>
+      </div>
+
+      <div id="roadmapList" class="flex flex-col gap-3 pb-4">
+        <!-- Заполняется из JS -->
+      </div>
+    </section>
+
+    <!-- ==================== НИЖНЯЯ НАВИГАЦИЯ ==================== -->
+    <nav class="relative z-30 flex items-center justify-around bg-[#FBF3E4] border-t-[2.5px] border-[#2B2118] px-2 py-2">
+      <button id="navRoom" onclick="switchView('room')" class="nav-item active flex flex-col items-center gap-0.5 px-3 py-1 transition">
+        <div class="nav-pill w-9 h-7 rounded-xl border-2 border-transparent flex items-center justify-center">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#2B2118" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/>
+          </svg>
+        </div>
+        <span class="text-[11px] font-black">Комната</span>
+      </button>
+
+      <button id="navRoadmap" onclick="switchView('roadmap')" class="nav-item flex flex-col items-center gap-0.5 px-3 py-1 transition">
+        <div class="nav-pill w-9 h-7 rounded-xl border-2 border-transparent flex items-center justify-center">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#2B2118" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="6" cy="19" r="2.5"/>
+            <circle cx="18" cy="5" r="2.5"/>
+            <path d="M8.5 19H14a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h5.5"/>
+          </svg>
+        </div>
+        <span class="text-[11px] font-black">Путь</span>
+      </button>
+
+      <button id="navAlarm" onclick="openAlarmModal()" class="nav-item flex flex-col items-center gap-0.5 px-3 py-1 transition">
+        <div class="nav-pill w-9 h-7 rounded-xl border-2 border-transparent flex items-center justify-center">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#2B2118" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="13" r="8"/>
+            <path d="M12 9v4l2.5 1.5"/>
+            <path d="M5 3L2 6"/>
+            <path d="M22 6l-3-3"/>
+          </svg>
+        </div>
+        <span class="text-[11px] font-black">Будильник</span>
+      </button>
+
+      <button id="navTutor" onclick="openTutorModal()" class="nav-item flex flex-col items-center gap-0.5 px-3 py-1 transition">
+        <div class="nav-pill w-9 h-7 rounded-xl border-2 border-transparent flex items-center justify-center">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#2B2118" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4"/>
+            <circle cx="12" cy="17.5" r="0.8" fill="#2B2118"/>
+          </svg>
+        </div>
+        <span class="text-[11px] font-black">Помощь</span>
+      </button>
+    </nav>
+
+    <!-- ==================== МОДАЛКА 1: СПРИНТ ЗАДАНИЙ ==================== -->
+    <div id="modalSprint" class="sheet-backdrop" onclick="closeModalOnBackdrop(event, 'modalSprint')">
+      <div class="sheet-panel comic-card p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-lg font-black">Учебный блок</h3>
+          <button onclick="closeModal('modalSprint')" class="comic-btn bg-[#F5E6CC] px-2.5 py-1 text-xs font-black">✕</button>
+        </div>
+
+        <!-- Выбор предмета -->
+        <div class="grid grid-cols-2 gap-2 mb-3">
+          <button id="btnSubjMath" onclick="setSprintSubject('math')" class="comic-btn py-2 text-xs font-black bg-[#2E6F56] text-[#FFF9EC]">
+            Математика
+          </button>
+          <button id="btnSubjEng" onclick="setSprintSubject('english')" class="comic-btn py-2 text-xs font-black bg-[#F5E6CC] text-[#2B2118]">
+            Английский
+          </button>
+        </div>
+
+        <div class="comic-card-alt p-3.5 mb-3">
+          <div class="flex items-center justify-between text-[11px] font-extrabold mb-2">
+            <span id="sprintStepLabel" class="px-2 py-0.5 rounded-md bg-[#2B2118] text-[#FBF3E4]">Задача 1 из 3</span>
+            <span id="sprintTopicLabel" class="opacity-80">ЕГЭ • Тригонометрия</span>
+          </div>
+          <p id="sprintQuestion" class="text-sm font-black leading-snug mb-3">...</p>
+          <div id="sprintOptions" class="flex flex-col gap-2"></div>
+          <div id="sprintFeedback" class="hidden mt-3 p-2.5 rounded-xl border-2 border-[#2B2118] text-xs font-extrabold"></div>
+        </div>
+
+        <button id="sprintNextBtn" onclick="nextSprintQuestion()" class="hidden comic-btn w-full py-3 text-sm font-black bg-[#F2A93B] text-[#2B2118]">
+          Дальше →
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== МОДАЛКА 2: ЗЛОЙ БУДИЛЬНИК (НАСТРОЙКИ) ==================== -->
+    <div id="modalAlarm" class="sheet-backdrop" onclick="closeModalOnBackdrop(event, 'modalAlarm')">
+      <div class="sheet-panel comic-card p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-lg font-black text-[#E0523E]">Злой будильник</h3>
+          <button onclick="closeModal('modalAlarm')" class="comic-btn bg-[#F5E6CC] px-2.5 py-1 text-xs font-black">✕</button>
+        </div>
+
+        <p class="text-xs font-bold leading-relaxed mb-3 opacity-90">
+          Если пропустишь время блока, кот и лис включат сирену. Выключить тревогу можно только решив 1 разминочную задачу.
+        </p>
+
+        <div class="comic-card-alt p-3 mb-3 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-black">Время напоминания</p>
+            <p class="text-[11px] font-bold opacity-75">Ежедневный пуш в Telegram</p>
+          </div>
+          <input
+            id="alarmTimeInput"
+            type="time"
+            value="19:30"
+            onchange="saveAlarmSettings()"
+            class="bg-[#FFF9EC] border-2 border-[#2B2118] rounded-xl px-2.5 py-1.5 text-sm font-black outline-none"
+          />
+        </div>
+
+        <div class="comic-card-alt p-3 mb-4 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-black">Режим анти-слив</p>
+            <p class="text-[11px] font-bold opacity-75">Блокировка кнопкой-задачей</p>
+          </div>
+          <button id="antiSlipToggle" onclick="toggleAntiSlip()" class="comic-btn px-3 py-1.5 text-xs font-black bg-[#2E6F56] text-[#FFF9EC]">
+            ВКЛ
+          </button>
+        </div>
+
+        <button onclick="triggerEvilAlarm()" class="comic-btn w-full py-3 text-sm font-black bg-[#E0523E] text-[#FFF9EC]">
+          Проверить злой будильник сейчас
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== МОДАЛКА 3: КОПИЛКА ДИСЦИПЛИНЫ ==================== -->
+    <div id="modalJar" class="sheet-backdrop" onclick="closeModalOnBackdrop(event, 'modalJar')">
+      <div class="sheet-panel comic-card p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-lg font-black">Копилка дисциплины</h3>
+          <button onclick="closeModal('modalJar')" class="comic-btn bg-[#F5E6CC] px-2.5 py-1 text-xs font-black">✕</button>
+        </div>
+
+        <div class="comic-card-alt p-3.5 mb-3 flex items-center gap-3.5">
+          <!-- Мини-банка с уровнем заполнения -->
+          <div class="relative w-14 h-20 rounded-2xl border-[2.5px] border-[#2B2118] bg-[#E8F6FA] overflow-hidden shrink-0">
+            <div id="jarFillVisual" class="absolute bottom-0 left-0 right-0 bg-[#F2A93B] border-t-2 border-[#2B2118] transition-all duration-500" style="height: 43%;"></div>
+          </div>
+          <div class="flex-1">
+            <p class="text-[11px] font-extrabold uppercase opacity-75">Накоплено за регулярность</p>
+            <p id="jarBalanceText" class="text-2xl font-black text-[#2B2118]">640 ₽</p>
+            <p class="text-[11px] font-bold opacity-85 mt-0.5">+120 ₽ за каждый закрытый блок</p>
+          </div>
+        </div>
+
+        <!-- Вехи -->
+        <div class="flex flex-col gap-2 mb-3">
+          <div class="comic-card-alt p-2.5 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-black">−50% на следующий месяц</p>
+              <p class="text-[11px] font-bold opacity-75">Цель: 1 000 ₽ в копилке</p>
+            </div>
+            <span id="milestone1000" class="px-2 py-1 rounded-lg border-2 border-[#2B2118] text-[11px] font-black bg-[#FBF3E4]">64%</span>
+          </div>
+          <div class="comic-card-alt p-2.5 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-black">Бесплатный разбор 1-на-1</p>
+              <p class="text-[11px] font-bold opacity-75">Цель: 1 500 ₽ в копилке</p>
+            </div>
+            <span id="milestone1500" class="px-2 py-1 rounded-lg border-2 border-[#2B2118] text-[11px] font-black bg-[#FBF3E4]">43%</span>
+          </div>
+        </div>
+
+        <p class="text-[11px] font-bold leading-relaxed opacity-80">
+          Твоя дисциплина буквально оплачивает подготовку: не сливай стрики, и копилка закроет продление или личный разбор с преподавателем.
+        </p>
+      </div>
+    </div>
+
+    <!-- ==================== МОДАЛКА 4: РАЗБОР 1-НА-1 ==================== -->
+    <div id="modalTutor" class="sheet-backdrop" onclick="closeModalOnBackdrop(event, 'modalTutor')">
+      <div class="sheet-panel comic-card p-4">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-lg font-black">Разбор 1-на-1</h3>
+          <button onclick="closeModal('modalTutor')" class="comic-btn bg-[#F5E6CC] px-2.5 py-1 text-xs font-black">✕</button>
+        </div>
+        <p class="text-xs font-bold opacity-85 mb-3">
+          Застряли на теме? Позовем старшего! За 20 минут бесплатно разберем пробелы и составим план до экзамена.
+        </p>
+
+        <p class="text-[11px] font-black uppercase opacity-75 mb-1.5">1. Предмет</p>
+        <div class="grid grid-cols-2 gap-2 mb-3">
+          <button id="tutorMathBtn" onclick="selectTutorSubject('math')" class="comic-btn py-2 text-xs font-black bg-[#2E6F56] text-[#FFF9EC]">
+            Математика
+          </button>
+          <button id="tutorEngBtn" onclick="selectTutorSubject('english')" class="comic-btn py-2 text-xs font-black bg-[#F5E6CC] text-[#2B2118]">
+            Английский
+          </button>
+        </div>
+
+        <p class="text-[11px] font-black uppercase opacity-75 mb-1.5">2. Цель</p>
+        <div class="grid grid-cols-3 gap-2 mb-4">
+          <button onclick="selectTutorGoal(this, 'ОГЭ')" class="tutor-goal-btn comic-btn py-2 text-xs font-black bg-[#F2A93B] text-[#2B2118]">ОГЭ</button>
+          <button onclick="selectTutorGoal(this, 'ЕГЭ')" class="tutor-goal-btn comic-btn py-2 text-xs font-black bg-[#F5E6CC] text-[#2B2118]">ЕГЭ</button>
+          <button onclick="selectTutorGoal(this, 'Оценки')" class="tutor-goal-btn comic-btn py-2 text-xs font-black bg-[#F5E6CC] text-[#2B2118]">Оценки</button>
+        </div>
+
+        <button onclick="bookTutorInTelegram()" class="comic-btn w-full py-3 text-sm font-black bg-[#2E6F56] text-[#FFF9EC]">
+          Записаться на бесплатный разбор (20 мин)
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== МОДАЛКА 5: НАГРАДА ПОСЛЕ БЛОКА ==================== -->
+    <div id="modalReward" class="sheet-backdrop">
+      <div class="sheet-panel comic-card p-5 text-center">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#F2A93B] border-[2.5px] border-[#2B2118] shadow-[3px_3px_0_#2B2118] mb-2">
+          <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="#2B2118" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+            <path d="M4 22h16"/>
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+          </svg>
+        </div>
+        <h3 class="text-xl font-black mb-1">Блок закрыт!</h3>
+        <p class="text-xs font-bold opacity-85 mb-4">Кот доволен, лис жмет лапу. Твоя копилка пополнилась!</p>
+
+        <div class="grid grid-cols-3 gap-2 mb-4">
+          <div class="comic-card-alt p-2">
+            <p class="text-[10px] font-extrabold opacity-70">Опыт</p>
+            <p class="text-sm font-black text-[#2E6F56]">+15 XP</p>
+          </div>
+          <div class="comic-card-alt p-2">
+            <p class="text-[10px] font-extrabold opacity-70">Копилка</p>
+            <p class="text-sm font-black text-[#B86E00]">+120 ₽</p>
+          </div>
+          <div class="comic-card-alt p-2">
+            <p class="text-[10px] font-extrabold opacity-70">Прогноз</p>
+            <p class="text-sm font-black text-[#2E5A9B]">+2 б.</p>
+          </div>
+        </div>
+
+        <button onclick="closeRewardModal()" class="comic-btn w-full py-3 text-sm font-black bg-[#F2A93B] text-[#2B2118]">
+          Забрать награду
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== ПОЛНОЭКРАННЫЙ ЗЛОЙ БУДИЛЬНИК ==================== -->
+    <div id="alarmFullScreen" class="hidden absolute inset-0 z-50 bg-[#2B1210]/92 backdrop-blur-sm flex flex-col items-center justify-center p-5">
+      <div class="comic-card w-full p-5 border-[#E0523E]">
+        <div class="flex items-center justify-between mb-3">
+          <span class="px-2.5 py-1 rounded-lg bg-[#E0523E] text-[#FFF9EC] border-2 border-[#2B2118] text-[11px] font-black uppercase">
+            Режим анти-слив
+          </span>
+          <button id="muteAlarmBtn" onclick="toggleAlarmMute()" class="comic-btn bg-[#F5E6CC] px-2.5 py-1 text-[11px] font-black">
+            Тихо
+          </button>
+        </div>
+
+        <div class="flex items-center gap-3 mb-3">
+          <div class="shake-alarm w-12 h-12 rounded-2xl bg-[#E0523E] border-2 border-[#2B2118] flex items-center justify-center shrink-0">
+            <svg class="w-7 h-7 text-[#FFF9EC]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="13" r="8"/>
+              <path d="M12 9v4l2 2"/>
+              <path d="M5 3L2 6"/>
+              <path d="M22 6l-3-3"/>
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-lg font-black leading-tight">Стрик под угрозой!</h3>
+            <p class="text-xs font-bold opacity-85">Реши задачу, чтобы выключить сирену (+30 ₽)</p>
+          </div>
+        </div>
+
+        <div class="comic-card-alt p-3.5 mb-2">
+          <p id="alarmQuestionText" class="text-sm font-black mb-3">...</p>
+          <div id="alarmOptions" class="grid grid-cols-2 gap-2"></div>
+          <p id="alarmWrongMsg" class="hidden text-xs font-black text-[#E0523E] mt-2 text-center">
+            Мимо! Сирена не замолчит — пробуй еще!
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== ТОСТ-УВЕДОМЛЕНИЕ ==================== -->
+    <div id="toast" class="hidden absolute top-14 left-1/2 -translate-x-1/2 z-[60] bg-[#FBF3E4] border-2 border-[#2B2118] shadow-[3px_3px_0_#2B2118] rounded-xl px-4 py-2 text-xs font-black whitespace-nowrap"></div>
+  </div>
+
+  <!-- ==================== СКРИПТ ПРИЛОЖЕНИЯ ==================== -->
+  <script>
+    // ==================== 1. КОНФИГ ДЛЯ GITHUB PAGES ====================
+    const CONFIG = {
+      // Вставь реальные юзернеймы Telegram (без @) для записи на бесплатный разбор:
+      MATH_TUTOR_USERNAME: "your_math_username",
+      ENG_TUTOR_USERNAME: "your_brother_english_username",
+
+      // Пути к твоей картинке и видео-лупам в той же папке на GitHub Pages:
+      ASSETS: {
+        roomImage: "./room_idle.jpg",
+        videoIdle: "./room_idle.mp4",
+        videoAlarm: "./room_alarm.mp4",
+        videoWin: "./room_win.mp4"
+      }
+    };
+
+    // ==================== 2. TELEGRAM SDK И ХРАНИЛИЩЕ ====================
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const supportsCloudStorage = Boolean(
+      tg &&
+      tg.initData &&
+      typeof tg.isVersionAtLeast === "function" &&
+      tg.isVersionAtLeast("6.9") &&
+      tg.CloudStorage
+    );
+
+    const supportsHaptics = Boolean(
+      tg &&
+      typeof tg.isVersionAtLeast === "function" &&
+      tg.isVersionAtLeast("6.1") &&
+      tg.HapticFeedback
+    );
+
+    function haptic(type = "light") {
+      try {
+        if (supportsHaptics) {
+          if (type === "success" || type === "error") {
+            tg.HapticFeedback.notificationOccurred(type);
+          } else {
+            tg.HapticFeedback.impactOccurred(type);
+          }
+        }
+      } catch (e) {}
+    }
+
+    const DEFAULT_STATE = {
+      streak: 14,
+      score: 84,
+      xp: 320,
+      jarRub: 640,
+      alarmTime: "19:30",
+      antiSlip: true,
+      completedBlocks: 2
+    };
+
+    let state = { ...DEFAULT_STATE };
+
+    function saveState() {
+      const raw = JSON.stringify(state);
+      try { localStorage.setItem("companion_state_v1", raw); } catch (e) {}
+      if (supportsCloudStorage) {
+        try {
+          tg.CloudStorage.setItem("companion_state_v1", raw);
+        } catch (e) {}
+      }
+    }
+
+    function loadState(callback) {
+      const fallbackLoad = () => {
+        try {
+          const saved = localStorage.getItem("companion_state_v1");
+          if (saved) state = { ...DEFAULT_STATE, ...JSON.parse(saved) };
+        } catch (e) {}
+        callback();
+      };
+
+      if (supportsCloudStorage) {
+        try {
+          tg.CloudStorage.getItem("companion_state_v1", (err, value) => {
+            if (!err && value) {
+              try { state = { ...DEFAULT_STATE, ...JSON.parse(value) }; } catch (e) {}
+              callback();
+            } else {
+              fallbackLoad();
+            }
+          });
+          return;
+        } catch (e) {}
+      }
+      fallbackLoad();
+    }
+
+    // ==================== 3. КОНТЕНТ: ДИАЛОГИ, ЗАДАЧИ, ПУТЬ ====================
+    const DIALOGUES = [
+      { cat: "Опять эти синусы...", fox: "Chill, справимся!" },
+      { cat: "Если завалю параметр, уйду в бариста.", fox: "No way, открывай блок!" },
+      { cat: "Стрик горит, а он в тиктоке...", fox: "Bro, 5 минут и свободен!" },
+      { cat: "Кто вообще придумал логарифмы?", fox: "Easy stuff, просто нажми старт." },
+      { cat: "Кофе кончился, а тригонометрия нет.", fox: "Focus mode! +120 ₽ в копилку." },
+      { cat: "Слышишь? Будильник уже косится.", fox: "Better solve it before it rings!" },
+      { cat: "84 балла — мало, хочу сотку.", fox: "Let's push it to 90+ today!" },
+      { cat: "Тетрадь сама себя не откроет...", fox: "Tap the notebook, buddy!" }
+    ];
+
+    const QUESTIONS = {
+      math: [
+        {
+          topic: "ЕГЭ • Тригонометрия",
+          q: "Чему равно значение sin(30°) + cos(60°)?",
+          options: ["0.5", "1", "√3", "0"],
+          answer: 1,
+          explain: "sin(30°) = 0.5 и cos(60°) = 0.5, в сумме ровно 1."
+        },
+        {
+          topic: "ЕГЭ • Уравнения",
+          q: "Решите уравнение: log₂(x − 3) = 4",
+          options: ["11", "16", "19", "13"],
+          answer: 2,
+          explain: "2⁴ = 16, значит x − 3 = 16 → x = 19."
+        },
+        {
+          topic: "ОГЭ/ЕГЭ • Вероятность",
+          q: "Из 10 билетов 3 выигрышных. Какова вероятность вытянуть выигрышный?",
+          options: ["0.3", "0.7", "0.33", "0.1"],
+          answer: 0,
+          explain: "Делим благоприятные исходы на все: 3 / 10 = 0.3."
+        }
+      ],
+      english: [
+        {
+          topic: "ЕГЭ • Грамматика",
+          q: "Choose the correct form: She ___ in London since 2021.",
+          options: ["lives", "lived", "has lived", "is living"],
+          answer: 2,
+          explain: "Маркер 'since 2021' требует Present Perfect → has lived."
+        },
+        {
+          topic: "ЕГЭ • Фразовые глаголы",
+          q: "What does 'put off' mean?",
+          options: ["Откладывать", "Надевать", "Сдаваться", "Включать"],
+          answer: 0,
+          explain: "To put off = откладывать дело на потом."
+        },
+        {
+          topic: "Use of English",
+          q: "Form a noun from the verb 'decide':",
+          options: ["decisive", "decision", "decidement", "decider"],
+          answer: 1,
+          explain: "От глагола decide образуется существительное decision."
+        }
+      ]
+    };
+
+    const ROADMAP_NODES = [
+      { id: 1, pts: "45 б.", title: "База: Уравнения и Present Tenses", status: "done" },
+      { id: 2, pts: "62 б.", title: "Вероятность и фразовые глаголы", status: "done" },
+      { id: 3, pts: "84 б.", title: "Тригонометрия и Use of English", status: "active" },
+      { id: 4, pts: "92 б.", title: "Параметры и эссе на максимум", status: "locked" },
+      { id: 5, pts: "100 б.", title: "Финальный контрольный спринт", status: "locked" }
+    ];
+
+    // ==================== 4. WEB AUDIO СИНТЕЗАТОР ====================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playTone(freq, dur = 0.16, type = "triangle", vol = 0.07, delay = 0) {
+      if (!soundEnabled) return;
+      const ctx = getAudio();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(vol, ctx.currentTime + delay + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + delay + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + delay);
+      osc.stop(ctx.currentTime + delay + dur + 0.02);
+    }
+
+    function sfxLofiStart() {
+      playTone(261.63, 0.35, "triangle", 0.06, 0);
+      playTone(329.63, 0.35, "triangle", 0.05, 0.06);
+      playTone(392.00, 0.45, "triangle", 0.05, 0.12);
+    }
+    function sfxCorrect() {
+      playTone(523.25, 0.14, "sine", 0.08, 0);
+      playTone(659.25, 0.22, "sine", 0.08, 0.08);
+    }
+    function sfxWrong() {
+      playTone(185, 0.18, "sawtooth", 0.05, 0);
+      playTone(145, 0.22, "sawtooth", 0.04, 0.08);
+    }
+    function sfxCoins() {
+      playTone(880, 0.12, "triangle", 0.07, 0);
+      playTone(1174, 0.14, "triangle", 0.07, 0.09);
+      playTone(1568, 0.28, "triangle", 0.08, 0.18);
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById("soundOnIcon").classList.toggle("hidden", !soundEnabled);
+      document.getElementById("soundOffIcon").classList.toggle("hidden", soundEnabled);
+      if (soundEnabled) playTone(480, 0.1, "sine", 0.05);
+    }
+
+    // ==================== 5. ГИБРИДНАЯ ЗАГРУЗКА МЕДИА (VIDEO / JPG / SVG) ====================
+    let customMediaActive = false;
+
+    function initRoomMedia() {
+      const img = document.getElementById("roomImage");
+      img.onload = () => {
+        if (!customMediaActive) {
+          img.classList.remove("hidden");
+          document.getElementById("roomFallbackSvg").classList.add("hidden");
+        }
+      };
+      img.onerror = () => img.classList.add("hidden");
+      img.src = CONFIG.ASSETS.roomImage;
+
+      setRoomVideoState("idle");
+    }
+
+    function setRoomVideoState(mode) {
+      if (customMediaActive) return;
+      const vid = document.getElementById("roomVideo");
+      const srcMap = {
+        idle: CONFIG.ASSETS.videoIdle,
+        alarm: CONFIG.ASSETS.videoAlarm,
+        win: CONFIG.ASSETS.videoWin
+      };
+      const targetSrc = srcMap[mode] || CONFIG.ASSETS.videoIdle;
+
+      vid.oncanplay = () => {
+        vid.classList.remove("hidden");
+        document.getElementById("roomFallbackSvg").classList.add("hidden");
+        vid.play().catch(() => {});
+      };
+      vid.onerror = () => {
+        vid.classList.add("hidden");
+      };
+      vid.src = targetSrc;
+      vid.load();
+    }
+
+    function handleCustomMediaUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const vid = document.getElementById("roomVideo");
+      const img = document.getElementById("roomImage");
+      const svg = document.getElementById("roomFallbackSvg");
+
+      customMediaActive = true;
+      svg.classList.add("hidden");
+
+      if (file.type.startsWith("video/")) {
+        img.classList.add("hidden");
+        vid.src = url;
+        vid.classList.remove("hidden");
+        vid.play().catch(() => {});
+        showToast("Видео-луп загружен в комнату!");
+      } else {
+        vid.classList.add("hidden");
+        img.src = url;
+        img.classList.remove("hidden");
+        showToast("Фон комнаты обновлен!");
+      }
+    }
+
+    // ==================== 6. ПООЧЕРЕДНЫЕ ДИАЛОГИ КОТА И ЛИСА ====================
+    let diagIndex = 0;
+    let diagStep = 0; // 0 = кот, 1 = лис
+    let diagTimer = null;
+
+    function showCurrentDialogue() {
+      const pair = DIALOGUES[diagIndex];
+      const bCat = document.getElementById("bubbleCat");
+      const bFox = document.getElementById("bubbleFox");
+
+      if (diagStep === 0) {
+        bFox.classList.remove("visible");
+        bCat.textContent = pair.cat;
+        bCat.classList.add("visible");
+      } else {
+        bCat.classList.remove("visible");
+        bFox.textContent = pair.fox;
+        bFox.classList.add("visible");
+      }
+    }
+
+    function advanceDialogue(manual = false) {
+      if (manual) haptic("light");
+      if (diagStep === 0) {
+        diagStep = 1;
+      } else {
+        diagStep = 0;
+        diagIndex = (diagIndex + 1) % DIALOGUES.length;
+      }
+      showCurrentDialogue();
+      resetDialogueTimer();
+    }
+
+    function resetDialogueTimer() {
+      clearInterval(diagTimer);
+      diagTimer = setInterval(() => advanceDialogue(false), 6000);
+    }
+
+    // ==================== 7. НАВИГАЦИЯ И ОТРИСОВКА ====================
+    function switchView(view) {
+      haptic("light");
+      const isRoom = view === "room";
+      document.getElementById("screenRoom").classList.toggle("hidden", !isRoom);
+      document.getElementById("screenRoadmap").classList.toggle("hidden", isRoom);
+
+      document.getElementById("navRoom").classList.toggle("active", isRoom);
+      document.getElementById("navRoadmap").classList.toggle("active", !isRoom);
+      if (!isRoom) renderRoadmap();
+    }
+
+    function renderHUD() {
+      document.getElementById("hudStreak").textContent = `${state.streak} дней`;
+      document.getElementById("hudScore").textContent = state.score;
+      document.getElementById("hudScoreBar").style.width = `${Math.min(100, state.score)}%`;
+      document.getElementById("jarBadge").textContent = `${state.jarRub} ₽`;
+
+      // Копилка
+      document.getElementById("jarBalanceText").textContent = `${state.jarRub} ₽`;
+      const fillPct = Math.min(100, Math.round((state.jarRub / 1500) * 100));
+      document.getElementById("jarFillVisual").style.height = `${fillPct}%`;
+      document.getElementById("milestone1000").textContent = state.jarRub >= 1000 ? "Открыто" : `${Math.round((state.jarRub / 1000) * 100)}%`;
+      document.getElementById("milestone1500").textContent = state.jarRub >= 1500 ? "Открыто" : `${fillPct}%`;
+
+      // Будильник
+      document.getElementById("alarmTimeInput").value = state.alarmTime;
+      const antiBtn = document.getElementById("antiSlipToggle");
+      antiBtn.textContent = state.antiSlip ? "ВКЛ" : "ВЫКЛ";
+      antiBtn.className = state.antiSlip
+        ? "comic-btn px-3 py-1.5 text-xs font-black bg-[#2E6F56] text-[#FFF9EC]"
+        : "comic-btn px-3 py-1.5 text-xs font-black bg-[#F5E6CC] text-[#2B2118]";
+    }
+
+    function renderRoadmap() {
+      document.getElementById("roadmapScoreVal").textContent = state.score;
+      document.getElementById("roadmapBar").style.width = `${Math.min(100, state.score)}%`;
+      const list = document.getElementById("roadmapList");
+      list.innerHTML = "";
+
+      ROADMAP_NODES.forEach((node) => {
+        const isActive = node.status === "active";
+        const isDone = node.status === "done";
+        const badgeBg = isDone ? "bg-[#2E6F56] text-[#FFF9EC]" : (isActive ? "bg-[#F2A93B] text-[#2B2118]" : "bg-[#E2D2B8] text-[#2B2118]/60");
+
+        const el = document.createElement("div");
+        el.className = `comic-card p-3.5 flex items-center justify-between gap-3 ${isActive ? "ring-2 ring-[#F2A93B] cursor-pointer" : (isDone ? "" : "opacity-65")}`;
+        if (isActive) el.onclick = () => openSprintModal();
+
+        el.innerHTML = `
+          <div class="flex items-center gap-3">
+            <span class="px-2.5 py-1 rounded-xl border-2 border-[#2B2118] text-xs font-black ${badgeBg}">${node.pts}</span>
+            <div>
+              <p class="text-sm font-black leading-tight">${node.title}</p>
+              <p class="text-[11px] font-bold opacity-75 mt-0.5">${isDone ? "Пройдено" : (isActive ? "Активный блок — нажми для старта" : "Откроется дальше")}</p>
+            </div>
+          </div>
+          ${isActive ? `<span class="comic-btn bg-[#2E6F56] text-[#FFF9EC] px-2.5 py-1 text-[11px] font-black">Старт</span>` : ""}
+        `;
+        list.appendChild(el);
+      });
+    }
+
+    // ==================== 8. СПРИНТ ЗАДАНИЙ ====================
+    let sprintSubject = "math";
+    let sprintIndex = 0;
+    let sprintAnswered = false;
+
+    function openSprintModal() {
+      haptic("medium");
+      sfxLofiStart();
+      sprintIndex = 0;
+      sprintAnswered = false;
+      renderSprintQuestion();
+      openModal("modalSprint");
+    }
+
+    function setSprintSubject(subj) {
+      haptic("light");
+      sprintSubject = subj;
+      sprintIndex = 0;
+      sprintAnswered = false;
+
+      document.getElementById("btnSubjMath").className = subj === "math"
+        ? "comic-btn py-2 text-xs font-black bg-[#2E6F56] text-[#FFF9EC]"
+        : "comic-btn py-2 text-xs font-black bg-[#F5E6CC] text-[#2B2118]";
+      document.getElementById("btnSubjEng").className = subj === "english"
+        ? "comic-btn py-2 text-xs font-black bg-[#2E5A9B] text-[#FFF9EC]"
+        : "comic-btn py-2 text-xs font-black bg-[#F5E6CC] text-[#2B2118]";
+
+      renderSprintQuestion();
+    }
+
+    function renderSprintQuestion() {
+      const qs = QUESTIONS[sprintSubject];
+      const q = qs[sprintIndex];
+      document.getElementById("sprintStepLabel").textContent = `Задача ${sprintIndex + 1} из ${qs.length}`;
+      document.getElementById("sprintTopicLabel").textContent = q.topic;
+      document.getElementById("sprintQuestion").textContent = q.q;
+
+      const box = document.getElementById("sprintOptions");
+      box.innerHTML = "";
+      q.options.forEach((opt, i) => {
+        const b = document.createElement("button");
+        b.className = "comic-btn w-full text-left px-3.5 py-2.5 text-xs font-black bg-[#FBF3E4] text-[#2B2118]";
+        b.textContent = opt;
+        b.onclick = () => answerSprint(i);
+        box.appendChild(b);
+      });
+
+      document.getElementById("sprintFeedback").classList.add("hidden");
+      document.getElementById("sprintNextBtn").classList.add("hidden");
+      sprintAnswered = false;
+    }
+
+    function answerSprint(idx) {
+      if (sprintAnswered) return;
+      sprintAnswered = true;
+      const q = QUESTIONS[sprintSubject][sprintIndex];
+      const btns = document.querySelectorAll("#sprintOptions button");
+      const fb = document.getElementById("sprintFeedback");
+
+      btns.forEach((b, i) => {
+        b.disabled = true;
+        if (i === q.answer) {
+          b.className = "comic-btn w-full text-left px-3.5 py-2.5 text-xs font-black bg-[#2E6F56] text-[#FFF9EC]";
+        } else if (i === idx) {
+          b.className = "comic-btn w-full text-left px-3.5 py-2.5 text-xs font-black bg-[#E0523E] text-[#FFF9EC]";
+        } else {
+          b.className = "comic-btn w-full text-left px-3.5 py-2.5 text-xs font-bold bg-[#F5E6CC] opacity-55";
+        }
+      });
+
+      fb.classList.remove("hidden");
+      if (idx === q.answer) {
+        haptic("success");
+        sfxCorrect();
+        fb.className = "mt-3 p-2.5 rounded-xl border-2 border-[#2B2118] text-xs font-extrabold bg-[#D9F2E5]";
+        fb.textContent = `Верно! ${q.explain}`;
+      } else {
+        haptic("error");
+        sfxWrong();
+        fb.className = "mt-3 p-2.5 rounded-xl border-2 border-[#2B2118] text-xs font-extrabold bg-[#FADBD8]";
+        fb.textContent = `Почти! ${q.explain}`;
+      }
+
+      const nextBtn = document.getElementById("sprintNextBtn");
+      nextBtn.textContent = sprintIndex === QUESTIONS[sprintSubject].length - 1 ? "Завершить блок (+120 ₽)" : "Следующая задача →";
+      nextBtn.classList.remove("hidden");
+    }
+
+    function nextSprintQuestion() {
+      const qs = QUESTIONS[sprintSubject];
+      if (sprintIndex < qs.length - 1) {
+        sprintIndex++;
+        renderSprintQuestion();
+      } else {
+        closeModal("modalSprint");
+        state.xp += 15;
+        state.jarRub += 120;
+        state.score = Math.min(100, state.score + 2);
+        state.streak += 1;
+        saveState();
+        renderHUD();
+        sfxCoins();
+        haptic("success");
+        setRoomVideoState("win");
+        openModal("modalReward");
+      }
+    }
+
+    function closeRewardModal() {
+      closeModal("modalReward");
+      setRoomVideoState("idle");
+      showToast("Копилка и прогноз обновлены!");
+    }
+
+    // ==================== 9. ЗЛОЙ БУДИЛЬНИК ====================
+    let alarmInterval = null;
+    let alarmMuted = false;
+
+    function openAlarmModal() {
+      haptic("light");
+      openModal("modalAlarm");
+    }
+
+    function saveAlarmSettings() {
+      state.alarmTime = document.getElementById("alarmTimeInput").value || "19:30";
+      saveState();
+      showToast(`Будильник поставлен на ${state.alarmTime}`);
+    }
+
+    function toggleAntiSlip() {
+      haptic("light");
+      state.antiSlip = !state.antiSlip;
+      saveState();
+      renderHUD();
+    }
+
+    function triggerEvilAlarm() {
+      closeModal("modalAlarm");
+      switchView("room");
+      haptic("error");
+
+      document.getElementById("appFrame").classList.add("alarm-active");
+      setRoomVideoState("alarm");
+
+      const alarmTask = {
+        q: "Разминка для отключения сирены: 2⁵ − 12 = ?",
+        options: ["18", "20", "22", "16"],
+        answer: 1
+      };
+
+      document.getElementById("alarmQuestionText").textContent = alarmTask.q;
+      document.getElementById("alarmWrongMsg").classList.add("hidden");
+
+      const box = document.getElementById("alarmOptions");
+      box.innerHTML = "";
+      alarmTask.options.forEach((opt, i) => {
+        const b = document.createElement("button");
+        b.className = "comic-btn py-2.5 text-sm font-black bg-[#FBF3E4] text-[#2B2118]";
+        b.textContent = opt;
+        b.onclick = () => {
+          if (i === alarmTask.answer) {
+            stopEvilAlarm();
+            state.jarRub += 30;
+            saveState();
+            renderHUD();
+            sfxCoins();
+            haptic("success");
+            showToast("Сирена выключена! +30 ₽ в копилку");
+          } else {
+            sfxWrong();
+            haptic("error");
+            document.getElementById("alarmWrongMsg").classList.remove("hidden");
+          }
+        };
+        box.appendChild(b);
+      });
+
+      alarmMuted = false;
+      document.getElementById("muteAlarmBtn").textContent = "Тихо";
+      document.getElementById("alarmFullScreen").classList.remove("hidden");
+
+      const beep = () => {
+        if (!alarmMuted && soundEnabled) {
+          playTone(860, 0.12, "square", 0.04, 0);
+          playTone(720, 0.12, "square", 0.035, 0.15);
+        }
+      };
+      beep();
+      clearInterval(alarmInterval);
+      alarmInterval = setInterval(beep, 1200);
+    }
+
+    function toggleAlarmMute() {
+      alarmMuted = !alarmMuted;
+      document.getElementById("muteAlarmBtn").textContent = alarmMuted ? "Звук" : "Тихо";
+    }
+
+    function stopEvilAlarm() {
+      clearInterval(alarmInterval);
+      document.getElementById("alarmFullScreen").classList.add("hidden");
+      document.getElementById("appFrame").classList.remove("alarm-active");
+      setRoomVideoState("idle");
+    }
+
+    // ==================== 10. КОПИЛКА И РАЗБОР 1-НА-1 ====================
+    let tutorSubject = "math";
+    let tutorGoal = "ОГЭ";
+
+    function openJarModal() {
+      haptic("light");
+      renderHUD();
+      openModal("modalJar");
+    }
+
+    function openTutorModal() {
+      haptic("light");
+      openModal("modalTutor");
+    }
+
+    function selectTutorSubject(subj) {
+      haptic("light");
+      tutorSubject = subj;
+      document.getElementById("tutorMathBtn").className = subj === "math"
+        ? "comic-btn py-2 text-xs font-black bg-[#2E6F56] text-[#FFF9EC]"
+        : "comic-btn py-2 text-xs font-black bg-[#F5E6CC] text-[#2B2118]";
+      document.getElementById("tutorEngBtn").className = subj === "english"
+        ? "comic-btn py-2 text-xs font-black bg-[#2E5A9B] text-[#FFF9EC]"
+        : "comic-btn py-2 text-xs font-black bg-[#F5E6CC] text-[#2B2118]";
+    }
+
+    function selectTutorGoal(btn, goal) {
+      haptic("light");
+      tutorGoal = goal;
+      document.querySelectorAll(".tutor-goal-btn").forEach(b => {
+        b.className = "tutor-goal-btn comic-btn py-2 text-xs font-black bg-[#F5E6CC] text-[#2B2118]";
+      });
+      btn.className = "tutor-goal-btn comic-btn py-2 text-xs font-black bg-[#F2A93B] text-[#2B2118]";
+    }
+
+    function bookTutorInTelegram() {
+      haptic("medium");
+      const username = tutorSubject === "math" ? CONFIG.MATH_TUTOR_USERNAME : CONFIG.ENG_TUTOR_USERNAME;
+      const subjRu = tutorSubject === "math" ? "математике" : "английскому";
+      const text = encodeURIComponent(`Привет! Пишу из Компаньона — хочу на бесплатный 20-минутный разбор по ${subjRu} (цель: ${tutorGoal}, текущий прогноз: ${state.score} б.).`);
+      const url = `https://t.me/${username}?text=${text}`;
+
+      if (tg && tg.openTelegramLink) {
+        tg.openTelegramLink(url);
+      } else {
+        window.open(url, "_blank");
+      }
+      closeModal("modalTutor");
+      showToast("Открываем чат для записи...");
+    }
+
+    // ==================== 11. УТИЛИТЫ МОДАЛОК И ТОСТА ====================
+    function openModal(id) {
+      document.getElementById(id).classList.add("open");
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+    function closeModalOnBackdrop(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add("hidden"), 2400);
+    }
+
+    // ==================== 12. СТАРТ ====================
+    loadState(() => {
+      renderHUD();
+      initRoomMedia();
+      showCurrentDialogue();
+      resetDialogueTimer();
+    });
+  </script>
+</body>
+</html>
