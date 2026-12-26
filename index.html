@@ -1302,150 +1302,16 @@
           <span id="hudStreak" class="hud-stroke text-lg">14 дней</span>
         </div>
 
-        <div class="flex items-center gap-1.5">
+        <button id="hudScoreBox" onclick="onHudScoreClick()" class="flex items-center gap-1.5 pointer-events-auto cursor-pointer active:scale-95 transition" title="Уровень знаний и диагностика">
           <svg class="w-6 h-6 drop-shadow-[0_2px_0_#241C15]" viewBox="0 0 32 32">
             <circle cx="16" cy="16" r="12" fill="#FDF6E7" stroke="#241C15" stroke-width="2.4"/>
             <circle cx="16" cy="16" r="7.5" fill="#DF4B3B" stroke="#241C15" stroke-width="1.8"/>
             <circle cx="16" cy="16" r="3" fill="#FDF6E7"/>
           </svg>
-          <span id="hudScore" class="hud-stroke text-lg">84</span>
+          <span id="hudScore" class="hud-stroke text-lg">Тест</span>
           <div class="w-20 h-3.5 bg-[#241C15]/80 border-2 border-[#241C15] rounded-full p-0.5 shadow-[0_2px_0_#241C15]">
-            <div id="hudScoreBar" class="h-full rounded-full bg-gradient-to-r from-[#DF4B3B] via-[#F5A623] to-[#56C271] transition-all duration-500" style="width: 84%;"></div>
+            <div id="hudScoreBar" class="h-full rounded-full bg-gradient-to-r from-[#DF4B3B] via-[#F5A623] to-[#56C271] transition-all duration-500" style="width: 12%;"></div>
           </div>
-        </div>
-      </div>
-
-      <!-- Облачко реплики в комнате (всегда ниже кнопки сюжета, не перекрывается) -->
-      <div id="roomBubble" class="speech-bubble" style="left: 12px; top: 86px;">
-        Стой... посмотри на будильник. Он уже час стоит на 19:30.
-      </div>
-
-      <!-- Компактная кнопка сюжета в комнате -->
-      <button id="roomStoryPill" onclick="openNextAvailableChapter()" class="comic-btn absolute left-3 top-11 z-20 flex items-center gap-1.5 px-2.5 py-1.5 bg-[#1C2B3E] text-[#FDF6E7] text-[11px] font-black">
-        <span>🎬</span>
-        <span id="roomStoryPillText">Глава 1: 19:30</span>
-      </button>
-    </main>
-
-    <!-- ==================== ЭКРАН 2: ПУТЬ ==================== -->
-    <section id="screenRoadmap" class="hidden flex-1 overflow-y-auto px-4 py-4 bg-[#EED9B7]">
-      <div class="comic-card p-4 mb-3">
-        <div class="flex items-center justify-between mb-2">
-          <div>
-            <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#225D49]">Прогресс до экзамена</p>
-            <h2 class="text-xl font-black">Твой путь к 100 баллам</h2>
-          </div>
-          <div class="comic-card-alt px-3 py-1 text-center">
-            <span id="roadmapScoreVal" class="text-xl font-black text-[#225D49]">84</span>
-            <p class="text-[9px] font-black uppercase opacity-70">прогноз</p>
-          </div>
-        </div>
-        <div class="w-full h-3.5 bg-[#241C15]/15 border-2 border-[#241C15] rounded-full overflow-hidden">
-          <div id="roadmapBar" class="h-full bg-gradient-to-r from-[#DF4B3B] via-[#F5A623] to-[#225D49] transition-all duration-500" style="width: 84%;"></div>
-        </div>
-      </div>
-
-      <!-- Ежедневные квесты -->
-      <div class="comic-card p-3.5 mb-3">
-        <div class="flex items-center justify-between mb-2">
-          <h3 class="text-sm font-black">🏆 Дейлики на сегодня</h3>
-          <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-lg bg-[#FFF3D1] border border-[#241C15]">+монеты</span>
-        </div>
-        <div id="dailyQuestsList" class="flex flex-col gap-2"></div>
-      </div>
-
-      <!-- Сюжетные главы -->
-      <div class="comic-card p-3.5 mb-3">
-        <div class="flex items-center justify-between mb-2">
-          <h3 class="text-sm font-black">🎬 Сюжет: «Петля 29 мая»</h3>
-          <span id="storyProgressBadge" class="text-[10px] font-black uppercase px-2 py-0.5 rounded-lg bg-[#1C2B3E] text-[#F5A623] border border-[#241C15]">1 / 4</span>
-        </div>
-        <div id="storyChaptersList" class="flex flex-col gap-2"></div>
-      </div>
-
-      <!-- Живая статистика по номерам КИМ -->
-      <div class="comic-card p-3.5 mb-4">
-        <div class="flex items-center justify-between mb-2">
-          <h3 class="text-sm font-black">📊 Владение номерами КИМ</h3>
-          <span id="roadmapSolvedCount" class="text-[10px] font-black opacity-70">Решено: 0</span>
-        </div>
-        <div id="roadmapList" class="flex flex-col gap-2"></div>
-      </div>
-    </section>
-
-    <!-- ==================== НИЖНЯЯ НАВИГАЦИЯ ==================== -->
-    <nav class="relative z-30 grid grid-cols-4 bg-[#FDF6E7] border-t-[2.5px] border-[#241C15] px-2 py-1.5 shrink-0">
-      <button id="navRoom" onclick="switchView('room')" class="nav-item active flex flex-col items-center gap-0.5 py-1">
-        <span class="nav-pill w-10 h-7 rounded-xl border-2 border-transparent flex items-center justify-center transition">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-        </span>
-        <span class="text-[10px] font-black">Комната</span>
-      </button>
-
-      <button id="navRoadmap" onclick="switchView('roadmap')" class="nav-item flex flex-col items-center gap-0.5 py-1">
-        <span class="nav-pill w-10 h-7 rounded-xl border-2 border-transparent flex items-center justify-center transition">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>
-        </span>
-        <span class="text-[10px] font-black">Путь</span>
-      </button>
-
-      <button onclick="triggerAction('watch', 18, 84)" class="nav-item flex flex-col items-center gap-0.5 py-1">
-        <span class="nav-pill w-10 h-7 rounded-xl border-2 border-transparent flex items-center justify-center transition">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/></svg>
-        </span>
-        <span class="text-[10px] font-black">Будильник</span>
-      </button>
-
-      <button onclick="openAiChat(null)" class="nav-item flex flex-col items-center gap-0.5 py-1">
-        <span class="nav-pill w-10 h-7 rounded-xl border-2 border-transparent flex items-center justify-center transition">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-        </span>
-        <span class="text-[10px] font-black">Помощь</span>
-      </button>
-    </nav>
-
-    <!-- ==================== СЛОЙ КИНОПЕРЕХОДОВ ==================== -->
-    <div id="transitionLayer" onclick="skipTransition()">
-      <div id="transitionVideoHost" class="hidden absolute inset-0 w-full h-full"></div>
-      <img id="transitionKeyframe" class="hidden" alt="" />
-      <div class="trans-vignette"></div>
-      <div id="transitionCaption" class="trans-caption hidden"></div>
-      <div class="trans-skip-hint">Тапни, чтобы пропустить</div>
-    </div>
-    <div id="videoPreloadPool" class="hidden" aria-hidden="true"></div>
-
-    <!-- ==================== МОДАЛКА 1: ФОРЗАЦ ТЕТРАДИ ==================== -->
-    <div id="modalCover" class="modal-backdrop" onclick="closeOnBackdrop(event, 'modalCover')">
-      <div class="w-full max-h-[88%] flex flex-col rounded-[22px] border-[3px] border-[#241C15] bg-[#1E5C45] shadow-[5px_5px_0_#241C15] p-3.5 overflow-hidden">
-        <div class="flex items-start justify-between gap-2 mb-2.5 text-[#FDF6E7]">
-          <div>
-            <h3 class="comic-title text-xl font-black tracking-wide leading-tight">ТЕТРАДЬ ЗАДАНИЙ</h3>
-            <p id="tasksStatusLine" class="text-[11px] font-extrabold text-[#F5D27A] mt-0.5">Загрузка базы...</p>
-          </div>
-          <button onclick="closeModal('modalCover')" class="comic-btn bg-[#FDF6E7] text-[#241C15] w-8 h-8 flex items-center justify-center text-xs font-black shrink-0">✕</button>
-        </div>
-
-        <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#154231] border-2 border-[#241C15] mb-2.5">
-          <button id="scopeProfileBtn" onclick="setCoverScope('profile')" class="py-1.5 rounded-lg text-xs font-black bg-[#FDF6E7] text-[#241C15] transition">Мой профиль</button>
-          <button id="scopeAllBtn" onclick="setCoverScope('all')" class="py-1.5 rounded-lg text-xs font-black text-[#FDF6E7] transition">Все задачи базы</button>
-        </div>
-
-        <button id="btnMistakesBanner" onclick="startMistakesSession()" class="hidden comic-btn w-full py-2 px-3 mb-2 text-xs font-black bg-[#DF4B3B] text-[#FDF6E7] flex items-center justify-between">
-          <span>🩹 Работа над ошибками (x2 монеты!)</span>
-          <span id="mistakesCountBadge" class="px-2 py-0.5 rounded-lg bg-[#241C15] text-[#F5A623] text-[10px]">0</span>
-        </button>
-
-        <div class="grid grid-cols-2 gap-1.5 mb-2.5">
-          <button id="tabProbnik" onclick="setCoverMode('probnik')" class="comic-btn py-1.5 text-xs font-black bg-[#F5A623] text-[#241C15]">📝 Пробник</button>
-          <button id="tabBlitz" onclick="setCoverMode('blitz')" class="comic-btn py-1.5 text-xs font-black bg-[#FDF6E7] text-[#241C15]">⚡ Блиц 90с</button>
-          <button id="tabByKim" onclick="setCoverMode('kim')" class="comic-btn py-1.5 text-xs font-black bg-[#FDF6E7] text-[#241C15]">🎯 По номерам</button>
-          <button id="tabBuilder" onclick="setCoverMode('builder')" class="comic-btn py-1.5 text-xs font-black bg-[#FDF6E7] text-[#241C15]">🛠 Конструктор</button>
-        </div>
-
-        <div id="coverBody" class="comic-card flex-1 overflow-y-auto no-scrollbar p-3 mb-3"></div>
-
-        <button onclick="startNotebookSession()" class="comic-btn w-full py-3 text-sm font-black bg-[#F5A623] text-[#241C15]">
-          Открыть тетрадь и начать →
         </button>
       </div>
     </div>
@@ -1455,27 +1321,27 @@
       <div class="comic-card w-full max-h-[86%] flex flex-col p-4 overflow-hidden">
         <div class="flex items-center justify-between mb-3">
           <div>
-            <p class="text-[10px] font-black uppercase text-[#225D49]">Итоги проверки</p>
-            <h3 class="text-lg font-black leading-tight">Результат работы</h3>
+    <!-- ==================== ЭКРАН 2: ПУТЬ ==================== -->
+    <section id="screenRoadmap" class="hidden flex-1 overflow-y-auto px-4 py-4 bg-[#EED9B7]">
+      <div class="comic-card p-4 mb-3">
+        <div class="flex items-center justify-between mb-2 gap-2">
+          <div>
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#225D49]">Прогноз по шкале ЕГЭ</p>
+            <h2 class="text-xl font-black">Твой уровень знаний</h2>
           </div>
-          <button onclick="closeModal('modalResults')" class="comic-btn bg-[#F4E6CC] w-8 h-8 flex items-center justify-center text-xs font-black">✕</button>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2 mb-3">
-          <div class="comic-card-alt p-2.5 text-center">
-            <p class="text-[10px] font-black uppercase opacity-70">Первичные баллы</p>
-            <p id="resPrimaryVal" class="text-xl font-black text-[#241C15]">0 / 0</p>
-          </div>
-          <div class="comic-card-alt p-2.5 text-center bg-[#FFF3D1]">
-            <p class="text-[10px] font-black uppercase opacity-70">Тестовый балл (ЕГЭ)</p>
-            <p id="resSecondaryVal" class="text-xl font-black text-[#225D49]">0</p>
+          <div class="comic-card-alt px-3 py-1 text-center shrink-0">
+            <span id="roadmapScoreVal" class="text-xl font-black text-[#225D49]">—</span>
+            <p class="text-[9px] font-black uppercase opacity-70">баллов</p>
           </div>
         </div>
-
-        <div id="resTableList" class="flex-1 overflow-y-auto no-scrollbar flex flex-col gap-1.5 mb-3"></div>
-
-        <button onclick="closeModal('modalResults')" class="comic-btn w-full py-2.5 text-xs font-black bg-[#F5A623] text-[#241C15]">
-          Вернуться в комнату
+        <div class="w-full h-3.5 bg-[#241C15]/15 border-2 border-[#241C15] rounded-full overflow-hidden mb-2">
+          <div id="roadmapBar" class="h-full bg-gradient-to-r from-[#DF4B3B] via-[#F5A623] to-[#225D49] transition-all duration-500" style="width: 0%;"></div>
+        </div>
+        <div id="roadmapDiagMeta" class="flex items-center justify-between gap-2 text-[11px] font-bold opacity-85 mb-2.5">
+          <span>Пройди входной тест (6 задач), чтобы точно откалибровать шкалу.</span>
+        </div>
+        <button id="btnStartDiag" onclick="openDiagnosticModal()" class="comic-btn w-full py-2 text-xs font-black bg-[#F5A623] text-[#241C15]">
+          🎯 Пройти входной тест (2 мин)
         </button>
       </div>
     </div>
@@ -1961,6 +1827,72 @@
       </div>
     </div>
 
+    <!-- ==================== МОДАЛКА 12: ВХОДНОЙ ДИАГНОСТИЧЕСКИЙ ТЕСТ ==================== -->
+    <div id="modalDiagnostic" class="modal-backdrop">
+      <div class="comic-card w-full max-h-[90%] flex flex-col p-4 bg-[#FDF6E7] overflow-hidden">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <div>
+            <p id="diagStepTag" class="text-[10px] font-black uppercase tracking-wider text-[#225D49]">ДИАГНОСТИКА УРОВНЯ • 1 / 6</p>
+            <h3 class="text-base font-black leading-tight">Входной тест ЕГЭ</h3>
+          </div>
+          <button onclick="closeModal('modalDiagnostic')" class="comic-btn bg-[#F4E6CC] w-7 h-7 flex items-center justify-center text-xs font-black shrink-0">✕</button>
+        </div>
+
+        <div class="w-full h-2.5 bg-[#241C15]/15 border-2 border-[#241C15] rounded-full overflow-hidden mb-3 shrink-0">
+          <div id="diagProgressFill" class="h-full bg-[#225D49] transition-all duration-300" style="width: 16%;"></div>
+        </div>
+
+        <!-- Экран вопроса диагностики -->
+        <div id="diagQuestionView" class="flex-1 flex flex-col overflow-y-auto no-scrollbar">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span id="diagTierBadge" class="px-2 py-0.5 rounded-lg bg-[#FFF3D1] border border-[#241C15] text-[10px] font-black">Уровень: Базовый</span>
+            <span id="diagKimBadge" class="text-[10px] font-black opacity-75">КИМ №4</span>
+          </div>
+
+          <div class="comic-card-alt p-3.5 mb-3 bg-[#FFFDF8]">
+            <p id="diagQuestionText" class="text-[13px] font-extrabold leading-snug text-[#241C15]"></p>
+          </div>
+
+          <input
+            id="diagAnswerInput"
+            type="text"
+            autocomplete="off"
+            placeholder="Впиши ответ (число или дробь)..."
+            onkeydown="if(event.key==='Enter') submitDiagAnswer(false)"
+            class="w-full bg-[#FFFDF8] border-[2.5px] border-[#241C15] rounded-xl px-3 py-2.5 text-sm font-black outline-none mb-2.5"
+          />
+
+          <div class="flex gap-2 mt-auto">
+            <button onclick="submitDiagAnswer(true)" class="comic-btn px-3 py-2.5 text-xs font-black bg-[#F4E6CC] text-[#241C15]">
+              Не знаю
+            </button>
+            <button onclick="submitDiagAnswer(false)" class="comic-btn flex-1 py-2.5 text-xs font-black bg-[#225D49] text-[#FDF6E7]">
+              Ответить →
+            </button>
+          </div>
+        </div>
+
+        <!-- Экран итогов диагностики -->
+        <div id="diagResultView" class="hidden flex-1 flex flex-col overflow-y-auto no-scrollbar">
+          <div class="comic-card-alt p-3.5 mb-3 text-center bg-[#FFF3D1]">
+            <p class="text-[10px] font-black uppercase opacity-70">Твой стартовый прогноз</p>
+            <p id="diagFinalScore" class="text-4xl font-black text-[#225D49] my-0.5">52 б.</p>
+            <p id="diagFinalLevel" class="text-xs font-black text-[#241C15]">Уверенный старт</p>
+          </div>
+
+          <div id="diagBreakdownList" class="flex flex-col gap-1.5 mb-3"></div>
+
+          <p class="text-[11px] font-bold opacity-80 mb-3">
+            Шкала откалибрована! Теперь каждое верное решение по новым КИМ растит твой реальный прогноз (Часть 1 → до 70 б., Часть 2 → до 100 б.).
+          </p>
+
+          <button onclick="closeModal('modalDiagnostic')" class="comic-btn w-full py-2.5 text-xs font-black bg-[#F5A623] text-[#241C15] mt-auto">
+            Отлично, погнали качать баллы! →
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- ПРОЛЕТАЮЩИЙ СПОЙЛЕР-УВЕДОМЛЕНИЕ -->
     <div id="spoilerBanner" class="spoiler-banner" onclick="onSpoilerBannerClick()">
       <img id="spoilerAvatar" src="./cat_idle.png?v=6" class="char-avatar !w-8 !h-8" alt="" onerror="this.style.display='none'" />
@@ -1995,7 +1927,11 @@
       subject: "math",
       mood: "chill",
       streak: 14,
-      score: 84,
+      score: 0,
+      diagDone: false,
+      diagBasePrimary: 0,
+      diagStartScore: 0,
+      diagLevel: "",
       walletRub: 640,
       alarmTime: "19:30",
       alarmEnabled: true,
@@ -2999,13 +2935,16 @@
       const isRight = (t.answer || []).some((a) => normalizeAnswer(a, t) === normUser);
 
       const kKey = String(t.kim);
-      if (!state.kimStats[kKey]) state.kimStats[kKey] = { ok: 0, total: 0, topic: t.topic };
+      if (!state.kimStats[kKey]) state.kimStats[kKey] = { ok: 0, total: 0, topic: t.topic, recent: [] };
+      if (!Array.isArray(state.kimStats[kKey].recent)) state.kimStats[kKey].recent = [];
       state.kimStats[kKey].total++;
 
       if (isRight) {
         haptic("success");
         sessionCombo++;
         state.kimStats[kKey].ok++;
+        state.kimStats[kKey].recent.push(1);
+        if (state.kimStats[kKey].recent.length > 5) state.kimStats[kKey].recent.shift();
 
         const isNewSolve = !state.solvedIds.includes(t.id);
         const prevSolved = state.solvedIds.length;
@@ -3016,7 +2955,7 @@
         const mult = sessionCombo >= 3 ? 3 : 1;
         const reward = baseReward * mult;
         state.walletRub += reward;
-        if (state.score < 100 && isNewSolve) state.score = Math.min(100, state.score + 1);
+        recalcRealScore();
 
         if (sessionIsBlitz) {
           sessionTimerSec = Math.min(90, sessionTimerSec + 10);
@@ -3071,10 +3010,14 @@
         SFX.wrong();
         sessionCombo = 0;
         sessionFailsOnTask++;
+        state.kimStats[kKey].recent.push(0);
+        if (state.kimStats[kKey].recent.length > 5) state.kimStats[kKey].recent.shift();
         document.getElementById("notebookSheetEl").classList.remove("fever-mode");
 
         if (!state.mistakes.includes(t.id)) state.mistakes.push(t.id);
+        recalcRealScore();
         saveState();
+        renderHUD();
 
         const sheet = document.getElementById("notebookSheetEl");
         sheet.classList.remove("shake-hit");
@@ -3131,8 +3074,17 @@
       const t = currentTask();
       if (!t) return;
       const prevSolved = state.solvedIds.length;
+      const kKey = String(t.kim);
+      if (!state.kimStats[kKey]) state.kimStats[kKey] = { ok: 0, total: 0, topic: t.topic, recent: [] };
+      if (!Array.isArray(state.kimStats[kKey].recent)) state.kimStats[kKey].recent = [];
+      state.kimStats[kKey].total++;
+      const ratio = maxP > 0 ? pts / maxP : 0;
+      state.kimStats[kKey].recent.push(ratio);
+      if (state.kimStats[kKey].recent.length > 5) state.kimStats[kKey].recent.shift();
+
       if (pts > 0) {
         SFX.correct();
+        state.kimStats[kKey].ok += ratio;
         const reward = pts * 25;
         state.walletRub += reward;
         if (!state.solvedIds.includes(t.id)) state.solvedIds.push(t.id);
@@ -3143,6 +3095,7 @@
         SFX.penClick();
         if (!state.mistakes.includes(t.id)) state.mistakes.push(t.id);
       }
+      recalcRealScore();
       saveState();
       renderHUD();
       sessionResults.push({
@@ -3163,6 +3116,183 @@
     }
 
     const EGE_PROF_SCALE = [0, 6, 11, 17, 22, 27, 34, 40, 46, 52, 58, 64, 70, 72, 74, 76, 78, 80, 82, 84, 86, 88, 90, 92, 94, 96, 98, 100];
+
+    // Веса номеров КИМ по реальной спецификации ЕГЭ Профиль (первичные баллы)
+    const KIM_WEIGHTS = {
+      1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1, 9: 1, 10: 1, 11: 1, 12: 1,
+      13: 2, 14: 3, 15: 2, 16: 2, 17: 3, 18: 4, 19: 4
+    };
+
+    // Входной диагностический тест (6 задач: 2 базовых, 2 средних, 2 продвинутых)
+    const DIAGNOSTIC_QUESTIONS = [
+      {
+        kim: 4, tier: "Базовый", weight: 2.0, topic: "Теория вероятностей",
+        text: "В коробке 20 ручек: 7 чёрных, остальные синие. Найдите вероятность того, что случайно выбранная ручка окажется синей.",
+        answers: ["0.65", "0,65"]
+      },
+      {
+        kim: 6, tier: "Базовый", weight: 2.0, topic: "Уравнения",
+        text: "Найдите корень уравнения 2^(x − 3) = 32.",
+        answers: ["8"]
+      },
+      {
+        kim: 1, tier: "Средний", weight: 2.5, topic: "Планиметрия",
+        text: "В равнобедренном треугольнике ABC с основанием AC угол B равен 76°. Найдите угол A (в градусах).",
+        answers: ["52"]
+      },
+      {
+        kim: 7, tier: "Средний", weight: 2.5, topic: "Выражения",
+        text: "Найдите значение выражения log₂(32) − log₂(2).",
+        answers: ["4"]
+      },
+      {
+        kim: 10, tier: "Продвинутый", weight: 2.5, topic: "Текстовые задачи",
+        text: "Катер прошёл 30 км по течению реки за 1 час и 24 км против течения за 1 час. Найдите скорость течения реки (в км/ч).",
+        answers: ["3"]
+      },
+      {
+        kim: 12, tier: "Продвинутый", weight: 2.5, topic: "Производная",
+        text: "Найдите точку минимума функции y = x² − 6x + 11.",
+        answers: ["3"]
+      }
+    ];
+
+    let diagIndex = 0;
+    let diagAnswersLog = [];
+
+    function onHudScoreClick() {
+      SFX.penClick();
+      if (!state.diagDone) {
+        openDiagnosticModal();
+      } else {
+        switchView("roadmap");
+      }
+    }
+
+    function openDiagnosticModal() {
+      diagIndex = 0;
+      diagAnswersLog = [];
+      document.getElementById("diagQuestionView").classList.remove("hidden");
+      document.getElementById("diagResultView").classList.add("hidden");
+      openModal("modalDiagnostic");
+      renderDiagQuestion();
+    }
+
+    function renderDiagQuestion() {
+      const q = DIAGNOSTIC_QUESTIONS[diagIndex];
+      if (!q) return finishDiagnostic();
+
+      document.getElementById("diagStepTag").textContent = `ДИАГНОСТИКА УРОВНЯ • ${diagIndex + 1} / ${DIAGNOSTIC_QUESTIONS.length}`;
+      document.getElementById("diagProgressFill").style.width = `${Math.round(((diagIndex + 1) / DIAGNOSTIC_QUESTIONS.length) * 100)}%`;
+      document.getElementById("diagTierBadge").textContent = `Уровень: ${q.tier}`;
+      document.getElementById("diagKimBadge").textContent = `КИМ №${q.kim} • ${q.topic}`;
+      document.getElementById("diagQuestionText").textContent = q.text;
+
+      const inp = document.getElementById("diagAnswerInput");
+      inp.value = "";
+      setTimeout(() => inp.focus(), 60);
+    }
+
+    function submitDiagAnswer(skipped) {
+      const q = DIAGNOSTIC_QUESTIONS[diagIndex];
+      if (!q) return;
+      const raw = skipped ? "" : (document.getElementById("diagAnswerInput").value || "").trim();
+      if (!skipped && !raw) return showToast("Впиши ответ или нажми «Не знаю»");
+
+      const norm = raw.replace(/\s+/g, "").replace(/,/g, ".");
+      const ok = !skipped && q.answers.some((a) => a.replace(/,/g, ".") === norm);
+
+      diagAnswersLog.push({ kim: q.kim, topic: q.topic, tier: q.tier, weight: q.weight, ok, right: q.answers[0] });
+
+      // Записываем результат в статистику КИМ, чтобы карта владения сразу была живой
+      const kKey = String(q.kim);
+      if (!state.kimStats[kKey]) state.kimStats[kKey] = { ok: 0, total: 0, topic: q.topic, recent: [] };
+      if (!Array.isArray(state.kimStats[kKey].recent)) state.kimStats[kKey].recent = [];
+      state.kimStats[kKey].total++;
+      if (ok) state.kimStats[kKey].ok++;
+      state.kimStats[kKey].recent.push(ok ? 1 : 0);
+      if (state.kimStats[kKey].recent.length > 5) state.kimStats[kKey].recent.shift();
+
+      if (ok) SFX.correct();
+      else SFX.penClick();
+
+      diagIndex++;
+      if (diagIndex >= DIAGNOSTIC_QUESTIONS.length) {
+        finishDiagnostic();
+      } else {
+        renderDiagQuestion();
+      }
+    }
+
+    function finishDiagnostic() {
+      // Считаем стартовые первичные баллы на основе решённых уровней (минимум 3 первичных = 17 б.)
+      const earnedWeight = diagAnswersLog.reduce((sum, item) => sum + (item.ok ? item.weight : 0), 0);
+      const basePrimary = Math.max(3, Math.min(16, Math.round(2 + earnedWeight)));
+      const startSec = EGE_PROF_SCALE[Math.min(basePrimary, EGE_PROF_SCALE.length - 1)] || 27;
+
+      let lvl = "Начальный уровень (укрепляем базу)";
+      if (startSec >= 72) lvl = "Сильная база (целимся в 85–100 б.)";
+      else if (startSec >= 52) lvl = "Уверенный старт (закрываем пробелы)";
+      else if (startSec >= 34) lvl = "База есть (разгоняем Часть 1)";
+
+      state.diagDone = true;
+      state.diagBasePrimary = basePrimary;
+      state.diagStartScore = startSec;
+      state.diagLevel = lvl;
+
+      recalcRealScore();
+      saveState();
+      renderHUD();
+      renderRoadmap();
+
+      document.getElementById("diagQuestionView").classList.add("hidden");
+      document.getElementById("diagResultView").classList.remove("hidden");
+      document.getElementById("diagFinalScore").textContent = `${state.score} б.`;
+      document.getElementById("diagFinalLevel").textContent = lvl;
+      document.getElementById("diagBreakdownList").innerHTML = diagAnswersLog.map((d) => `
+        <div class="comic-card-alt px-3 py-1.5 flex items-center justify-between text-xs font-black">
+          <span class="truncate">№${d.kim} • ${d.topic}</span>
+          <span class="${d.ok ? "text-[#1E7E4E]" : "text-[#DF4B3B]"} shrink-0 ml-2">${d.ok ? "✓ Верно" : `✗ (${d.right})`}</span>
+        </div>
+      `).join("");
+
+      SFX.fever();
+      spawnConfetti();
+    }
+
+    // Честный пересчёт прогноза баллов по владению каждым номером КИМ
+    function recalcRealScore() {
+      let practicedPrimary = 0;
+      let practicedWeightSum = 0;
+
+      Object.entries(state.kimStats).forEach(([kKey, st]) => {
+        const kimNum = Number(kKey);
+        const w = KIM_WEIGHTS[kimNum] || 1;
+        const rec = Array.isArray(st.recent) && st.recent.length > 0 ? st.recent : null;
+        const acc = rec
+          ? rec.reduce((a, b) => a + b, 0) / rec.length
+          : (st.total > 0 ? st.ok / st.total : 0);
+        // Уверенность растёт с количеством попыток: 1 попытка = 0.55, 2 = 0.85, 3+ = 1.0
+        const attempts = rec ? rec.length : st.total;
+        const conf = attempts >= 3 ? 1 : (attempts === 2 ? 0.85 : 0.55);
+
+        practicedPrimary += w * acc * conf;
+        practicedWeightSum += w * conf;
+      });
+
+      // Если диагностика пройдена, комбинируем стартовую базу и реальную практику
+      let effectivePrimary = practicedPrimary;
+      if (state.diagDone) {
+        const base = state.diagBasePrimary || 3;
+        // Практика постепенно замещает стартовую оценку и растит балл выше базы
+        const blendFactor = Math.min(1, practicedWeightSum / 14);
+        effectivePrimary = base * (1 - blendFactor * 0.65) + practicedPrimary;
+      }
+
+      const clampedPrimary = Math.max(0, Math.min(EGE_PROF_SCALE.length - 1, Math.round(effectivePrimary)));
+      state.score = EGE_PROF_SCALE[clampedPrimary] || 0;
+      return state.score;
+    }
 
     function finishStudySession() {
       clearInterval(sessionTimerInterval);
@@ -3368,8 +3498,13 @@
       const examLabel = state.subject === "eng" && state.exam.startsWith("ЕГЭ") ? "ЕГЭ" : state.exam;
       document.getElementById("profilePillText").textContent = `${examLabel} • ${subjLabel}`;
       document.getElementById("hudStreak").textContent = `${state.streak} дней`;
-      document.getElementById("hudScore").textContent = state.score;
-      document.getElementById("hudScoreBar").style.width = `${state.score}%`;
+      if (state.diagDone) {
+        document.getElementById("hudScore").textContent = state.score;
+        document.getElementById("hudScoreBar").style.width = `${Math.max(6, state.score)}%`;
+      } else {
+        document.getElementById("hudScore").textContent = "Тест";
+        document.getElementById("hudScoreBar").style.width = "12%";
+      }
       document.getElementById("badgeWalletSum").textContent = `${state.walletRub} ₽`;
       document.getElementById("badgeAlarmTime").textContent = state.alarmTime;
 
@@ -3471,7 +3606,7 @@
     }
 
     // ==================== 9.5 СЮЖЕТ: «ПЕТЛЯ 29 МАЯ» ====================
-    const STORY_CHAPTERS = [
+    let STORY_CHAPTERS = [
       {
         id: "ch0_1",
         num: "0.1",
@@ -3635,11 +3770,26 @@
       }
     ];
 
+    async function loadStoryDatabase() {
+      try {
+        const res = await fetch("./story.json?v=" + Date.now());
+        if (res.ok) {
+          const data = await res.json();
+          if (data && Array.isArray(data.chapters) && data.chapters.length > 0) {
+            STORY_CHAPTERS = data.chapters;
+            updateRoomStoryPill();
+            updateStudyStoryStrip();
+            renderStoryChaptersList();
+          }
+        }
+      } catch (e) {}
+    }
+
     function getStoryStage() {
       const read = state.storyRead || [];
-      if (read.includes("ch4")) return 4;
-      if (read.includes("ch3")) return 3;
-      if (read.includes("ch2")) return 2;
+      if (read.includes("ch7") || read.includes("ch8")) return 4;
+      if (read.includes("ch5") || read.includes("ch6")) return 3;
+      if (read.includes("ch2") || read.includes("ch3") || read.includes("ch4")) return 2;
       if (read.includes("ch1")) return 1;
       return 0;
     }
@@ -3666,8 +3816,28 @@
     }
 
     function renderRoadmap() {
-      document.getElementById("roadmapScoreVal").textContent = state.score;
-      document.getElementById("roadmapBar").style.width = `${state.score}%`;
+      const scoreValEl = document.getElementById("roadmapScoreVal");
+      const barEl = document.getElementById("roadmapBar");
+      const metaEl = document.getElementById("roadmapDiagMeta");
+      const diagBtn = document.getElementById("btnStartDiag");
+
+      if (state.diagDone) {
+        scoreValEl.textContent = state.score;
+        barEl.style.width = `${state.score}%`;
+        const delta = state.score - (state.diagStartScore || 0);
+        const deltaBadge = delta > 0
+          ? `<span class="text-[#1E7E4E] font-black">+${delta} б. за практику</span>`
+          : (delta < 0 ? `<span class="text-[#DF4B3B] font-black">${delta} б.</span>` : `<span class="opacity-70">старт зафиксирован</span>`);
+        metaEl.innerHTML = `<span>Старт: <b>${state.diagStartScore} б.</b> • ${state.diagLevel || "Откалибровано"}</span>${deltaBadge}`;
+        diagBtn.textContent = "↺ Пересдать входную диагностику";
+        diagBtn.className = "comic-btn w-full py-2 text-xs font-black bg-[#F4E6CC] text-[#241C15]";
+      } else {
+        scoreValEl.textContent = "?";
+        barEl.style.width = "8%";
+        metaEl.innerHTML = `<span>Пройди входной тест (6 задач), чтобы точно определить стартовый балл ЕГЭ.</span>`;
+        diagBtn.textContent = "🎯 Пройти входной тест (2 мин)";
+        diagBtn.className = "comic-btn w-full py-2 text-xs font-black bg-[#F5A623] text-[#241C15]";
+      }
       document.getElementById("roadmapSolvedCount").textContent = `Решено: ${state.solvedIds.length}`;
 
       const dq = state.dailyQuests;
@@ -4705,6 +4875,7 @@
       updateSoundIcons();
       renderHUD();
       loadTasksDatabase();
+      loadStoryDatabase();
       bindCanvasEvents("scratchCanvas", () => ({ erase: scratchErasing, color: scratchColor, size: scratchErasing ? 16 : 2.6 }));
       bindCanvasEvents("drawBoardCanvas", () => dbTool, () => {
         const c = document.getElementById("drawBoardCanvas");
