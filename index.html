@@ -753,7 +753,7 @@
 
     .vn-stage {
       position: relative;
-      height: 175px;
+      height: 196px;
       border: 2.5px solid #241C15;
       border-radius: 16px;
       overflow: hidden;
@@ -761,7 +761,9 @@
       margin-bottom: 10px;
       display: flex;
       align-items: flex-end;
-      justify-content: center;
+      justify-content: space-between;
+      padding: 0 8px;
+      transition: background 0.45s ease;
     }
 
     .vn-bg {
@@ -770,21 +772,182 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      opacity: 0.45;
-      filter: blur(1.5px);
+      opacity: 0.48;
+      filter: blur(1.2px);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s ease, opacity 0.4s ease;
+    }
+
+    .vn-stage.mood-sunset .vn-bg {
+      filter: sepia(0.35) saturate(1.35) brightness(0.92);
+      transform: scale(1.04);
+    }
+
+    .vn-stage.mood-tension .vn-bg {
+      filter: saturate(0.55) contrast(1.2) brightness(0.62);
+      transform: scale(1.1);
+    }
+
+    .vn-stage.mood-glitch .vn-bg {
+      filter: hue-rotate(-24deg) contrast(1.35) brightness(0.8);
+      transform: scale(1.12);
+    }
+
+    .vn-stage.mood-dawn .vn-bg {
+      filter: brightness(1.18) saturate(1.25);
+      transform: scale(1.02);
+    }
+
+    .vn-lighting {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      transition: background 0.45s ease;
+      background: radial-gradient(circle at 50% 30%, rgba(245, 166, 35, 0.16), rgba(18, 26, 38, 0.58));
+    }
+
+    .vn-stage.mood-tension .vn-lighting {
+      background: radial-gradient(circle at 50% 40%, rgba(223, 75, 59, 0.22), rgba(10, 14, 22, 0.78));
+    }
+
+    .vn-stage.mood-glitch .vn-lighting {
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(245, 166, 35, 0.14) 0px,
+        rgba(245, 166, 35, 0.14) 2px,
+        rgba(28, 43, 62, 0.35) 2px,
+        rgba(28, 43, 62, 0.35) 5px
+      );
+    }
+
+    .vn-stage.mood-dawn .vn-lighting {
+      background: radial-gradient(circle at 50% 15%, rgba(255, 226, 138, 0.52), rgba(34, 93, 73, 0.18));
+    }
+
+    .vn-flash {
+      position: absolute;
+      inset: 0;
+      z-index: 9;
+      background: #FFFDF8;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .vn-flash.bang {
+      animation: vnFlashBang 0.36s ease-out forwards;
+    }
+
+    @keyframes vnFlashBang {
+      0% { opacity: 0.85; }
+      100% { opacity: 0; }
+    }
+
+    .vn-sfx-pop {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-8deg) scale(0.4);
+      z-index: 10;
+      background: #F5A623;
+      color: #241C15;
+      border: 3px solid #241C15;
+      border-radius: 12px;
+      box-shadow: 4px 4px 0 #241C15;
+      padding: 3px 12px;
+      font-family: 'Rubik', sans-serif;
+      font-weight: 900;
+      font-size: 16px;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .vn-sfx-pop.burst {
+      animation: comicSfxBurst 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes comicSfxBurst {
+      0% { transform: translateX(-50%) rotate(-14deg) scale(0.35); opacity: 0; }
+      22% { transform: translateX(-50%) rotate(-6deg) scale(1.16); opacity: 1; }
+      75% { transform: translateX(-50%) rotate(-7deg) scale(1); opacity: 1; }
+      100% { transform: translateX(-50%) rotate(-4deg) scale(0.88) translateY(-10px); opacity: 0; }
+    }
+
+    .vn-char-slot {
+      position: relative;
+      z-index: 3;
+      width: 48%;
+      height: 172px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.28s ease, opacity 0.28s ease;
+    }
+
+    .vn-char-slot.speaking {
+      z-index: 5;
+      transform: scale(1.07) translateY(-4px);
+      filter: drop-shadow(0 6px 0 rgba(36, 28, 21, 0.6));
+      opacity: 1;
+    }
+
+    .vn-char-slot.dimmed {
+      z-index: 2;
+      transform: scale(0.91) translateY(6px);
+      filter: brightness(0.62) saturate(0.75);
+      opacity: 0.82;
+    }
+
+    .vn-char-slot.offstage {
+      opacity: 0;
+      transform: translateY(24px) scale(0.85);
+      pointer-events: none;
     }
 
     .vn-sprite {
-      position: relative;
-      z-index: 2;
-      height: 158px;
+      height: 166px;
+      max-width: 100%;
       object-fit: contain;
-      filter: drop-shadow(0 6px 0 rgba(36, 28, 21, 0.55));
-      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+      object-position: bottom center;
+      animation: vnFloat 2.8s ease-in-out infinite;
     }
 
-    .vn-sprite.pop {
-      transform: scale(1.06) translateY(-4px);
+    @keyframes vnFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .room-dust {
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 244, 204, 0.72);
+      box-shadow: 0 0 8px rgba(255, 230, 150, 0.9);
+      pointer-events: none;
+      z-index: 11;
+      animation: dustDrift 6.5s ease-in-out infinite;
+    }
+
+    @keyframes dustDrift {
+      0%, 100% { transform: translate(0, 0) scale(0.8); opacity: 0.2; }
+      50% { transform: translate(12px, -22px) scale(1.25); opacity: 0.85; }
+    }
+
+    .type-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 13px;
+      background: #225D49;
+      margin-left: 2px;
+      vertical-align: middle;
+      animation: blinkCur 0.6s steps(1) infinite;
+    }
+
+    @keyframes blinkCur {
+      0%, 50% { opacity: 1; }
+      51%, 100% { opacity: 0; }
     }
 
     /* ==================== ПРОЛОГ 0.1: СЦЕНА У ТУРНИКЕТА ППЭ ==================== */
@@ -1266,14 +1429,19 @@
 
         <div class="steam-wisp" style="left: 36%; top: 37%;"></div>
         <div class="steam-wisp" style="left: 56%; top: 39%; animation-delay: 1.1s;"></div>
+        <div class="room-dust" style="left: 24%; top: 22%; animation-delay: 0s;"></div>
+        <div class="room-dust" style="left: 48%; top: 30%; animation-delay: 1.8s;"></div>
+        <div class="room-dust" style="left: 72%; top: 25%; animation-delay: 3.1s;"></div>
+        <div class="room-dust" style="left: 34%; top: 44%; animation-delay: 4.4s;"></div>
 
         <!-- Кликабельные зоны персонажей -->
-        <div onclick="tapCharacter('cat')" class="hotspot" style="left: 14%; top: 27%; width: 28%; height: 22%;" aria-label="Кот"></div>
-        <div onclick="tapCharacter('fox')" class="hotspot" style="left: 54%; top: 27%; width: 28%; height: 28%;" aria-label="Лего-лис"></div>
+        <div onclick="tapCharacter('cat')" class="hotspot" style="left: 14%; top: 24%; width: 28%; height: 40%;" aria-label="Кот"></div>
+        <div onclick="tapCharacter('fox')" class="hotspot" style="right: 12%; top: 26%; width: 28%; height: 38%;" aria-label="Лего-лис"></div>
 
-        <!-- 1. ТЕТРАДЬ НА СТОЛЕ -->
-        <div onclick="triggerAction('notebook', 34, 55)" class="hotspot" style="left: 22%; top: 50%; width: 26%; height: 11%;" aria-label="Тетрадь">
+        <!-- 1. ТЕТРАДЬ В ЦЕНТРЕ -->
+        <div onclick="triggerAction('notebook', 50, 74)" class="hotspot" style="left: 32%; top: 64%; width: 34%; height: 22%;" aria-label="Тетрадь">
           <span class="hotspot-dot"></span>
+          <span class="hotspot-badge">Тетрадь</span>
         </div>
 
         <!-- 2. БУДИЛЬНИК -->
@@ -1815,13 +1983,14 @@
         </div>
 
         <p class="text-[11px] font-black uppercase opacity-70 mb-1.5">ИИ-репетитор</p>
-        <div class="comic-card-alt p-2.5 mb-3 flex items-center justify-between gap-2">
+        <div class="comic-card-alt p-2.5 mb-2 flex items-center justify-between gap-2">
           <div class="min-w-0">
             <p class="text-xs font-black text-[#225D49]">🟢 Подключён (Gemini Flash)</p>
             <p id="settingsAiQuota" class="text-[10px] font-bold opacity-75">Работает без VPN и ключей</p>
           </div>
-          <span class="px-2 py-0.5 rounded-lg bg-[#225D49] text-[#FDF6E7] text-[10px] font-black shrink-0">ONLINE</span>
+          <button onclick="testAiServer()" class="comic-btn px-2.5 py-1 bg-[#F5A623] text-[#241C15] text-[10px] font-black shrink-0">🔍 Тест</button>
         </div>
+        <div id="aiTestResult" class="hidden text-[10px] font-bold bg-[#FFFDF8] border-2 border-[#241C15] rounded-xl p-2 mb-3 break-words whitespace-pre-line"></div>
 
         <div id="videoProbeStatus" class="text-[10px] font-bold opacity-75 bg-[#F4E6CC] border border-[#241C15] rounded-xl p-2">
           Проверка видео-переходов...
@@ -1847,16 +2016,7 @@
 
     <!-- ==================== МОДАЛКА 9: ШПАРГАЛКА ==================== -->
     <div id="modalFormulas" class="modal-backdrop" onclick="closeOnBackdrop(event, 'modalFormulas')">
-      <div class="comic-card w-full max-h-[84%] flex flex-col p-4 overflow-hidden">
-        <div class="flex items-center justify-between mb-3">
-          <h3 id="formulasTitle" class="text-base font-black">Шпаргалка • Математика</h3>
-          <button onclick="closeModal('modalFormulas')" class="comic-btn bg-[#F4E6CC] w-8 h-8 flex items-center justify-center text-xs font-black">✕</button>
-        </div>
-        <div id="formulasList" class="flex-1 overflow-y-auto no-scrollbar flex flex-col gap-2"></div>
-      </div>
-    </div>
-
-    <!-- ==================== МОДАЛКА 10: ВИЗУАЛЬНАЯ НОВЕЛЛА (ГЛАВЫ 1–4) ==================== -->
+    <!-- ==================== МОДАЛКА 10: ВИЗУАЛЬНАЯ НОВЕЛЛА (ГЛАВЫ 1–8) ==================== -->
     <div id="modalStory" class="modal-backdrop">
       <div class="comic-card w-full max-h-[90%] flex flex-col p-3.5 bg-[#FDF6E7] overflow-hidden">
         <div class="flex items-center justify-between gap-2 mb-2">
@@ -1867,17 +2027,26 @@
           <button onclick="closeModal('modalStory')" class="comic-btn bg-[#F4E6CC] w-7 h-7 flex items-center justify-center text-xs font-black shrink-0">✕</button>
         </div>
 
-        <div id="vnStage" class="vn-stage">
+        <div id="vnStage" class="vn-stage mood-sunset">
           <img src="./room_idle.jpg" class="vn-bg" alt="" onerror="this.style.display='none'" />
-          <img id="vnSprite" src="./cat_idle.png?v=6" class="vn-sprite" alt="Персонаж" onerror="this.style.opacity='0.2'" />
+          <div class="vn-lighting"></div>
+          <div id="vnFlash" class="vn-flash"></div>
+          <div id="vnSfxPop" class="vn-sfx-pop">БАМ!</div>
+
+          <div id="vnCatSlot" class="vn-char-slot speaking">
+            <img id="vnCatImg" src="./cat_idle.png?v=6" class="vn-sprite" alt="Кот" onerror="this.style.opacity='0.2'" />
+          </div>
+          <div id="vnFoxSlot" class="vn-char-slot dimmed">
+            <img id="vnFoxImg" src="./fox_idle.png?v=6" class="vn-sprite" alt="Лего-лис" style="animation-delay: 0.7s;" onerror="this.style.opacity='0.2'" />
+          </div>
         </div>
 
-        <div class="comic-card-alt p-3 mb-2.5 flex flex-col gap-1.5">
+        <div onclick="onVnBoxTap()" class="comic-card-alt p-3 mb-2.5 flex flex-col gap-1.5 cursor-pointer">
           <div class="flex items-center justify-between">
             <span id="vnSpeaker" class="inline-block px-2 py-0.5 rounded-lg bg-[#F5A623] border-[1.5px] border-[#241C15] text-[10px] font-black">Кот</span>
             <span id="vnProgress" class="text-[10px] font-black opacity-60">1 / 6</span>
           </div>
-          <p id="vnText" class="text-[13px] font-extrabold leading-snug text-[#241C15] min-h-[48px]"></p>
+          <p id="vnText" class="text-[13px] font-extrabold leading-snug text-[#241C15] min-h-[54px]"></p>
         </div>
 
         <div id="vnChoices" class="hidden flex flex-col gap-1.5 mb-2"></div>
@@ -1965,12 +2134,13 @@
             <img id="p01FoxSprite" class="p01-fox-sprite hidden-fox" src="./fox_idle.png?v=6" alt="Лис" onerror="this.style.display='none'" />
           </div>
           <div id="scGlitchOverlay" class="sc-glitch-overlay">⏪ 19:30 • ВИТОК №17</div>
+          <div id="p01SfxPop" class="vn-sfx-pop">ПИК!</div>
           <div class="p01-vignette"></div>
         </div>
 
-        <div class="comic-card-alt p-2.5 mb-2 flex flex-col gap-1.5">
+        <div onclick="onP01BoxTap()" class="comic-card-alt p-2.5 mb-2 flex flex-col gap-1.5 cursor-pointer">
           <span id="p01Speaker" class="inline-block w-fit px-2 py-0.5 rounded-lg bg-[#F5A623] border-[1.5px] border-[#241C15] text-[10px] font-black">Кот (напарник)</span>
-          <p id="p01LineText" class="text-[13px] font-extrabold leading-snug text-[#241C15] min-h-[38px]"></p>
+          <p id="p01LineText" class="text-[13px] font-extrabold leading-snug text-[#241C15] min-h-[42px]"></p>
           <p id="p01SpoilerText" class="text-[11px] font-black text-[#DF4B3B] min-h-[15px]"></p>
         </div>
 
@@ -2186,6 +2356,11 @@
         [523, 659, 784, 1046].forEach((f, i) => {
           setTimeout(() => playTone(f, 0.15, "triangle", 0.09), i * 65);
         });
+      },
+      typeBlip(who) {
+        const base = who === "fox" ? 430 : 285;
+        const jitter = (Math.random() - 0.5) * 45;
+        playTone(base + jitter, 0.025, "triangle", 0.018);
       }
     };
 
@@ -3736,6 +3911,7 @@
     const aiHintCache = {};
     const AI_PROXY_URL = "https://companion-ai.2007timabud.workers.dev/";
     const AI_FREE_DAILY_LIMIT = 15;
+    let lastAiError = "";
 
     function getAiRemaining() {
       const todayKey = new Date().toISOString().slice(0, 10);
@@ -3775,7 +3951,46 @@
       if (setEl) setEl.textContent = `Работает без VPN • осталось ${left} вопр. сегодня`;
     }
 
+    async function testAiServer() {
+      const box = document.getElementById("aiTestResult");
+      if (!box) return;
+      box.classList.remove("hidden");
+      box.textContent = "⏳ Стучусь в " + AI_PROXY_URL + " ...";
+      SFX.penClick();
+      const t0 = Date.now();
+      try {
+        const res = await fetchWithTimeout(AI_PROXY_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ role: "user", parts: [{ text: "Скажи одним словом: Работаю" }] }]
+          })
+        }, 12000);
+        const ms = Date.now() - t0;
+        const raw = await res.text();
+        let parsed = null;
+        try { parsed = JSON.parse(raw); } catch (e) {}
+        const reply = parsed?.candidates?.[0]?.content?.parts?.[0]?.text;
+        const errMsg = parsed?.error?.message || parsed?.error || raw.slice(0, 220);
+
+        if (res.ok && reply) {
+          SFX.correct();
+          box.textContent = `✅ ВСЁ РАБОТАЕТ (${ms} мс)!\nОтвет ИИ: ${reply.trim()}`;
+        } else {
+          SFX.wrong();
+          box.textContent = `❌ HTTP ${res.status} (${ms} мс)\nОтвет сервера: ${errMsg || "(пусто)"}`;
+        }
+      } catch (e) {
+        SFX.wrong();
+        const isAbort = e && e.name === "AbortError";
+        box.textContent = isAbort
+          ? "⏱ Таймаут (12 сек): воркер не ответил. Возможно, workers.dev блокируется провайдером без VPN."
+          : `❌ Ошибка сети / CORS: ${e && e.message ? e.message : e}\nПроверь, что в Worker задеплоен код с CORS-заголовками и сайт доступен.`;
+      }
+    }
+
     async function callGeminiAPI(contents, systemPrompt) {
+      lastAiError = "";
       const payload = {
         contents,
         systemInstruction: { parts: [{ text: systemPrompt }] }
@@ -3793,6 +4008,10 @@
             const data = await res.json();
             const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
             if (txt) return txt.trim();
+            lastAiError = "Пустой ответ от модели";
+          } else {
+            const errTxt = await res.text().catch(() => "");
+            lastAiError = `HTTP ${res.status}: ${errTxt.slice(0, 120)}`;
           }
           if (res.status === 400 || res.status === 401 || res.status === 403) {
             return null;
@@ -3803,6 +4022,7 @@
           }
           break;
         } catch (e) {
+          lastAiError = e && e.message ? e.message : "Network error";
           if (attempt < delays.length) {
             await new Promise((r) => setTimeout(r, delays[attempt]));
             continue;
@@ -4411,12 +4631,95 @@
     let activeVnIdx = 0;
     let pendingSpoilerChapterId = null;
 
+    // Универсальный Typewriter для сцен и глав (с мягкими voice-blips)
+    const activeTypers = {};
+
+    function runTypewriter(elId, fullText, who = "cat", speed = 19) {
+      stopTypewriter(elId);
+      const el = document.getElementById(elId);
+      if (!el) return;
+      const str = String(fullText || "");
+      let i = 0;
+      el.innerHTML = `<span class="type-cursor"></span>`;
+      const timer = setInterval(() => {
+        i++;
+        if (i >= str.length) {
+          el.textContent = str;
+          clearInterval(timer);
+          delete activeTypers[elId];
+          return;
+        }
+        if (i % 4 === 0 && str[i] !== " ") SFX.typeBlip(who);
+        el.innerHTML = escapeHtml(str.slice(0, i)) + `<span class="type-cursor"></span>`;
+      }, speed);
+      activeTypers[elId] = { timer, fullText: str };
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function isTyping(elId) {
+      return Boolean(activeTypers[elId]);
+    }
+
+    function stopTypewriter(elId, reveal = false) {
+      const rec = activeTypers[elId];
+      if (!rec) return;
+      clearInterval(rec.timer);
+      delete activeTypers[elId];
+      if (reveal) {
+        const el = document.getElementById(elId);
+        if (el) el.textContent = rec.fullText;
+      }
+    }
+
+    function triggerComicSfx(popId, text, flashId = null) {
+      const pop = document.getElementById(popId);
+      if (pop && text) {
+        pop.textContent = text;
+        pop.classList.remove("burst");
+        void pop.offsetWidth;
+        pop.classList.add("burst");
+      }
+      if (flashId) {
+        const fl = document.getElementById(flashId);
+        if (fl) {
+          fl.classList.remove("bang");
+          void fl.offsetWidth;
+          fl.classList.add("bang");
+        }
+      }
+    }
+
+    function onVnBoxTap() {
+      if (isTyping("vnText")) {
+        stopTypewriter("vnText", true);
+        return;
+      }
+      const choicesHidden = document.getElementById("vnChoices").classList.contains("hidden");
+      if (choicesHidden) nextVnLine();
+    }
+
+    function onP01BoxTap() {
+      if (isTyping("p01LineText")) {
+        stopTypewriter("p01LineText", true);
+        return;
+      }
+      const nextBtn = document.getElementById("p01NextBtn");
+      const taskHidden = document.getElementById("p01TaskBox").classList.contains("hidden");
+      const choiceHidden = document.getElementById("p01ChoiceBox").classList.contains("hidden");
+      if (taskHidden && choiceHidden && !nextBtn.classList.contains("hidden")) {
+        nextP01Beat();
+      }
+    }
+
     function getUnlockedChapters() {
       return STORY_CHAPTERS.filter((c) => state.solvedIds.length >= c.needSolved);
     }
 
     function getNextUnreadChapter() {
-      return getUnlockedChapters().find((c) => !state.storyRead.includes(c.id)) || null;
+      return STORY_CHAPTERS.find((c) => state.solvedIds.length >= c.needSolved && !state.storyRead.includes(c.id)) || null;
     }
 
     function getNextLockedChapter() {
@@ -4424,20 +4727,20 @@
     }
 
     function updateRoomStoryPill() {
-      const txt = document.getElementById("roomStoryPillText");
       const btn = document.getElementById("roomStoryPill");
-      if (!txt || !btn) return;
+      const txt = document.getElementById("roomStoryPillText");
+      if (!btn || !txt) return;
       const unread = getNextUnreadChapter();
       const locked = getNextLockedChapter();
       if (unread) {
-        txt.textContent = `🔓 Глава ${unread.num}: Читать!`;
+        txt.textContent = `Глава ${unread.num}: Читать!`;
         btn.className = "comic-btn absolute left-3 top-11 z-20 flex items-center gap-1.5 px-2.5 py-1.5 bg-[#F5A623] text-[#241C15] text-[11px] font-black";
       } else if (locked) {
-        const left = locked.needSolved - state.solvedIds.length;
-        txt.textContent = `Глава ${locked.num} (ещё ${left} зад.)`;
+        const left = Math.max(1, locked.needSolved - state.solvedIds.length);
+        txt.textContent = `🔒 Глава ${locked.num} (ещё ${left})`;
         btn.className = "comic-btn absolute left-3 top-11 z-20 flex items-center gap-1.5 px-2.5 py-1.5 bg-[#1C2B3E] text-[#FDF6E7] text-[11px] font-black";
       } else {
-        txt.textContent = "🎬 Сезон 1 пройден";
+        txt.textContent = "🏆 Сезон 1 пройден";
         btn.className = "comic-btn absolute left-3 top-11 z-20 flex items-center gap-1.5 px-2.5 py-1.5 bg-[#225D49] text-[#FDF6E7] text-[11px] font-black";
       }
     }
@@ -4598,22 +4901,45 @@
       const line = activeVnChapter.lines[activeVnIdx];
       if (!line) return;
 
-      document.getElementById("vnSpeaker").textContent = line.name || "Кот";
-      document.getElementById("vnText").textContent = line.text || "";
-      document.getElementById("vnProgress").textContent = `${activeVnIdx + 1} / ${activeVnChapter.lines.length}`;
+      const who = line.who || "cat";
+      const spEl = document.getElementById("vnSpeaker");
+      spEl.textContent = line.name || (who === "fox" ? "Лего-лис" : "Кот");
+      spEl.style.background = who === "fox" ? "#F5A623" : "#225D49";
+      spEl.style.color = who === "fox" ? "#241C15" : "#FDF6E7";
 
-      const spr = document.getElementById("vnSprite");
-      spr.src = `./${line.who || "cat"}_${line.emo || "idle"}.png?v=6`;
-      spr.classList.remove("pop");
-      void spr.offsetWidth;
-      spr.classList.add("pop");
+      document.getElementById("vnProgress").textContent = `${activeVnIdx + 1} / ${activeVnChapter.lines.length}`;
+      runTypewriter("vnText", line.text || "", who, 18);
+
+      // Атмосферное освещение сцены
+      const stage = document.getElementById("vnStage");
+      const mood = line.mood || activeVnChapter.mood || (activeVnChapter.id === "ch7" ? "dawn" : "sunset");
+      stage.className = `vn-stage mood-${mood}`;
+
+      // Два персонажа в кадре одновременно: активный вперёд, второй мягко в тень
+      const catSlot = document.getElementById("vnCatSlot");
+      const foxSlot = document.getElementById("vnFoxSlot");
+      const catImg = document.getElementById("vnCatImg");
+      const foxImg = document.getElementById("vnFoxImg");
+
+      if (who === "cat") {
+        catImg.src = `./cat_${line.emo || "idle"}.png?v=6`;
+        catSlot.className = "vn-char-slot speaking";
+        foxSlot.className = line.solo ? "vn-char-slot offstage" : "vn-char-slot dimmed";
+      } else {
+        foxImg.src = `./fox_${line.emo || "idle"}.png?v=6`;
+        foxSlot.className = "vn-char-slot speaking";
+        catSlot.className = line.solo ? "vn-char-slot offstage" : "vn-char-slot dimmed";
+      }
 
       if (line.sfx && SFX[line.sfx]) SFX[line.sfx]();
+      if (line.fx) {
+        triggerComicSfx("vnSfxPop", line.fx, line.shake ? "vnFlash" : null);
+      }
       if (line.shake) {
-        const st = document.getElementById("vnStage");
-        st.classList.remove("shake-hit");
-        void st.offsetWidth;
-        st.classList.add("shake-hit");
+        stage.classList.remove("shake-hit");
+        void stage.offsetWidth;
+        stage.classList.add("shake-hit");
+        if (!line.fx) triggerComicSfx("vnSfxPop", "БАМ!", "vnFlash");
         haptic("error");
       }
 
@@ -4638,6 +4964,10 @@
 
     function nextVnLine() {
       if (!activeVnChapter) return;
+      if (isTyping("vnText")) {
+        stopTypewriter("vnText", true);
+        return;
+      }
       if (activeVnIdx < activeVnChapter.lines.length - 1) {
         activeVnIdx++;
         renderVnLine();
@@ -4655,6 +4985,7 @@
 
     function pickVnChoice(idx) {
       if (!activeVnChapter) return;
+      stopTypewriter("vnText", true);
       const opt = activeVnChapter.choices[idx];
       if (!opt) return;
 
@@ -4681,9 +5012,24 @@
       }
 
       if (opt.reply) {
-        document.getElementById("vnSpeaker").textContent = opt.reply.name || "Кот";
-        document.getElementById("vnText").textContent = opt.reply.text || "";
-        document.getElementById("vnSprite").src = `./${opt.reply.who || "cat"}_${opt.reply.emo || "happy"}.png?v=6`;
+        const who = opt.reply.who || "cat";
+        const spEl = document.getElementById("vnSpeaker");
+        spEl.textContent = opt.reply.name || "Кот";
+        spEl.style.background = who === "fox" ? "#F5A623" : "#225D49";
+        spEl.style.color = who === "fox" ? "#241C15" : "#FDF6E7";
+        runTypewriter("vnText", opt.reply.text || "", who, 18);
+
+        const catSlot = document.getElementById("vnCatSlot");
+        const foxSlot = document.getElementById("vnFoxSlot");
+        if (who === "fox") {
+          document.getElementById("vnFoxImg").src = `./fox_${opt.reply.emo || "happy"}.png?v=6`;
+          foxSlot.className = "vn-char-slot speaking";
+          catSlot.className = "vn-char-slot dimmed";
+        } else {
+          document.getElementById("vnCatImg").src = `./cat_${opt.reply.emo || "happy"}.png?v=6`;
+          catSlot.className = "vn-char-slot speaking";
+          foxSlot.className = "vn-char-slot dimmed";
+        }
       }
 
       document.getElementById("vnChoices").classList.add("hidden");
@@ -4691,6 +5037,7 @@
       nextBtn.classList.remove("hidden");
       nextBtn.textContent = opt.openTutorAfter ? "Открыть разбор 1-на-1 →" : "Вернуться в комнату →";
       nextBtn.onclick = () => {
+        if (isTyping("vnText")) { stopTypewriter("vnText", true); return; }
         nextBtn.onclick = nextVnLine;
         closeModal("modalStory");
         if (opt.openTutorAfter) openModal("modalTutor");
@@ -4924,7 +5271,8 @@
       document.getElementById("p01StepPill").textContent = `${activeAnimScene.code} • ${p01Step + 1}/${beats.length}`;
       document.getElementById("p01HudClock").innerHTML = `${b.hud || "ППЭ"} • <span id="p01ClockText">${b.clock}</span> • пульс <span id="p01PulseText">${b.pulse}</span>`;
       document.getElementById("p01Speaker").textContent = b.speaker;
-      document.getElementById("p01LineText").textContent = b.text;
+      const isFoxSpeaking = /лис/i.test(b.speaker || "");
+      runTypewriter("p01LineText", b.text || "", isFoxSpeaking ? "fox" : "cat", 17);
       document.getElementById("p01SpoilerText").textContent = b.spoiler || "";
 
       const sprite = document.getElementById("p01CatSprite");
@@ -4947,12 +5295,15 @@
         gl.classList.remove("flash");
         void gl.offsetWidth;
         gl.classList.add("flash");
+        triggerComicSfx("p01SfxPop", "⏪ ОТКАТ!");
         SFX.fever();
       } else if (b.shake) {
         cam.classList.add("shake-hit");
+        triggerComicSfx("p01SfxPop", b.led === "red" ? "ПИК-ПИК!" : (b.phoneVibe ? "ДЗЫНЬ!" : "БАМ!"));
         SFX.vineBoom();
         haptic("error");
       } else if (b.led === "green") {
+        triggerComicSfx("p01SfxPop", "ОТКРЫТО ✓");
         SFX.correct();
       } else {
         SFX.watchTick();
@@ -5081,6 +5432,10 @@
 
     function nextP01Beat() {
       if (!activeAnimScene) return;
+      if (isTyping("p01LineText")) {
+        stopTypewriter("p01LineText", true);
+        return;
+      }
       if (p01Step < activeAnimScene.beats.length - 1) {
         p01Step++;
         applyP01Beat();
@@ -5393,6 +5748,8 @@
     }
 
     function closeModal(id) {
+      if (id === "modalStory") stopTypewriter("vnText", false);
+      if (id === "modalPrologue01") stopTypewriter("p01LineText", false);
       const el = document.getElementById(id);
       if (el) el.classList.remove("open");
     }
