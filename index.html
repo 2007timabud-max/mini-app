@@ -451,6 +451,54 @@
       transform: scale(1.04);
     }
 
+    .blank-match-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .blank-match-label {
+      font-size: 10px;
+      font-weight: 900;
+      color: var(--ink);
+      opacity: 0.8;
+    }
+
+    /* Контейнер реального скрина ФИПИ на клетках */
+    .fipi-img-wrap {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      background: #FFFDF8;
+      border: 2px dashed rgba(36, 28, 21, 0.3);
+      border-radius: 12px;
+      padding: 6px;
+      cursor: zoom-in;
+      max-width: 100%;
+    }
+
+    .fipi-img-wrap img {
+      max-height: 175px;
+      max-width: 100%;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+    }
+
+    .fipi-zoom-hint {
+      position: absolute;
+      bottom: 6px;
+      right: 6px;
+      background: rgba(28, 43, 62, 0.78);
+      color: #FDF6E7;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+      pointer-events: none;
+    }
+
     /* Штамп ЗАЧЁТ! */
     .stamp-badge {
       position: absolute;
@@ -539,7 +587,7 @@
       <div class="flex items-center gap-2 min-w-0">
         <span class="comic-title text-[15px] font-black tracking-wide shrink-0">КОМПАНЬОН</span>
         <button id="profilePillBtn" onclick="openModal('modalProfile')" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#225D49] border-[1.5px] border-[#FDF6E7]/30 text-[11px] font-black truncate active:scale-95 transition">
-          <span id="profilePillText">ЕГЭ • Математика</span>
+          <span id="profilePillText">ЕГЭ Профиль • Математика</span>
         </button>
       </div>
 
@@ -652,103 +700,103 @@
             <h2 class="text-xl font-black">Твой путь к 100 баллам</h2>
           </div>
           <div class="comic-card-alt px-3 py-1 text-center">
-            <p class="text-[10px] font-extrabold opacity-70">Прогноз</p>
-            <p id="roadmapScoreVal" class="text-lg font-black text-[#225D49]">84</p>
+          <!-- БЛАНК ОТВЕТОВ №1 / №2 -->
+          <div class="relative z-10 border-t-2 border-dashed border-[#241C15]/30 pt-2">
+            <div class="flex items-center justify-between mb-1">
+              <span id="blankHeaderLabel" class="text-[10px] font-black uppercase tracking-wider opacity-75">Бланк ответов №1</span>
+              <div class="flex items-center gap-1.5">
+                <button onclick="showLocalHint()" class="text-[11px] font-black text-[#29528F] underline">Подсказка</button>
+                <button onclick="openAiChat(currentTask())" class="px-2 py-0.5 rounded-lg bg-[#225D49] text-[#FDF6E7] border border-[#241C15] text-[10px] font-black">
+                  Спросить ИИ
+                </button>
+              </div>
+            </div>
+
+            <!-- БЛОК ЧАСТИ 1 (БЛАНК ОТВЕТОВ №1) -->
+            <div id="part1Controls">
+              <p id="blankFormatHint" class="text-[10px] font-bold opacity-65 mb-1">Целое число или конечная десятичная дробь (запятая в отдельной клетке)</p>
+              <!-- Клеточки бланка -->
+              <div id="blankCellsRow" class="blank-cells mb-2" onclick="document.getElementById('answerInput').focus()"></div>
+
+              <div class="flex gap-2">
+                <input
+                  id="answerInput"
+                  type="text"
+                  autocomplete="off"
+                  placeholder="Впиши ответ..."
+                  oninput="syncBlankCells()"
+                  onkeydown="if(event.key==='Enter') checkStudyAnswer()"
+                  class="flex-1 bg-[#FDF6E7] border-[2.5px] border-[#241C15] rounded-xl px-3 py-2 text-sm font-black outline-none"
+                />
+                <button id="btnCheckAnswer" onclick="checkStudyAnswer()" class="comic-btn px-4 py-2 text-xs font-black bg-[#225D49] text-[#FDF6E7]">
+                  Проверить
+                </button>
+                <button id="btnNextTask" onclick="nextStudyTask()" class="hidden comic-btn px-4 py-2 text-xs font-black bg-[#F5A623] text-[#241C15]">
+                  Дальше →
+                </button>
+              </div>
+            </div>
+
+            <!-- БЛОК ЧАСТИ 2 (БЛАНК ОТВЕТОВ №2 — РАЗВЁРНУТЫЙ ОТВЕТ + КРИТЕРИИ ФИПИ) -->
+            <div id="part2Controls" class="hidden">
+              <p class="text-[10px] font-bold opacity-75 mb-1.5">Реши на черновике (✏️) или запиши итог а/б/в ниже, затем сверь по критериям ФИПИ:</p>
+              <textarea
+                id="part2Input"
+                rows="2"
+                placeholder="Твой ответ (например: а) πk; б) -4π, -3π)..."
+                class="w-full bg-[#FDF6E7] border-[2px] border-[#241C15] rounded-xl px-2.5 py-1.5 text-xs font-bold outline-none mb-2 resize-none"
+              ></textarea>
+              <button id="btnShowCriteria" onclick="revealPart2Criteria()" class="comic-btn w-full py-2 text-xs font-black bg-[#29528F] text-[#FDF6E7]">
+                Сверить с решением и критериями ФИПИ
+              </button>
+              <div id="part2GradeBar" class="hidden">
+                <p class="text-[10px] font-black uppercase text-[#225D49] mb-1">Оцени своё решение по критериям (первичные баллы):</p>
+                <div id="part2GradeBtns" class="flex gap-1.5 flex-wrap"></div>
+              </div>
+            </div>
           </div>
-        </div>
-        <div class="w-full h-3.5 bg-[#241C15]/15 border-2 border-[#241C15] rounded-full overflow-hidden">
-          <div id="roadmapBar" class="h-full bg-gradient-to-r from-[#DF4B3B] via-[#F5A623] to-[#225D49]" style="width: 84%;"></div>
         </div>
       </div>
-
-      <div id="roadmapList" class="flex flex-col gap-3 pb-4"></div>
-    </section>
-
-    <!-- ==================== НИЖНЯЯ НАВИГАЦИЯ ==================== -->
-    <nav class="relative z-30 flex items-center justify-around bg-[#FDF6E7] border-t-[2.5px] border-[#241C15] px-2 py-1.5">
-      <button id="navRoom" onclick="switchView('room')" class="nav-item active flex flex-col items-center gap-0.5 px-3 py-1 transition">
-        <div class="nav-pill w-9 h-7 rounded-xl border-2 border-transparent flex items-center justify-center">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#241C15" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/>
-          </svg>
-        </div>
-        <span class="text-[11px] font-black">Комната</span>
-      </button>
-
-      <button id="navRoadmap" onclick="switchView('roadmap')" class="nav-item flex flex-col items-center gap-0.5 px-3 py-1 transition">
-        <div class="nav-pill w-9 h-7 rounded-xl border-2 border-transparent flex items-center justify-center">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#241C15" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="6" cy="19" r="2.5"/>
-            <circle cx="18" cy="5" r="2.5"/>
-            <path d="M8.5 19H14a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h5.5"/>
-          </svg>
-        </div>
-        <span class="text-[11px] font-black">Путь</span>
-      </button>
-
-      <button onclick="triggerAction('watch', 18, 84)" class="nav-item flex flex-col items-center gap-0.5 px-3 py-1 transition">
-        <div class="nav-pill w-9 h-7 rounded-xl border-2 border-transparent flex items-center justify-center">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#241C15" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="13" r="8"/>
-            <path d="M12 9v4l2.5 1.5"/>
-            <path d="M5 3L2 6"/><path d="M22 6l-3-3"/>
-          </svg>
-        </div>
-        <span class="text-[11px] font-black">Будильник</span>
-      </button>
-
-      <button onclick="openAiChat(null)" class="nav-item flex flex-col items-center gap-0.5 px-3 py-1 transition">
-        <div class="nav-pill w-9 h-7 rounded-xl border-2 border-transparent flex items-center justify-center">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#241C15" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-          </svg>
-        </div>
-        <span class="text-[11px] font-black">Помощь</span>
-      </button>
-    </nav>
-
-    <!-- ==================== СЛОЙ КИНОПЕРЕХОДА (MP4 / JPG) ==================== -->
-    <div id="transitionLayer" onclick="skipTransition()">
-      <div id="transitionVideoHost" class="absolute inset-0 overflow-hidden hidden"></div>
-      <img id="transitionKeyframe" class="hidden" alt="Переход" />
-      <div class="trans-vignette"></div>
-      <div id="transitionCaption" class="trans-caption hidden">Бро, ты серьёзно?</div>
-      <span class="trans-skip-hint">Тапни, чтобы пропустить</span>
     </div>
 
-    <!-- Скрытый пул преддекодированных видео (0 мс задержки) -->
-    <div id="videoPreloadPool" class="hidden" aria-hidden="true"></div>
-
-    <!-- ==================== МОДАЛКА 1: ФОРЗАЦ ТЕТРАДИ (ОГЛАВЛЕНИЕ) ==================== -->
-    <div id="modalCover" class="modal-backdrop" onclick="closeOnBackdrop(event, 'modalCover')">
-      <div class="w-full max-h-[88%] flex flex-col bg-[#225D49] border-[3px] border-[#241C15] rounded-[22px] shadow-[5px_5px_0_#241C15] p-4 overflow-hidden">
-        <div class="flex items-start justify-between mb-2">
+    <!-- ==================== МОДАЛКА: ИТОГИ ПРОБНИКА / СЕССИИ ==================== -->
+    <div id="modalResults" class="modal-backdrop" onclick="closeOnBackdrop(event, 'modalResults')">
+      <div class="comic-card w-full max-h-[86%] flex flex-col p-4 overflow-hidden">
+        <div class="flex items-center justify-between mb-2">
           <div>
-            <h2 class="comic-title text-xl font-black text-[#FDF6E7] tracking-wide">ТЕТРАДЬ ЗАДАНИЙ</h2>
-            <p id="tasksStatusLine" class="text-[11px] font-extrabold text-[#F5D68E]">Загрузка tasks.json...</p>
+            <p class="text-[10px] font-black uppercase tracking-wider text-[#225D49]">Бланк проверен</p>
+            <h3 class="text-lg font-black">Итоги работы</h3>
           </div>
-          <button onclick="closeModal('modalCover')" class="comic-btn bg-[#FDF6E7] w-8 h-8 flex items-center justify-center font-black text-sm">✕</button>
+          <button onclick="closeModal('modalResults')" class="comic-btn bg-[#F4E6CC] w-8 h-8 flex items-center justify-center text-xs font-black">✕</button>
         </div>
 
-        <!-- Фильтр: Мой профиль / Все задачи -->
-        <div class="grid grid-cols-2 gap-1.5 bg-[#194738] p-1 rounded-xl border-2 border-[#241C15] mb-3">
-          <button id="scopeProfileBtn" onclick="setCoverScope('profile')" class="py-1.5 rounded-lg text-xs font-black bg-[#FDF6E7] text-[#241C15] transition">Мой профиль</button>
-          <button id="scopeAllBtn" onclick="setCoverScope('all')" class="py-1.5 rounded-lg text-xs font-black text-[#FDF6E7] transition">Все задачи базы</button>
+        <div class="grid grid-cols-2 gap-2 mb-3">
+          <div class="comic-card-alt p-2.5 text-center">
+            <p class="text-[10px] font-extrabold opacity-75">Первичные баллы</p>
+            <p id="resPrimaryVal" class="text-2xl font-black text-[#241C15]">0 / 0</p>
+          </div>
+          <div class="comic-card-alt p-2.5 text-center bg-[#225D49] text-[#FDF6E7]">
+            <p class="text-[10px] font-extrabold opacity-85">Тестовый балл (ЕГЭ)</p>
+            <p id="resSecondaryVal" class="text-2xl font-black">0</p>
+          </div>
         </div>
 
-        <!-- 3 Режима -->
-        <div class="grid grid-cols-3 gap-2 mb-3">
-          <button id="tabProbnik" onclick="setCoverMode('probnik')" class="comic-btn py-2 text-xs font-black bg-[#F5A623] text-[#241C15]">Пробник</button>
-          <button id="tabByKim" onclick="setCoverMode('kim')" class="comic-btn py-2 text-xs font-black bg-[#FDF6E7] text-[#241C15]">По номерам</button>
-          <button id="tabBuilder" onclick="setCoverMode('builder')" class="comic-btn py-2 text-xs font-black bg-[#FDF6E7] text-[#241C15]">Конструктор</button>
-        </div>
+        <div id="resTableList" class="flex-1 overflow-y-auto no-scrollbar flex flex-col gap-1.5 mb-3"></div>
 
-        <!-- Контент выбранного режима -->
-        <div id="coverBody" class="flex-1 overflow-y-auto no-scrollbar bg-[#FDF6E7] border-[2.5px] border-[#241C15] rounded-2xl p-3 mb-3"></div>
-
-        <button id="startSessionBtn" onclick="startNotebookSession()" class="comic-btn w-full py-3 text-sm font-black bg-[#F5A623] text-[#241C15]">
-          Открыть тетрадь →
+        <button onclick="closeModal('modalResults')" class="comic-btn w-full py-2.5 text-xs font-black bg-[#F5A623]">
+          Вернуться в комнату
         </button>
+      </div>
+    </div>
+
+    <!-- ==================== МОДАЛКА: ЛАЙТБОКС УВЕЛИЧЕНИЯ СКРИНА ==================== -->
+    <div id="modalLightbox" class="modal-backdrop" onclick="closeModal('modalLightbox')">
+      <div class="comic-card p-2 max-w-[96%] max-h-[88%] flex flex-col items-center bg-[#FFFDF8]" onclick="event.stopPropagation()">
+        <div class="w-full flex items-center justify-between px-1 pb-1.5">
+          <span class="text-xs font-black">Чертёж к задаче</span>
+          <button onclick="closeModal('modalLightbox')" class="comic-btn bg-[#F4E6CC] w-7 h-7 flex items-center justify-center text-xs font-black">✕</button>
+        </div>
+        <img id="lightboxImg" src="" alt="Увеличенный чертёж" class="max-w-full max-h-[72vh] object-contain rounded-lg" />
       </div>
     </div>
 
@@ -962,10 +1010,11 @@
           <button onclick="closeModal('modalProfile')" class="comic-btn bg-[#F4E6CC] w-8 h-8 flex items-center justify-center text-xs font-black">✕</button>
         </div>
 
-        <p class="text-[11px] font-black uppercase opacity-70 mb-1.5">Экзамен</p>
-        <div class="grid grid-cols-2 gap-2 mb-3">
-          <button id="profEge" onclick="setProfileExam('ЕГЭ')" class="comic-btn py-2 text-xs font-black bg-[#F5A623]">ЕГЭ</button>
-          <button id="profOge" onclick="setProfileExam('ОГЭ')" class="comic-btn py-2 text-xs font-black bg-[#F4E6CC]">ОГЭ</button>
+        <p class="text-[11px] font-black uppercase opacity-70 mb-1.5">Экзамен и уровень</p>
+        <div class="grid grid-cols-3 gap-1.5 mb-3">
+          <button id="profEgeProf" onclick="setProfileExam('ЕГЭ Профиль')" class="comic-btn py-2 px-1 text-[11px] font-black bg-[#F5A623]">ЕГЭ Профиль</button>
+          <button id="profEgeBase" onclick="setProfileExam('ЕГЭ База')" class="comic-btn py-2 px-1 text-[11px] font-black bg-[#F4E6CC]">ЕГЭ База</button>
+          <button id="profOge" onclick="setProfileExam('ОГЭ')" class="comic-btn py-2 px-1 text-[11px] font-black bg-[#F4E6CC]">ОГЭ</button>
         </div>
 
         <p class="text-[11px] font-black uppercase opacity-70 mb-1.5">Предмет и компаньон</p>
@@ -1053,7 +1102,7 @@
     }
 
     const DEFAULT_STATE = {
-      exam: "ЕГЭ",
+      exam: "ЕГЭ Профиль",
       subject: "math", // math | eng | both
       mood: "chill",   // chill | toxic | sad
       streak: 14,
@@ -1070,6 +1119,7 @@
     try {
       const saved = localStorage.getItem("companion_v3");
       if (saved) state = { ...DEFAULT_STATE, ...JSON.parse(saved) };
+      if (state.exam === "ЕГЭ") state.exam = "ЕГЭ Профиль";
     } catch (e) {}
 
     function saveState() {
@@ -1143,7 +1193,6 @@
         playTone(2349, 0.25, "triangle", 0.06, 0.24);
       },
       walletEmpty() {
-        // Грустный тромбон + взмах моли
         playTone(293, 0.22, "sawtooth", 0.04, 0, 277);
         playTone(261, 0.22, "sawtooth", 0.04, 0.22, 246);
         playTone(233, 0.45, "sawtooth", 0.04, 0.44, 196);
@@ -1156,7 +1205,6 @@
         playTone(1568, 0.22, "sine", 0.05, 0.48);
       },
       vineBoom() {
-        // Глубокий мемный бас Vine Boom
         playTone(115, 0.65, "sine", 0.22, 0, 34);
         playTone(70, 0.55, "triangle", 0.16, 0.02, 28);
         playNoiseBurst(0.08, 220, 0.09, 0);
@@ -1243,7 +1291,6 @@
           poolContainer.appendChild(v);
           v.load();
 
-          // Прогреваем первый кадр в памяти, чтобы старт был за 0 мс
           v.addEventListener("loadeddata", () => {
             v.currentTime = 0;
           }, { once: true });
@@ -1284,15 +1331,12 @@
       const cfg = TRANS_MEDIA[type];
       if (!cfg) return { tier: 3 };
 
-      // Tier 1: Предзагруженный MP4 из оперативки (сначала персонаж, потом базовый cat)
       if (videoPool[`${type}_${ch}`]) return { tier: 1, videoEl: videoPool[`${type}_${ch}`] };
       if (videoPool[`${type}_cat`]) return { tier: 1, videoEl: videoPool[`${type}_cat`] };
 
-      // Tier 2: Keyframe JPG
       if (probedJpg[`${type}_${ch}`]) return { tier: 2, url: cfg.jpg[ch] };
       if (probedJpg[`${type}_cat`]) return { tier: 2, url: cfg.jpg.cat };
 
-      // Tier 3: CSS 3D Camera Zoom
       return { tier: 3 };
     }
 
@@ -1358,7 +1402,6 @@
         host.appendChild(activeVideo);
         host.classList.remove("hidden");
 
-        // Мгновенный лёгкий наезд камеры на 120мс, чтобы скрыть стык
         cam.style.transformOrigin = `${originX}% ${originY}%`;
         cam.classList.add("push-in");
 
@@ -1444,21 +1487,21 @@
     // ==================== 4. БАЗА ЗАДАНИЙ (tasks.json + FALLBACK) ====================
     const FALLBACK_TASKS = [
       {
-        id: "math_ege_8_1", exam: "ЕГЭ", subject: "math", kim: 8, topic: "Производная по графику",
+        id: "math_ege_8_1", exam: "ЕГЭ Профиль", subject: "math", kim: 8, topic: "Производная по графику",
         text: "На рисунке изображён график функции y = f(x) и касательная к нему в точке x₀. Найдите значение производной f'(x₀).",
         svg: "deriv_1", image: "", answer: ["2"],
         hint: "Дострой прямоугольный треугольник по целым точкам касательной: Δy = 4, Δx = 2.",
         solution: "Угловой коэффициент касательной k = Δy / Δx = 4 / 2 = 2. Значит, f'(x₀) = 2."
       },
       {
-        id: "math_ege_1_1", exam: "ЕГЭ", subject: "math", kim: 1, topic: "Планиметрия",
+        id: "math_ege_1_1", exam: "ЕГЭ Профиль", subject: "math", kim: 1, topic: "Планиметрия",
         text: "В треугольнике ABC угол C равен 90°, AB = 10, sin A = 0,6. Найдите длину катета BC.",
         image: "", answer: ["6"],
         hint: "Синус острого угла равен отношению противолежащего катета BC к гипотенузе AB.",
         solution: "BC = AB · sin A = 10 · 0,6 = 6."
       },
       {
-        id: "math_ege_6_1", exam: "ЕГЭ", subject: "math", kim: 6, topic: "Уравнения",
+        id: "math_ege_6_1", exam: "ЕГЭ Профиль", subject: "math", kim: 6, topic: "Уравнения",
         text: "Найдите корень уравнения: log₂(4 − x) = 5.",
         image: "", answer: ["-28"],
         hint: "По определению логарифма: 4 − x = 2⁵.",
@@ -1508,15 +1551,18 @@
     // ==================== 5. ФОРЗАЦ ТЕТРАДИ (ПРОБНИК / ПО НОМЕРАМ / КОНСТРУКТОР) ====================
     let coverScope = "profile";
     let coverMode = "probnik";
+    let selectedVariant = "random";
     let selectedKims = new Set();
     let builderCounts = {};
 
     function getFilteredTasks() {
       if (coverScope === "all") return allTasks;
       return allTasks.filter((t) => {
-        const examOk = !t.exam || t.exam.toUpperCase() === state.exam.toUpperCase();
         const subjOk = state.subject === "both" || t.subject === state.subject;
-        return examOk && subjOk;
+        if (!subjOk) return false;
+        if (!t.exam) return true;
+        if (t.subject === "eng" && state.exam.startsWith("ЕГЭ") && t.exam.startsWith("ЕГЭ")) return true;
+        return t.exam.toUpperCase() === state.exam.toUpperCase();
       });
     }
 
@@ -1551,25 +1597,49 @@
         return;
       }
 
-      // Группировка по КИМ
       const groups = {};
       list.forEach((t) => {
         const key = `${t.subject}_${t.kim}_${t.topic}`;
-        if (!groups[key]) groups[key] = { kim: t.kim, topic: t.topic, subject: t.subject, items: [] };
+        if (!groups[key]) groups[key] = { kim: t.kim, topic: t.topic, subject: t.subject, isPart2: t.answerType === "part2", items: [] };
         groups[key].items.push(t);
       });
       const groupArr = Object.entries(groups).sort((a, b) => a[1].kim - b[1].kim);
 
       if (coverMode === "probnik") {
+        const variantsMap = {};
+        list.forEach((t) => {
+          if (t.variant) {
+            if (!variantsMap[t.variant]) variantsMap[t.variant] = 0;
+            variantsMap[t.variant]++;
+          }
+        });
+        const variantNames = Object.keys(variantsMap);
+        if (selectedVariant !== "random" && !variantsMap[selectedVariant]) selectedVariant = "random";
+
         body.innerHTML = `
-          <div class="comic-card-alt p-3 mb-2">
-            <p class="text-sm font-black mb-1">Полный пробный вариант</p>
+          <div class="comic-card-alt p-3 mb-2.5">
+            <p class="text-sm font-black mb-1">Пробник и варианты (${state.exam})</p>
             <p class="text-xs font-bold opacity-80 leading-relaxed">
-              Соберём по 1 задаче каждого доступного номера КИМ (${groupArr.length} шт.), включим таймер и посчитаем итог.
+              Выбери конкретный вариант из сборника Ященко 2026 или собери случайный пробник по всем номерам КИМ с таймером.
             </p>
           </div>
-          <div class="flex flex-wrap gap-1.5">
-            ${groupArr.map(([, g]) => `<span class="px-2 py-1 rounded-lg bg-[#F4E6CC] border border-[#241C15] text-[11px] font-black">№${g.kim} ${g.topic}</span>`).join("")}
+          <div class="flex flex-col gap-2">
+            <button onclick="selectProbnikVariant('random')" class="comic-btn p-2.5 text-left flex items-center justify-between ${selectedVariant === "random" ? "bg-[#F5A623]" : "bg-[#F4E6CC]"}">
+              <div>
+                <p class="text-xs font-black">🎲 Случайный пробник</p>
+                <p class="text-[10px] font-bold opacity-75">По 1 задаче каждого доступного номера (${groupArr.length} шт.)</p>
+              </div>
+              <span class="text-xs font-black">${selectedVariant === "random" ? "✓" : ""}</span>
+            </button>
+            ${variantNames.map((vName) => `
+              <button onclick="selectProbnikVariant('${vName.replace(/'/g, "\\'")}')" class="comic-btn p-2.5 text-left flex items-center justify-between ${selectedVariant === vName ? "bg-[#F5A623]" : "bg-[#F4E6CC]"}">
+                <div>
+                  <p class="text-xs font-black">📘 ${vName}</p>
+                  <p class="text-[10px] font-bold opacity-75">Заданий в варианте: ${variantsMap[vName]} шт.</p>
+                </div>
+                <span class="text-xs font-black">${selectedVariant === vName ? "✓" : ""}</span>
+              </button>
+            `).join("")}
           </div>
         `;
       } else if (coverMode === "kim") {
@@ -1582,7 +1652,7 @@
               return `
                 <button onclick="toggleKimSelect('${key}')" class="comic-btn p-2.5 text-left ${sel ? "bg-[#F5A623]" : "bg-[#F4E6CC]"}">
                   <div class="flex items-center justify-between mb-1">
-                    <span class="text-sm font-black">№${g.kim}</span>
+                    <span class="text-sm font-black">№${g.kim}${g.isPart2 ? ' <span class="text-[9px] px-1 py-0.5 rounded bg-[#29528F] text-white">Ч.2</span>' : ""}</span>
                     <div class="flex items-center gap-1">
                       <img src="${av}" class="char-avatar !w-5 !h-5" alt="" onerror="this.style.display='none'" />
                       <span class="text-[10px] font-black">${g.items.length} шт.</span>
@@ -1619,6 +1689,12 @@
       }
     }
 
+    function selectProbnikVariant(vName) {
+      SFX.penClick();
+      selectedVariant = vName;
+      renderCover();
+    }
+
     function toggleKimSelect(key) {
       SFX.penClick();
       if (selectedKims.has(key)) selectedKims.delete(key);
@@ -1639,10 +1715,14 @@
     let sessionCombo = 0;
     let sessionWrongCount = 0;
     let sessionCorrectTotal = 0;
+    let sessionResults = [];
     let sessionTimerSec = 0;
     let sessionTimerInterval = null;
     let currentTaskAnswered = false;
     let highlightDerivTriangle = false;
+
+    // Официальная шкала перевода первичных баллов ЕГЭ Профиль -> тестовые (100-балльная)
+    const EGE_PROF_SCALE = [0, 6, 11, 17, 22, 27, 34, 40, 46, 52, 58, 64, 70, 72, 74, 76, 78, 80, 82, 84, 86, 88, 90, 92, 94, 96, 98, 100];
 
     function currentTask() {
       return sessionTasks[sessionIdx] || null;
@@ -1659,7 +1739,12 @@
 
       let picked = [];
       if (coverMode === "probnik") {
-        Object.values(groups).forEach((arr) => picked.push(arr[Math.floor(Math.random() * arr.length)]));
+        if (selectedVariant !== "random") {
+          picked = list.filter((t) => t.variant === selectedVariant).sort((a, b) => a.kim - b.kim);
+        } else {
+          Object.values(groups).forEach((arr) => picked.push(arr[Math.floor(Math.random() * arr.length)]));
+          picked.sort((a, b) => a.kim - b.kim);
+        }
       } else if (coverMode === "kim") {
         if (selectedKims.size === 0) {
           showToast("Выбери хотя бы один номер КИМ!");
@@ -1680,6 +1765,7 @@
       sessionIdx = 0;
       sessionCombo = 0;
       sessionCorrectTotal = 0;
+      sessionResults = [];
       sessionTimerSec = 0;
       clearInterval(sessionTimerInterval);
 
@@ -1715,6 +1801,7 @@
       sessionWrongCount = 0;
       highlightDerivTriangle = false;
 
+      const isPart2 = t.answerType === "part2";
       document.getElementById("studyCounter").textContent = `Задача ${sessionIdx + 1}/${sessionTasks.length}`;
       document.getElementById("studyTopic").textContent = `${t.exam || state.exam} • №${t.kim} ${t.topic}`;
 
@@ -1726,30 +1813,67 @@
         comboEl.classList.add("hidden");
       }
 
-      setStudyEmotion("idle", state.mood === "toxic"
-        ? "Ну давай, покажи, что ты там нарешал..."
-        : "Смотри внимательно на условие — я рядом!");
+      setStudyEmotion("idle", isPart2
+        ? `Часть 2 (до ${t.maxPoints || 2} б.)! Реши на черновике и сверь с критериями ФИПИ.`
+        : (state.mood === "toxic"
+          ? "Ну давай, покажи, что ты там нарешал..."
+          : "Смотри внимательно на условие — я рядом!"));
 
-      // Анимированное появление текста задачи
       const qEl = document.getElementById("studyQuestionText");
       qEl.textContent = "";
       let i = 0;
       clearInterval(window._typeTimer);
       window._typeTimer = setInterval(() => {
-        qEl.textContent += t.text.slice(i, i + 3);
-        i += 3;
+        qEl.textContent += t.text.slice(i, i + 4);
+        i += 4;
         if (i >= t.text.length) clearInterval(window._typeTimer);
-      }, 16);
+      }, 14);
 
       renderTaskVisual(t);
 
       document.getElementById("studySolutionBox").classList.add("hidden");
       document.getElementById("stampBadge").classList.remove("show");
-      document.getElementById("answerInput").value = "";
-      document.getElementById("btnCheckAnswer").classList.remove("hidden");
-      document.getElementById("btnNextTask").classList.add("hidden");
-      syncBlankCells();
+
+      // Переключение интерфейса: Бланк №1 vs Бланк №2
+      const p1 = document.getElementById("part1Controls");
+      const p2 = document.getElementById("part2Controls");
+      const headerLbl = document.getElementById("blankHeaderLabel");
+      const fmtHint = document.getElementById("blankFormatHint");
+
+      if (isPart2) {
+        headerLbl.textContent = `Бланк ответов №2 (макс. ${t.maxPoints || 2} б.)`;
+        p1.classList.add("hidden");
+        p2.classList.remove("hidden");
+        document.getElementById("part2Input").value = "";
+        document.getElementById("btnShowCriteria").classList.remove("hidden");
+        document.getElementById("part2GradeBar").classList.add("hidden");
+      } else {
+        headerLbl.textContent = "Бланк ответов №1";
+        p1.classList.remove("hidden");
+        p2.classList.add("hidden");
+
+        if (t.answerType === "match") {
+          const cols = t.matchLabels || ["А", "Б", "В", "Г"];
+          fmtHint.textContent = `Установи соответствие (${cols.join("–")}): запиши последовательность цифр без пробелов`;
+        } else if (t.answerType === "multi") {
+          fmtHint.textContent = "Запиши номера выбранных ответов без пробелов и запятых (порядок не важен)";
+        } else if (t.subject === "eng") {
+          fmtHint.textContent = "В бланк ЕГЭ слова пишутся ЗАГЛАВНЫМИ латинскими буквами слитно без пробелов";
+        } else {
+          fmtHint.textContent = "Целое число или конечная десятичная дробь (минус и запятая — в отдельной клетке)";
+        }
+
+        document.getElementById("answerInput").value = "";
+        document.getElementById("btnCheckAnswer").classList.remove("hidden");
+        document.getElementById("btnNextTask").classList.add("hidden");
+        syncBlankCells();
+      }
       clearScratchpad();
+    }
+
+    function openLightbox(src) {
+      document.getElementById("lightboxImg").src = src;
+      openModal("modalLightbox");
     }
 
     function renderTaskVisual(t) {
@@ -1757,10 +1881,34 @@
       box.innerHTML = "";
       if (t.image) {
         box.classList.remove("hidden");
-        box.innerHTML = `<img src="${t.image}" alt="Чертёж" class="max-h-44 rounded-lg" style="mix-blend-mode: multiply;" />`;
+        const wrap = document.createElement("div");
+        wrap.className = "fipi-img-wrap";
+        wrap.onclick = () => openLightbox(t.image);
+
+        const img = document.createElement("img");
+        img.src = t.image;
+        img.alt = `Чертёж №${t.kim}`;
+        img.onerror = () => {
+          wrap.onclick = null;
+          wrap.style.cursor = "default";
+          wrap.innerHTML = `
+            <div class="p-2 text-center">
+              <p class="text-[11px] font-black text-[#DF4B3B]">📊 Нужен скрин чертежа из PDF</p>
+              <p class="text-[10px] font-bold opacity-80 mt-0.5">Сохрани вырезку графика в репозиторий как <code>${t.image}</code></p>
+              ${t.visualNote ? `<p class="text-[10px] font-extrabold text-[#14356B] mt-1">${t.visualNote}</p>` : ""}
+            </div>
+          `;
+        };
+
+        const hint = document.createElement("span");
+        hint.className = "fipi-zoom-hint";
+        hint.textContent = "🔍 Увеличить";
+
+        wrap.appendChild(img);
+        wrap.appendChild(hint);
+        box.appendChild(wrap);
       } else if (t.svg === "deriv_1") {
         box.classList.remove("hidden");
-        // Математически точный график: касательная y = 2x - 1, точки (1,1) и (3,5)
         box.innerHTML = `
           <svg viewBox="0 0 260 170" class="w-full max-w-[260px] rounded-xl border-2 border-[#241C15] bg-[#FFFDF8]">
             <defs>
@@ -1769,18 +1917,13 @@
               </pattern>
             </defs>
             <rect width="260" height="170" fill="url(#g20)"/>
-            <!-- Оси -->
             <line x1="20" y1="130" x2="245" y2="130" stroke="#241C15" stroke-width="2"/>
             <line x1="80" y1="155" x2="80" y2="15" stroke="#241C15" stroke-width="2"/>
             <text x="238" y="144" font-size="11" font-weight="800" fill="#241C15">x</text>
             <text x="68" y="24" font-size="11" font-weight="800" fill="#241C15">y</text>
-            <!-- Кривая f(x), касающаяся прямой в (120, 70) -->
             <path d="M 35 148 Q 95 115 120 70 T 215 35" fill="none" stroke="#1A4B8C" stroke-width="2.6"/>
-            <!-- Подсветка треугольника Δy/Δx -->
             <polygon id="derivTri" points="100,110 140,110 140,30" fill="rgba(245,166,35,0.32)" stroke="#DF4B3B" stroke-width="2" stroke-dasharray="4 3" class="${highlightDerivTriangle ? "" : "hidden"}"/>
-            <!-- Касательная через (100,110) и (140,30) -->
             <line x1="85" y1="140" x2="150" y2="10" stroke="#DF4B3B" stroke-width="2.2"/>
-            <!-- Целые точки -->
             <circle cx="100" cy="110" r="4.5" fill="#DF4B3B" stroke="#241C15" stroke-width="1.5"/>
             <circle cx="140" cy="30" r="4.5" fill="#DF4B3B" stroke="#241C15" stroke-width="1.5"/>
             <circle cx="120" cy="70" r="4" fill="#225D49" stroke="#241C15" stroke-width="1.5"/>
@@ -1793,12 +1936,34 @@
     }
 
     function syncBlankCells() {
-      const val = (document.getElementById("answerInput").value || "").toUpperCase();
+      const t = currentTask();
+      const rawVal = document.getElementById("answerInput").value || "";
       const row = document.getElementById("blankCellsRow");
-      const count = Math.max(8, val.length + 1);
       row.innerHTML = "";
+
+      // Форматирование строго по правилам Бланка ответов №1 ЕГЭ
+      let formatted = rawVal.toUpperCase();
+      if (t && t.subject === "eng") {
+        formatted = formatted.replace(/\s+/g, "");
+      } else {
+        formatted = formatted.replace(/\./g, ",").replace(/\s+/g, "");
+      }
+
+      if (t && t.answerType === "match") {
+        const labels = t.matchLabels || ["А", "Б", "В", "Г"];
+        labels.forEach((lbl, idx) => {
+          const ch = formatted[idx] || "";
+          const col = document.createElement("div");
+          col.className = "blank-match-col";
+          col.innerHTML = `<span class="blank-match-label">${lbl}</span><div class="blank-cell ${ch ? "filled" : ""}">${ch}</div>`;
+          row.appendChild(col);
+        });
+        return;
+      }
+
+      const count = Math.max(10, formatted.length + 1);
       for (let i = 0; i < count; i++) {
-        const ch = val[i] || "";
+        const ch = formatted[i] || "";
         const cell = document.createElement("div");
         cell.className = `blank-cell ${ch ? "filled" : ""}`;
         cell.textContent = ch;
@@ -1807,31 +1972,43 @@
     }
 
     function showLocalHint() {
-      const t = currentTask();
-      if (!t) return;
-      SFX.penClick();
-      if (t.svg === "deriv_1") {
-        highlightDerivTriangle = true;
-        renderTaskVisual(t);
+    function normalizeEgeAnswer(str, t) {
+      let s = String(str || "").trim().toLowerCase();
+      if (t.subject === "eng") {
+        return s.replace(/[\s'’\-]+/g, "");
       }
-      setStudyEmotion("idle", t.hint || "Внимательно проверь формулу и знаки!");
+      s = s.replace(/\s+/g, "").replace(/\./g, ",").replace(/−/g, "-");
+      if (t.answerType === "multi") {
+        return s.replace(/[^0-9]/g, "").split("").sort().join("");
+      }
+      return s;
     }
 
     function checkStudyAnswer() {
       if (currentTaskAnswered) return;
       const t = currentTask();
-      const raw = (document.getElementById("answerInput").value || "").trim().toLowerCase().replace(",", ".");
-      if (!raw) {
+      const rawInput = (document.getElementById("answerInput").value || "").trim();
+      if (!rawInput) {
         showToast("Впиши ответ в бланк!");
         return;
       }
 
-      const valid = t.answer.some((a) => a.toLowerCase().replace(",", ".") === raw);
+      const userNorm = normalizeEgeAnswer(rawInput, t);
+      const valid = t.answer.some((a) => normalizeEgeAnswer(a, t) === userNorm);
 
       if (valid) {
         currentTaskAnswered = true;
         sessionCombo++;
         sessionCorrectTotal++;
+        sessionResults.push({
+          kim: t.kim,
+          topic: t.topic,
+          user: rawInput,
+          correct: t.answer[0],
+          earned: 1,
+          max: 1
+        });
+
         const mult = Math.min(3, Math.max(1, sessionCombo));
         const reward = 20 * mult;
         state.walletRub += reward;
@@ -1847,7 +2024,7 @@
         document.getElementById("stampBadge").classList.add("show");
 
         const sol = document.getElementById("studySolutionBox");
-        sol.textContent = `Разбор: ${t.solution}`;
+        sol.innerHTML = `<span class="text-[#225D49]">Разбор:</span> ${t.solution}`;
         sol.classList.remove("hidden");
 
         document.getElementById("btnCheckAnswer").classList.add("hidden");
@@ -1862,16 +2039,86 @@
         void frame.offsetWidth;
         frame.classList.add("shake-hit");
 
-        // На 2-ю ошибку или в режиме "Токсик" запускаем мемную кат-сцену "Бро, ты серьёзно?"
+        // В режиме Пробник фиксируем ответ с первой попытки (или после 2-й в тренировке)
+        if (coverMode === "probnik") {
+          currentTaskAnswered = true;
+          sessionResults.push({
+            kim: t.kim,
+            topic: t.topic,
+            user: rawInput,
+            correct: t.answer[0],
+            earned: 0,
+            max: 1
+          });
+          const sol = document.getElementById("studySolutionBox");
+          sol.innerHTML = `<span class="text-[#DF4B3B]">Верный ответ: ${t.answer[0]}</span><br/>${t.solution}`;
+          sol.classList.remove("hidden");
+          document.getElementById("btnCheckAnswer").classList.add("hidden");
+          document.getElementById("btnNextTask").classList.remove("hidden");
+        }
+
         if (sessionWrongCount >= 2 || state.mood === "toxic") {
           playCinemaTransition("bruh", 50, 35, () => {
             setStudyEmotion("upset", "Бро, ты серьёзно? Жми «Подсказка» или спроси ИИ!");
           }, "Бро, ты серьёзно?");
         } else {
           SFX.vineBoom();
-          setStudyEmotion("upset", "Мимо! Подумай ещё раз или открой черновик.");
+          setStudyEmotion("upset", coverMode === "probnik"
+            ? `Мимо! В пробнике ответ фиксируется. Верный: ${t.answer[0]}`
+            : "Мимо! Подумай ещё раз или открой черновик.");
         }
       }
+    }
+
+    function revealPart2Criteria() {
+      const t = currentTask();
+      if (!t) return;
+      SFX.paperFlip();
+      const sol = document.getElementById("studySolutionBox");
+      sol.innerHTML = `
+        <p class="text-[#225D49] font-black mb-1">Официальный ответ: ${t.answer[0]}</p>
+        <p class="mb-1.5">${t.solution}</p>
+        ${t.criteria ? `<p class="text-[11px] bg-[#F4E6CC] p-1.5 rounded-lg border border-[#241C15]/30"><strong>Критерии ФИПИ:</strong> ${t.criteria}</p>` : ""}
+      `;
+      sol.classList.remove("hidden");
+      document.getElementById("btnShowCriteria").classList.add("hidden");
+      document.getElementById("part2GradeBar").classList.remove("hidden");
+
+      const maxP = t.maxPoints || 2;
+      const btns = document.getElementById("part2GradeBtns");
+      btns.innerHTML = "";
+      for (let p = 0; p <= maxP; p++) {
+        const b = document.createElement("button");
+        b.className = `comic-btn flex-1 py-1.5 text-xs font-black ${p === maxP ? "bg-[#225D49] text-[#FDF6E7]" : (p === 0 ? "bg-[#DF4B3B] text-white" : "bg-[#F5A623] text-[#241C15]")}`;
+        b.textContent = `${p} б.`;
+        b.onclick = () => gradePart2(p, maxP);
+        btns.appendChild(b);
+      }
+    }
+
+    function gradePart2(earned, maxP) {
+      const t = currentTask();
+      const userTxt = (document.getElementById("part2Input").value || "На черновике").trim();
+      sessionResults.push({
+        kim: t.kim,
+        topic: t.topic,
+        user: userTxt,
+        correct: t.answer[0],
+        earned,
+        max: maxP
+      });
+
+      if (earned > 0) {
+        const reward = earned * 25;
+        state.walletRub += reward;
+        saveState();
+        renderHUD();
+        SFX.correct();
+        showToast(`+${earned} перв. б. (+${reward} ₽)`);
+      } else {
+        SFX.penClick();
+      }
+      nextStudyTask();
     }
 
     function nextStudyTask() {
@@ -1881,8 +2128,31 @@
         renderStudyTask();
       } else {
         closeStudyModal();
-        showToast(`Сессия завершена: ${sessionCorrectTotal} из ${sessionTasks.length}!`);
+        showSessionResults();
       }
+    }
+
+    function showSessionResults() {
+      const primaryEarned = sessionResults.reduce((s, r) => s + r.earned, 0);
+      const primaryMax = sessionResults.reduce((s, r) => s + r.max, 0);
+      const secondary = EGE_PROF_SCALE[Math.min(primaryEarned, EGE_PROF_SCALE.length - 1)] || 0;
+
+      document.getElementById("resPrimaryVal").textContent = `${primaryEarned} / ${primaryMax}`;
+      document.getElementById("resSecondaryVal").textContent = `${secondary}`;
+
+      document.getElementById("resTableList").innerHTML = sessionResults.map((r) => `
+        <div class="comic-card-alt px-3 py-2 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-xs font-black">№${r.kim} • ${r.topic}</p>
+            <p class="text-[10px] font-bold opacity-75 truncate">Твой: ${r.user} | Верный: ${r.correct}</p>
+          </div>
+          <span class="px-2 py-0.5 rounded-lg border-2 border-[#241C15] text-[11px] font-black shrink-0 ${r.earned === r.max ? "bg-[#225D49] text-[#FDF6E7]" : (r.earned > 0 ? "bg-[#F5A623]" : "bg-[#DF4B3B] text-white")}">
+            ${r.earned}/${r.max}
+          </span>
+        </div>
+      `).join("");
+
+      openModal("modalResults");
     }
 
     function closeStudyModal() {
@@ -2149,7 +2419,8 @@
     // ==================== 9. КОМНАТА, ПРОФИЛЬ, НАСТРОЙКИ, HUD ====================
     function renderHUD() {
       const subjMap = { math: "Математика", eng: "Английский", both: "Оба предмета" };
-      document.getElementById("profilePillText").textContent = `${state.exam} • ${subjMap[state.subject]}`;
+      const examLabel = (state.subject === "eng" && state.exam.startsWith("ЕГЭ")) ? "ЕГЭ" : state.exam;
+      document.getElementById("profilePillText").textContent = `${examLabel} • ${subjMap[state.subject]}`;
       document.getElementById("hudStreak").textContent = `${state.streak} дней`;
       document.getElementById("hudScore").textContent = state.score;
       document.getElementById("hudScoreBar").style.width = `${Math.min(100, state.score)}%`;
@@ -2162,7 +2433,18 @@
       room.classList.toggle("mood-sad", state.mood === "sad");
       room.classList.toggle("mood-toxic", state.mood === "toxic");
 
-      // Настройки скорости
+      document.getElementById("profEgeProf").className = state.exam === "ЕГЭ Профиль" ? "comic-btn py-2 px-1 text-[11px] font-black bg-[#F5A623]" : "comic-btn py-2 px-1 text-[11px] font-black bg-[#F4E6CC]";
+      document.getElementById("profEgeBase").className = state.exam === "ЕГЭ База" ? "comic-btn py-2 px-1 text-[11px] font-black bg-[#F5A623]" : "comic-btn py-2 px-1 text-[11px] font-black bg-[#F4E6CC]";
+      document.getElementById("profOge").className = state.exam === "ОГЭ" ? "comic-btn py-2 px-1 text-[11px] font-black bg-[#F5A623]" : "comic-btn py-2 px-1 text-[11px] font-black bg-[#F4E6CC]";
+
+      ["profMath", "profEng", "profBoth"].forEach((id) => {
+        document.getElementById(id).classList.remove("bg-[#225D49]", "text-[#FDF6E7]");
+        document.getElementById(id).classList.add("bg-[#F4E6CC]", "text-[#241C15]");
+      });
+      const activeSubjId = state.subject === "math" ? "profMath" : (state.subject === "eng" ? "profEng" : "profBoth");
+      document.getElementById(activeSubjId).classList.remove("bg-[#F4E6CC]", "text-[#241C15]");
+      document.getElementById(activeSubjId).classList.add("bg-[#225D49]", "text-[#FDF6E7]");
+
       document.getElementById("speedFastBtn").className = state.transSpeed > 1.5
         ? "comic-btn py-2 text-xs font-black bg-[#F5A623]"
         : "comic-btn py-2 text-xs font-black bg-[#F4E6CC]";
@@ -2204,23 +2486,16 @@
 
     function setProfileExam(ex) {
       state.exam = ex;
+      selectedVariant = "random";
       saveState();
       renderHUD();
-      document.getElementById("profEge").className = ex === "ЕГЭ" ? "comic-btn py-2 text-xs font-black bg-[#F5A623]" : "comic-btn py-2 text-xs font-black bg-[#F4E6CC]";
-      document.getElementById("profOge").className = ex === "ОГЭ" ? "comic-btn py-2 text-xs font-black bg-[#F5A623]" : "comic-btn py-2 text-xs font-black bg-[#F4E6CC]";
     }
 
     function setProfileSubject(subj) {
       state.subject = subj;
+      selectedVariant = "random";
       saveState();
       renderHUD();
-      ["profMath", "profEng", "profBoth"].forEach((id) => {
-        document.getElementById(id).classList.remove("bg-[#225D49]", "text-[#FDF6E7]");
-        document.getElementById(id).classList.add("bg-[#F4E6CC]", "text-[#241C15]");
-      });
-      const activeId = subj === "math" ? "profMath" : (subj === "eng" ? "profEng" : "profBoth");
-      document.getElementById(activeId).classList.remove("bg-[#F4E6CC]", "text-[#241C15]");
-      document.getElementById(activeId).classList.add("bg-[#225D49]", "text-[#FDF6E7]");
     }
 
     function setTransSpeed(spd) {
