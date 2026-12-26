@@ -499,6 +499,73 @@
       transform: scale(1.1);
     }
 
+    /* Клетчатый лист тетради и красные поля */
+    .notebook-sheet {
+      position: relative;
+      background-color: #FFFDF8;
+      background-image:
+        linear-gradient(to right, rgba(66, 133, 244, 0.16) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(66, 133, 244, 0.16) 1px, transparent 1px);
+      background-size: 20px 20px;
+      border: 3px solid var(--ink);
+      border-radius: 20px;
+      box-shadow: 5px 5px 0 var(--ink);
+    }
+
+    .notebook-margin-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 24px;
+      width: 2px;
+      background: rgba(223, 75, 59, 0.45);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Клеточки Бланка ответов №1 */
+    .blank-cells {
+      display: flex;
+      gap: 3px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      cursor: text;
+    }
+
+    .blank-cell {
+      width: 24px;
+      height: 28px;
+      border: 2px solid var(--ink);
+      border-radius: 5px;
+      background: #FFFDF8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Rubik', monospace;
+      font-weight: 900;
+      font-size: 14px;
+      color: #14356B;
+      flex-shrink: 0;
+    }
+
+    .blank-cell.filled {
+      background: #FFF3D1;
+    }
+
+    .blank-match-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      margin-right: 6px;
+    }
+
+    .blank-match-label {
+      font-size: 10px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
     /* Штамп ЗАЧЁТ! */
     .stamp-badge {
       position: absolute;
@@ -790,8 +857,33 @@
     <!-- ==================== МОДАЛКА: ИТОГИ ПРОБНИКА / СЕССИИ ==================== -->
     <div id="modalResults" class="modal-backdrop" onclick="closeOnBackdrop(event, 'modalResults')">
       <div class="comic-card w-full max-h-[86%] flex flex-col p-4 overflow-hidden">
-        <div class="flex items-center justify-between mb-2">
+        <div class="flex items-center justify-between mb-3">
           <div>
+            <p class="text-[10px] font-black uppercase text-[#225D49]">Итоги проверки</p>
+            <h3 class="text-lg font-black leading-tight">Результат работы</h3>
+          </div>
+          <button onclick="closeModal('modalResults')" class="comic-btn bg-[#F4E6CC] w-8 h-8 flex items-center justify-center text-xs font-black">✕</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 mb-3">
+          <div class="comic-card-alt p-2.5 text-center">
+            <p class="text-[10px] font-black uppercase opacity-70">Первичные баллы</p>
+            <p id="resPrimaryVal" class="text-xl font-black text-[#241C15]">0 / 0</p>
+          </div>
+          <div class="comic-card-alt p-2.5 text-center bg-[#FFF3D1]">
+            <p class="text-[10px] font-black uppercase opacity-70">Тестовый балл (ЕГЭ)</p>
+            <p id="resSecondaryVal" class="text-xl font-black text-[#225D49]">0</p>
+          </div>
+        </div>
+
+        <div id="resTableList" class="flex-1 overflow-y-auto no-scrollbar flex flex-col gap-1.5 mb-3"></div>
+
+        <button onclick="closeModal('modalResults')" class="comic-btn w-full py-2.5 text-xs font-black bg-[#F5A623] text-[#241C15]">
+          Вернуться в комнату
+        </button>
+      </div>
+    </div>
+
     <!-- ==================== МОДАЛКА: ИНТЕРАКТИВНАЯ ДОСКА ДЛЯ РИСОВАНИЯ НА ЧЕРТЕЖЕ ==================== -->
     <div id="modalDrawBoard" class="modal-backdrop">
       <div class="comic-card w-full h-[92%] flex flex-col p-3 bg-[#FDF6E7]">
