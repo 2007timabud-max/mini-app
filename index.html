@@ -941,10 +941,15 @@
 
       // Пути к твоей картинке и видео-лупам в той же папке на GitHub Pages:
       ASSETS: {
-        roomImage: "./room_idle.jpg",
-        videoIdle: "./room_idle.mp4",
-        videoAlarm: "./room_alarm.mp4",
-        videoWin: "./room_win.mp4"
+        roomImageCandidates: [
+          "./room_idle.jpeg?v=3",
+          "./room_idle.jpg?v=3",
+          "./room_idle.png?v=3",
+          "./room_idle.webp?v=3"
+        ],
+        videoIdle: "./room_idle.mp4?v=3",
+        videoAlarm: "./room_alarm.mp4?v=3",
+        videoWin: "./room_win.mp4?v=3"
       }
     };
 
@@ -955,24 +960,12 @@
       tg.expand();
     }
 
-    const supportsCloudStorage = Boolean(
-      tg &&
-      tg.initData &&
-      typeof tg.isVersionAtLeast === "function" &&
-      tg.isVersionAtLeast("6.9") &&
-      tg.CloudStorage
-    );
-
-    const supportsHaptics = Boolean(
-      tg &&
-      typeof tg.isVersionAtLeast === "function" &&
-      tg.isVersionAtLeast("6.1") &&
-      tg.HapticFeedback
-    );
+    const canUseHaptic = Boolean(tg && tg.initData && tg.isVersionAtLeast && tg.isVersionAtLeast("6.1") && tg.HapticFeedback);
+    const canUseCloudStorage = Boolean(tg && tg.initData && tg.isVersionAtLeast && tg.isVersionAtLeast("6.9") && tg.CloudStorage);
 
     function haptic(type = "light") {
       try {
-        if (supportsHaptics) {
+        if (canUseHaptic) {
           if (type === "success" || type === "error") {
             tg.HapticFeedback.notificationOccurred(type);
           } else {
@@ -997,11 +990,11 @@
     function saveState() {
       const raw = JSON.stringify(state);
       try { localStorage.setItem("companion_state_v1", raw); } catch (e) {}
-      if (supportsCloudStorage) {
-        try {
+      try {
+        if (canUseCloudStorage) {
           tg.CloudStorage.setItem("companion_state_v1", raw);
-        } catch (e) {}
-      }
+        }
+      } catch (e) {}
     }
 
     function loadState(callback) {
@@ -1013,7 +1006,7 @@
         callback();
       };
 
-      if (supportsCloudStorage) {
+      if (canUseCloudStorage) {
         try {
           tg.CloudStorage.getItem("companion_state_v1", (err, value) => {
             if (!err && value) {
@@ -1159,15 +1152,27 @@
 
     function initRoomMedia() {
       const img = document.getElementById("roomImage");
-      img.onload = () => {
-        if (!customMediaActive) {
+      const candidates = CONFIG.ASSETS.roomImageCandidates;
+
+      function tryLoadCandidate(index) {
+        if (customMediaActive || index >= candidates.length) {
+          if (!customMediaActive) img.classList.add("hidden");
+          return;
+        }
+        const probe = new Image();
+        probe.onload = () => {
+          if (customMediaActive) return;
+          img.src = candidates[index];
           img.classList.remove("hidden");
           document.getElementById("roomFallbackSvg").classList.add("hidden");
-        }
-      };
-      img.onerror = () => img.classList.add("hidden");
-      img.src = CONFIG.ASSETS.roomImage;
+        };
+        probe.onerror = () => {
+          tryLoadCandidate(index + 1);
+        };
+        probe.src = candidates[index];
+      }
 
+      tryLoadCandidate(0);
       setRoomVideoState("idle");
     }
 
