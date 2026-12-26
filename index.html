@@ -1442,15 +1442,15 @@
       <div class="comic-card w-full max-h-[88%] flex flex-col p-4 overflow-hidden">
         <div class="flex items-center justify-between gap-2 mb-2">
           <div class="min-w-0">
-            <h3 class="text-lg font-black leading-tight">Тетрадь заданий</h3>
-            <p id="tasksStatusLine" class="text-[10px] font-bold opacity-70 truncate">Загрузка базы...</p>
-          </div>
-          <button onclick="closeModal('modalCover')" class="comic-btn bg-[#F4E6CC] w-8 h-8 flex items-center justify-center text-xs font-black shrink-0">✕</button>
-        </div>
-
-        <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#1C2B3E] border-2 border-[#241C15] mb-2.5 shrink-0">
+        <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#1C2B3E] border-2 border-[#241C15] mb-2 shrink-0">
           <button id="scopeProfileBtn" onclick="setCoverScope('profile')" class="py-1.5 rounded-lg text-xs font-black bg-[#FDF6E7] text-[#241C15] transition">Мой профиль</button>
           <button id="scopeAllBtn" onclick="setCoverScope('all')" class="py-1.5 rounded-lg text-xs font-black text-[#FDF6E7] transition">Все задачи базы</button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-1.5 mb-2.5 shrink-0">
+          <button id="yearAllBtn" onclick="setCoverYear('all')" class="comic-btn py-1 text-[11px] font-black bg-[#F5A623] text-[#241C15]">Все годы</button>
+          <button id="year2026Btn" onclick="setCoverYear(2026)" class="comic-btn py-1 text-[11px] font-black bg-[#FDF6E7] text-[#241C15]">📘 2026</button>
+          <button id="year2027Btn" onclick="setCoverYear(2027)" class="comic-btn py-1 text-[11px] font-black bg-[#FDF6E7] text-[#241C15]">🔥 2027 ФИПИ</button>
         </div>
 
         <button id="btnMistakesBanner" onclick="startMistakesSession()" class="hidden comic-btn w-full p-2.5 mb-2.5 bg-[#DF4B3B] text-[#FDF6E7] flex items-center justify-between text-xs font-black shrink-0">
@@ -2192,8 +2192,8 @@
     // ==================== 3. КИНОПЕРЕХОДЫ (3-УРОВНЕВЫЙ ФОЛЛБЭК + BLOB POOL) ====================
     const TRANS_MEDIA = {
       notebook:     { mp4: "trans_notebook.mp4",     kf: "kf_notebook.jpg",     sfx: "paperFlip" },
-      wallet_rich:  { mp4: "trans_wallet_rich.mp4",  kf: "kf_wallet_rich.jpg",  sfx: "coins" },
-      wallet_empty: { mp4: "trans_wallet_empty.mp4", kf: "kf_wallet_empty.jpg", sfx: "moth" },
+      wallet_rich:  { mp4: "trans_wallet_rich.mp4",  altMp4: "trans_wallet.mp4", kf: "kf_wallet_rich.jpg",  sfx: "coins" },
+      wallet_empty: { mp4: "trans_wallet_empty.mp4", altMp4: "trans_wallet.mp4", kf: "kf_wallet_empty.jpg", sfx: "moth" },
       watch:        { mp4: "trans_watch.mp4",        kf: "kf_watch.jpg",        sfx: "watchTick" },
       bruh:         { mp4: "trans_bruh.mp4",         kf: "kf_bruh.jpg",         sfx: "vineBoom", caption: "Бро, ты серьёзно?.." }
     };
@@ -2207,13 +2207,76 @@
       return state.subject === "eng" ? "fox_" : "";
     }
 
-    async function fetchWithTimeout(url, opts = {}, ms = 2200) {
+    async function fetchWithTimeout(url, opts = {}, ms = 3000) {
       const ctrl = new AbortController();
       const t = setTimeout(() => ctrl.abort(), ms);
       try {
         return await fetch(url, { ...opts, signal: ctrl.signal });
       } finally {
         clearTimeout(t);
+      }
+    }
+
+    async function preloadVideoBlob(poolKey, mp4Path, poolHost) {
+      if (videoPool[poolKey]) return true;
+      try {
+        const res = await fetchWithTimeout("./" + mp4Path, {}, 8000);
+        const ct = (res.headers.get("content-type") || "").toLowerCase();
+        if (!res.ok || ct.includes("text/html")) return false;
+        const blob = await res.blob();
+        if (!blob || blob.size < 1024) return false;
+        const vid = document.createElement("video");
+        vid.src = URL.createObjectURL(blob);
+        vid.muted = true;
+        vid.playsInline = true;
+        vid.setAttribute("playsinline", "");
+        vid.setAttribute("webkit-playsinline", "");
+        vid.preload = "auto";
+        vid.className = "trans-video-el";
+        poolHost.appendChild(vid);
+        videoPool[poolKey] = vid;
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function probeAssets() {
+      const foundMp4 = [];
+      const poolHost = document.getElementById("videoPreloadPool");
+      const pref = getAssetPrefix();
+      const keys = Object.keys(TRANS_MEDIA);
+
+      await Promise.all(keys.map(async (key) => {
+        const cfg = TRANS_MEDIA[key];
+        const candidates = [pref + cfg.mp4];
+        if (pref) candidates.push(cfg.mp4);
+        if (cfg.altMp4) {
+          candidates.push(pref + cfg.altMp4);
+          if (pref) candidates.push(cfg.altMp4);
+        }
+        const poolKey = pref + key;
+
+        for (const mp4Name of candidates) {
+          const ok = await preloadVideoBlob(poolKey, mp4Name, poolHost);
+          if (ok) {
+            foundMp4.push(mp4Name);
+            break;
+          }
+        }
+
+        const kfName = pref + cfg.kf;
+        try {
+          const imgRes = await fetchWithTimeout("./" + kfName, { method: "HEAD" }, 2000);
+          if (imgRes.ok) keyframeAvail[poolKey] = "./" + kfName;
+        } catch (e) {}
+      }));
+
+      const statusEl = document.getElementById("videoProbeStatus");
+      if (statusEl) {
+        statusEl.textContent = foundMp4.length
+          ? `Вшито видео (${foundMp4.length}): ${foundMp4.join(", ")}`
+          : "Видео-переходы не найдены — активен 3D-зум комнаты. Залей trans_notebook.mp4 и trans_wallet_rich.mp4 в корень репозитория.";
       }
     }
 
@@ -2324,7 +2387,7 @@
         vidHost.classList.remove("hidden");
         kfImg.classList.add("hidden");
 
-        vid.currentTime = 0;
+        try { vid.currentTime = 0; } catch (e) {}
         vid.playbackRate = state.transSpeed || 2.1;
         layer.classList.add("active");
         requestAnimationFrame(() => layer.classList.add("visible"));
@@ -2334,8 +2397,14 @@
           endTransition();
         };
         vid.onended = finish;
-        vid.play().catch(finish);
-        activeTransTimer = setTimeout(finish, 4200);
+        const p = vid.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(() => {
+            vid.muted = true;
+            vid.play().catch(finish);
+          });
+        }
+        activeTransTimer = setTimeout(finish, 4800);
         return;
       }
 
@@ -2421,16 +2490,33 @@
     let tasksSourceLabel = "встроенная база";
 
     async function loadTasksDatabase() {
+      const merged = [];
+      const sources = [];
       try {
-        const res = await fetch("./tasks.json?v=" + Date.now());
-        if (res.ok) {
-          const data = await res.json();
-          if (data && Array.isArray(data.tasks) && data.tasks.length > 0) {
-            allTasks = data.tasks;
-            tasksSourceLabel = "tasks.json";
+        const res26 = await fetch("./tasks.json?v=" + Date.now());
+        if (res26.ok) {
+          const d26 = await res26.json();
+          if (d26 && Array.isArray(d26.tasks) && d26.tasks.length > 0) {
+            d26.tasks.forEach((t) => merged.push({ year: 2026, ...t }));
+            sources.push("2026");
           }
         }
       } catch (e) {}
+      try {
+        const res27 = await fetch("./tasks_2027.json?v=" + Date.now());
+        if (res27.ok) {
+          const d27 = await res27.json();
+          if (d27 && Array.isArray(d27.tasks) && d27.tasks.length > 0) {
+            d27.tasks.forEach((t) => merged.push({ year: 2027, ...t }));
+            sources.push("2027 ФИПИ");
+          }
+        }
+      } catch (e) {}
+
+      if (merged.length > 0) {
+        allTasks = merged;
+        tasksSourceLabel = sources.join(" + ");
+      }
       updateTasksStatusLine();
     }
 
@@ -2599,6 +2685,196 @@
         <ellipse cx="116" cy="126" rx="46" ry="11" stroke="#225D49" stroke-width="1.8" stroke-dasharray="4 4"/>
         <line x1="70" y1="34" x2="70" y2="126" stroke="#225D49" stroke-width="2"/>
         <line x1="162" y1="34" x2="162" y2="126" stroke="#225D49" stroke-width="2"/>
+      </svg>`,
+      sphere_cone: `<svg viewBox="0 0 220 165" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="110" cy="82" r="64" stroke="#241C15" stroke-width="2.4"/>
+        <ellipse cx="110" cy="82" rx="64" ry="15" stroke="#29528F" stroke-width="2"/>
+        <line x1="110" y1="18" x2="46" y2="82" stroke="#DF4B3B" stroke-width="2.2" stroke-dasharray="5 4"/>
+        <line x1="110" y1="18" x2="174" y2="82" stroke="#DF4B3B" stroke-width="2.2" stroke-dasharray="5 4"/>
+        <circle cx="110" cy="82" r="3" fill="#241C15"/>
+      </svg>`,
+      y27_v1_9: `<svg viewBox="0 0 280 155" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs><pattern id="g27_1_9" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M 16 0 L 0 0 0 16" fill="none" stroke="rgba(41,82,143,0.22)" stroke-width="1"/></pattern></defs>
+        <rect width="280" height="155" fill="url(#g27_1_9)"/>
+        <line x1="8" y1="80" x2="272" y2="80" stroke="#241C15" stroke-width="2"/>
+        <line x1="128" y1="148" x2="128" y2="8" stroke="#241C15" stroke-width="2"/>
+        <path d="M 32 96 C 42 84, 48 80, 64 64 C 76 52, 82 28, 92 28 C 102 28, 108 62, 112 80 C 118 106, 134 128, 144 128 C 152 128, 156 108, 162 108 C 170 108, 180 128, 192 128 C 202 128, 206 96, 208 80 C 214 60, 232 36, 240 36 C 248 36, 252 50, 256 64" stroke="#DF4B3B" stroke-width="2.6" fill="none"/>
+        <circle cx="32" cy="96" r="3" fill="#FDF6E7" stroke="#241C15" stroke-width="1.8"/>
+        <circle cx="256" cy="64" r="3" fill="#FDF6E7" stroke="#241C15" stroke-width="1.8"/>
+        <text x="18" y="75" font-size="10" font-weight="800" fill="#241C15">−6</text>
+        <text x="116" y="92" font-size="10" font-weight="800" fill="#241C15">0</text>
+        <text x="141" y="92" font-size="10" font-weight="800" fill="#241C15">1</text>
+        <text x="252" y="92" font-size="10" font-weight="800" fill="#241C15">8</text>
+        <text x="48" y="136" font-size="11" font-weight="800" fill="#DF4B3B">y = f'(x)</text>
+      </svg>`,
+      y27_v1_12: `<svg viewBox="0 0 220 165" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs><pattern id="g27_1_12" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M 18 0 L 0 0 0 18" fill="none" stroke="rgba(41,82,143,0.22)" stroke-width="1"/></pattern></defs>
+        <rect width="220" height="165" fill="url(#g27_1_12)"/>
+        <line x1="12" y1="126" x2="208" y2="126" stroke="#241C15" stroke-width="2"/>
+        <line x1="54" y1="158" x2="54" y2="8" stroke="#241C15" stroke-width="2"/>
+        <path d="M 65 158 C 68 140, 72 126, 72 126 C 78 106, 84 86, 90 72 C 102 48, 114 32, 126 18 L 146 6" stroke="#225D49" stroke-width="2.6" fill="none"/>
+        <circle cx="72" cy="126" r="3.5" fill="#241C15"/>
+        <circle cx="90" cy="72" r="3.5" fill="#241C15"/>
+        <circle cx="126" cy="18" r="3.5" fill="#241C15"/>
+        <text x="42" y="138" font-size="10" font-weight="800" fill="#241C15">0</text>
+        <text x="86" y="138" font-size="10" font-weight="800" fill="#241C15">2</text>
+        <text x="42" y="112" font-size="10" font-weight="800" fill="#241C15">1</text>
+      </svg>`,
+      y27_v2_9: `<svg viewBox="0 0 280 155" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs><pattern id="g27_2_9" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M 16 0 L 0 0 0 16" fill="none" stroke="rgba(41,82,143,0.22)" stroke-width="1"/></pattern></defs>
+        <rect width="280" height="155" fill="url(#g27_2_9)"/>
+        <line x1="8" y1="80" x2="272" y2="80" stroke="#241C15" stroke-width="2"/>
+        <line x1="144" y1="148" x2="144" y2="8" stroke="#241C15" stroke-width="2"/>
+        <path d="M 32 56 C 42 70, 48 80, 64 102 C 74 116, 82 126, 96 106 C 104 94, 110 86, 112 80 C 118 58, 122 32, 128 32 C 142 32, 166 56, 176 80 C 184 102, 190 128, 200 128 C 210 128, 218 104, 224 104 C 232 104, 236 122, 244 122 C 250 122, 254 110, 256 102" stroke="#DF4B3B" stroke-width="2.6" fill="none"/>
+        <circle cx="32" cy="56" r="3" fill="#FDF6E7" stroke="#241C15" stroke-width="1.8"/>
+        <circle cx="256" cy="102" r="3" fill="#FDF6E7" stroke="#241C15" stroke-width="1.8"/>
+        <text x="18" y="94" font-size="10" font-weight="800" fill="#241C15">−7</text>
+        <text x="132" y="92" font-size="10" font-weight="800" fill="#241C15">0</text>
+        <text x="157" y="92" font-size="10" font-weight="800" fill="#241C15">1</text>
+        <text x="252" y="75" font-size="10" font-weight="800" fill="#241C15">7</text>
+        <text x="176" y="34" font-size="11" font-weight="800" fill="#DF4B3B">y = f'(x)</text>
+      </svg>`,
+      y27_v2_12: `<svg viewBox="0 0 240 155" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs><pattern id="g27_2_12" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M 18 0 L 0 0 0 18" fill="none" stroke="rgba(41,82,143,0.22)" stroke-width="1"/></pattern></defs>
+        <rect width="240" height="155" fill="url(#g27_2_12)"/>
+        <line x1="12" y1="108" x2="232" y2="108" stroke="#241C15" stroke-width="2"/>
+        <line x1="36" y1="148" x2="36" y2="8" stroke="#241C15" stroke-width="2"/>
+        <path d="M 43 148 C 46 126, 54 108, 54 108 C 62 90, 74 78, 90 72 C 122 58, 162 44, 198 36 L 222 32" stroke="#225D49" stroke-width="2.6" fill="none"/>
+        <circle cx="54" cy="108" r="3.5" fill="#241C15"/>
+        <circle cx="90" cy="72" r="3.5" fill="#241C15"/>
+        <circle cx="198" cy="36" r="3.5" fill="#241C15"/>
+        <text x="24" y="120" font-size="10" font-weight="800" fill="#241C15">0</text>
+        <text x="86" y="120" font-size="10" font-weight="800" fill="#241C15">3</text>
+        <text x="24" y="94" font-size="10" font-weight="800" fill="#241C15">1</text>
+      </svg>`,
+      y27_v3_2: `<svg viewBox="0 0 240 165" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs><pattern id="g27_3_2" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M 14 0 L 0 0 0 14" fill="none" stroke="rgba(41,82,143,0.22)" stroke-width="1"/></pattern></defs>
+        <rect width="240" height="165" fill="url(#g27_3_2)"/>
+        <line x1="8" y1="84" x2="232" y2="84" stroke="#241C15" stroke-width="1.8"/>
+        <line x1="112" y1="158" x2="112" y2="8" stroke="#241C15" stroke-width="1.8"/>
+        <line x1="28" y1="14" x2="126" y2="70" stroke="#225D49" stroke-width="2.6"/>
+        <polygon points="126,70 117,69 121,62" fill="#225D49"/>
+        <line x1="182" y1="98" x2="168" y2="154" stroke="#DF4B3B" stroke-width="2.6"/>
+        <polygon points="168,154 166,145 174,147" fill="#DF4B3B"/>
+        <text x="68" y="34" font-size="12" font-weight="900" fill="#225D49">a</text>
+        <text x="158" y="130" font-size="12" font-weight="900" fill="#DF4B3B">b</text>
+        <text x="100" y="96" font-size="9" font-weight="800" fill="#241C15">0</text>
+        <text x="122" y="96" font-size="9" font-weight="800" fill="#241C15">1</text>
+      </svg>`,
+      y27_v3_12: `<svg viewBox="0 0 220 165" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs><pattern id="g27_3_12" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M 16 0 L 0 0 0 16" fill="none" stroke="rgba(41,82,143,0.22)" stroke-width="1"/></pattern></defs>
+        <rect width="220" height="165" fill="url(#g27_3_12)"/>
+        <line x1="10" y1="80" x2="210" y2="80" stroke="#241C15" stroke-width="2"/>
+        <line x1="112" y1="158" x2="112" y2="8" stroke="#241C15" stroke-width="2"/>
+        <path d="M 16 70 Q 74 64 80 48 T 98 8" stroke="#29528F" stroke-width="2.4" fill="none"/>
+        <path d="M 122 158 Q 128 144 128 144 Q 140 94 204 88" stroke="#29528F" stroke-width="2.4" fill="none"/>
+        <line x1="16" y1="99" x2="188" y2="164" stroke="#DF4B3B" stroke-width="2.2"/>
+        <circle cx="80" cy="48" r="3.2" fill="#241C15"/>
+        <circle cx="48" cy="112" r="3.2" fill="#241C15"/>
+        <circle cx="128" cy="144" r="3.5" fill="#DF4B3B"/>
+        <text x="134" y="142" font-size="11" font-weight="900" fill="#DF4B3B">A(1;−4)</text>
+        <text x="100" y="92" font-size="9" font-weight="800" fill="#241C15">0</text>
+      </svg>`,
+      y27_v5_9: `<svg viewBox="0 0 280 145" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs><pattern id="g27_5_9" width="12" height="14" patternUnits="userSpaceOnUse"><path d="M 12 0 L 0 0 0 14" fill="none" stroke="rgba(41,82,143,0.2)" stroke-width="1"/></pattern></defs>
+        <rect width="280" height="145" fill="url(#g27_5_9)"/>
+        <line x1="6" y1="70" x2="274" y2="70" stroke="#241C15" stroke-width="2"/>
+        <line x1="192" y1="138" x2="192" y2="8" stroke="#241C15" stroke-width="2"/>
+        <path d="M 18 56 C 28 50, 34 28, 42 28 C 48 28, 54 106, 62 106 C 68 106, 74 66, 84 56 C 92 48, 98 28, 106 28 C 114 28, 118 54, 124 54 C 130 54, 134 28, 140 28 C 146 28, 152 112, 160 112 C 166 112, 170 86, 176 96 C 180 100, 184 82, 188 52 C 190 36, 194 28, 198 40 C 202 52, 204 70, 204 70 C 208 92, 212 114, 216 114 C 224 114, 234 70, 240 42 C 246 42, 254 80, 264 98" stroke="#DF4B3B" stroke-width="2.3" fill="none"/>
+        <text x="180" y="82" font-size="9" font-weight="800" fill="#241C15">0</text>
+        <text x="212" y="82" font-size="9" font-weight="800" fill="#241C15">2</text>
+        <text x="200" y="24" font-size="10" font-weight="800" fill="#DF4B3B">y = f'(x)</text>
+      </svg>`,
+      y27_v5_12: `<svg viewBox="0 0 240 145" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs><pattern id="g27_5_12" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M 18 0 L 0 0 0 18" fill="none" stroke="rgba(41,82,143,0.22)" stroke-width="1"/></pattern></defs>
+        <rect width="240" height="145" fill="url(#g27_5_12)"/>
+        <line x1="10" y1="108" x2="230" y2="108" stroke="#241C15" stroke-width="2"/>
+        <line x1="126" y1="138" x2="126" y2="8" stroke="#241C15" stroke-width="2"/>
+        <path d="M 36 108 Q 54 84 108 72 T 226 48" stroke="#29528F" stroke-width="2.5" fill="none"/>
+        <path d="M 126 108 Q 140 86 180 72 T 226 58" stroke="#225D49" stroke-width="2.5" fill="none"/>
+        <circle cx="36" cy="108" r="3.2" fill="#241C15"/>
+        <circle cx="54" cy="90" r="3.2" fill="#241C15"/>
+        <circle cx="108" cy="72" r="3.2" fill="#241C15"/>
+        <circle cx="126" cy="108" r="3.2" fill="#241C15"/>
+        <circle cx="180" cy="72" r="3.2" fill="#241C15"/>
+        <text x="116" y="120" font-size="9" font-weight="800" fill="#241C15">0</text>
+        <text x="140" y="120" font-size="9" font-weight="800" fill="#241C15">1</text>
+      </svg>`,
+      y27_v7_2: `<svg viewBox="0 0 240 165" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs><pattern id="g27_7_2" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M 14 0 L 0 0 0 14" fill="none" stroke="rgba(41,82,143,0.22)" stroke-width="1"/></pattern></defs>
+        <rect width="240" height="165" fill="url(#g27_7_2)"/>
+        <line x1="8" y1="84" x2="232" y2="84" stroke="#241C15" stroke-width="1.8"/>
+        <line x1="112" y1="158" x2="112" y2="8" stroke="#241C15" stroke-width="1.8"/>
+        <line x1="182" y1="14" x2="98" y2="56" stroke="#225D49" stroke-width="2.6"/>
+        <polygon points="98,56 107,56 103,49" fill="#225D49"/>
+        <line x1="28" y1="140" x2="98" y2="28" stroke="#DF4B3B" stroke-width="2.6"/>
+        <polygon points="98,28 90,34 97,38" fill="#DF4B3B"/>
+        <text x="148" y="28" font-size="12" font-weight="900" fill="#225D49">a</text>
+        <text x="52" y="72" font-size="12" font-weight="900" fill="#DF4B3B">b</text>
+        <text x="100" y="96" font-size="9" font-weight="800" fill="#241C15">0</text>
+        <text x="122" y="96" font-size="9" font-weight="800" fill="#241C15">1</text>
+      </svg>`,
+      y27_v7_9: `<svg viewBox="0 0 220 155" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs><pattern id="g27_7_9" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M 18 0 L 0 0 0 18" fill="none" stroke="rgba(41,82,143,0.22)" stroke-width="1"/></pattern></defs>
+        <rect width="220" height="155" fill="url(#g27_7_9)"/>
+        <line x1="8" y1="72" x2="212" y2="72" stroke="#241C15" stroke-width="2"/>
+        <line x1="144" y1="148" x2="144" y2="8" stroke="#241C15" stroke-width="2"/>
+        <path d="M 48 26 C 60 90, 74 110, 96 108 C 122 106, 152 54, 174 54 C 190 54, 200 72, 208 84" stroke="#29528F" stroke-width="2.5" fill="none"/>
+        <line x1="18" y1="82" x2="196" y2="153" stroke="#DF4B3B" stroke-width="2.2"/>
+        <circle cx="36" cy="90" r="3.2" fill="#241C15"/>
+        <circle cx="81" cy="108" r="3.2" fill="#DF4B3B"/>
+        <circle cx="126" cy="126" r="3.2" fill="#241C15"/>
+        <text x="74" y="66" font-size="10" font-weight="900" fill="#DF4B3B">x₀</text>
+        <text x="132" y="84" font-size="9" font-weight="800" fill="#241C15">0</text>
+        <text x="158" y="84" font-size="9" font-weight="800" fill="#241C15">1</text>
+      </svg>`,
+      y27_v7_12: `<svg viewBox="0 0 210 155" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs><pattern id="g27_7_12" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M 18 0 L 0 0 0 18" fill="none" stroke="rgba(41,82,143,0.22)" stroke-width="1"/></pattern></defs>
+        <rect width="210" height="155" fill="url(#g27_7_12)"/>
+        <line x1="12" y1="72" x2="200" y2="72" stroke="#241C15" stroke-width="2"/>
+        <line x1="72" y1="148" x2="72" y2="8" stroke="#241C15" stroke-width="2"/>
+        <path d="M 14 14 Q 90 210 166 14" stroke="#225D49" stroke-width="2.6" fill="none"/>
+        <circle cx="72" cy="108" r="3.5" fill="#241C15"/>
+        <circle cx="108" cy="108" r="3.5" fill="#241C15"/>
+        <text x="60" y="84" font-size="9" font-weight="800" fill="#241C15">0</text>
+        <text x="86" y="84" font-size="9" font-weight="800" fill="#241C15">1</text>
+      </svg>`,
+      y27_v25_9: `<svg viewBox="0 0 260 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs><pattern id="g27_25_9" width="15" height="15" patternUnits="userSpaceOnUse"><path d="M 15 0 L 0 0 0 15" fill="none" stroke="rgba(41,82,143,0.22)" stroke-width="1"/></pattern></defs>
+        <rect width="260" height="150" fill="url(#g27_25_9)"/>
+        <line x1="8" y1="75" x2="252" y2="75" stroke="#241C15" stroke-width="2"/>
+        <line x1="150" y1="142" x2="150" y2="8" stroke="#241C15" stroke-width="2"/>
+        <path d="M 30 45 C 36 40, 40 30, 45 30 C 55 30, 68 128, 82 128 C 94 128, 102 88, 114 78 C 128 68, 152 30, 165 30 C 176 30, 182 88, 194 102 C 202 114, 206 120, 210 120 C 216 120, 220 96, 225 96 C 232 96, 236 108, 240 112" stroke="#29528F" stroke-width="2.5" fill="none"/>
+        <circle cx="30" cy="45" r="3" fill="#FDF6E7" stroke="#241C15" stroke-width="1.8"/>
+        <circle cx="240" cy="112" r="3" fill="#FDF6E7" stroke="#241C15" stroke-width="1.8"/>
+        <text x="20" y="88" font-size="9" font-weight="800" fill="#241C15">−8</text>
+        <text x="139" y="88" font-size="9" font-weight="800" fill="#241C15">0</text>
+        <text x="161" y="88" font-size="9" font-weight="800" fill="#241C15">1</text>
+        <text x="236" y="88" font-size="9" font-weight="800" fill="#241C15">6</text>
+        <text x="72" y="34" font-size="11" font-weight="800" fill="#29528F">y = f(x)</text>
+      </svg>`,
+      y27_v27_9: `<svg viewBox="0 0 230 145" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs><pattern id="g27_27_9" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M 18 0 L 0 0 0 18" fill="none" stroke="rgba(41,82,143,0.22)" stroke-width="1"/></pattern></defs>
+        <rect width="230" height="145" fill="url(#g27_27_9)"/>
+        <line x1="10" y1="54" x2="220" y2="54" stroke="#241C15" stroke-width="2"/>
+        <line x1="162" y1="138" x2="162" y2="8" stroke="#241C15" stroke-width="2"/>
+        <path d="M 18 22 C 26 36, 36 54, 36 54 C 48 80, 62 126, 76 126 C 92 126, 114 84, 126 84 C 142 84, 162 114, 180 132" stroke="#DF4B3B" stroke-width="2.6" fill="none"/>
+        <circle cx="36" cy="54" r="3" fill="#241C15"/>
+        <text x="150" y="66" font-size="9" font-weight="800" fill="#241C15">0</text>
+        <text x="176" y="66" font-size="9" font-weight="800" fill="#241C15">1</text>
+        <text x="102" y="124" font-size="11" font-weight="800" fill="#DF4B3B">y = f'(x)</text>
+      </svg>`,
+      y27_v27_12: `<svg viewBox="0 0 210 145" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs><pattern id="g27_27_12" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M 18 0 L 0 0 0 18" fill="none" stroke="rgba(41,82,143,0.22)" stroke-width="1"/></pattern></defs>
+        <rect width="210" height="145" fill="url(#g27_27_12)"/>
+        <line x1="12" y1="54" x2="200" y2="54" stroke="#241C15" stroke-width="2"/>
+        <line x1="54" y1="138" x2="54" y2="8" stroke="#241C15" stroke-width="2"/>
+        <path d="M 60 12 C 62 42, 66 64, 72 72 C 80 82, 90 90, 90 90 C 108 100, 126 108, 126 108 L 194 118" stroke="#225D49" stroke-width="2.6" fill="none"/>
+        <circle cx="72" cy="72" r="3.3" fill="#241C15"/>
+        <circle cx="90" cy="90" r="3.3" fill="#241C15"/>
+        <circle cx="126" cy="108" r="3.3" fill="#241C15"/>
+        <text x="42" y="66" font-size="9" font-weight="800" fill="#241C15">0</text>
+        <text x="86" y="66" font-size="9" font-weight="800" fill="#241C15">2</text>
       </svg>`
     };
 
@@ -2623,6 +2899,7 @@
 
     // ==================== 6. ФОРЗАЦ ТЕТРАДИ И ЗАПУСК СЕССИИ ====================
     let coverScope = "profile";
+    let coverYear = "all";
     let coverMode = "probnik";
     let selectedVariant = "random";
     let selectedKims = new Set();
@@ -2631,8 +2908,12 @@
     let builderTimer = false;
 
     function getFilteredTasks() {
-      if (coverScope === "all") return allTasks;
-      return allTasks.filter((t) => {
+      let base = allTasks;
+      if (coverYear !== "all") {
+        base = base.filter((t) => (t.year || 2026) === coverYear);
+      }
+      if (coverScope === "all") return base;
+      return base.filter((t) => {
         const subjOk = state.subject === "both" || t.subject === state.subject;
         if (!subjOk) return false;
         if (t.subject === "eng") {
@@ -2649,8 +2930,10 @@
       renderCover();
     }
 
-    function setCoverMode(m) {
-      coverMode = m;
+    function setCoverYear(yr) {
+      coverYear = yr;
+      selectedKims.clear();
+      selectedVariant = "random";
       SFX.penClick();
       renderCover();
     }
@@ -2680,6 +2963,16 @@
       aBtn.className = coverScope === "all"
         ? "py-1.5 rounded-lg text-xs font-black bg-[#FDF6E7] text-[#241C15] transition"
         : "py-1.5 rounded-lg text-xs font-black text-[#FDF6E7] transition";
+
+      const yearBtns = { all: "yearAllBtn", 2026: "year2026Btn", 2027: "year2027Btn" };
+      Object.entries(yearBtns).forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const active = String(coverYear) === String(k);
+        el.className = active
+          ? "comic-btn py-1 text-[11px] font-black bg-[#F5A623] text-[#241C15]"
+          : "comic-btn py-1 text-[11px] font-black bg-[#FDF6E7] text-[#241C15]";
+      });
 
       const errBanner = document.getElementById("btnMistakesBanner");
       const validMistakes = state.mistakes.filter((id) => allTasks.some((t) => t.id === id));
