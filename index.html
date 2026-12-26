@@ -1022,6 +1022,196 @@
     }
     .p01-sweat.show { opacity: 1; transform: translateY(4px); }
 
+    /* ==================== ДОП. СЛОИ ДЛЯ НОВЫХ АНИМИРОВАННЫХ СЦЕН (0.2, 0.3, 1.5) ==================== */
+    .sc-layer {
+      position: absolute;
+      inset: 0;
+      display: none;
+    }
+    .sc-layer.active { display: block; }
+
+    /* Сцена 0.2: Аудитория ЕГЭ, доска с таймером и бланк */
+    .sc-exam-bg {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #DCE6DF 0%, #B7C7BE 55%, #7B624B 55%, #5C4735 100%);
+    }
+    .sc-board {
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 210px;
+      height: 76px;
+      background: #1E4638;
+      border: 3px solid var(--ink);
+      border-radius: 10px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #FDF6E7;
+      font-family: 'Rubik', monospace;
+    }
+    .sc-board-timer {
+      font-size: 24px;
+      font-weight: 900;
+      color: #FF6B5B;
+      letter-spacing: 0.08em;
+      text-shadow: 0 0 10px rgba(255, 107, 91, 0.6);
+    }
+    .sc-blank-paper {
+      position: absolute;
+      right: 16px;
+      bottom: 14px;
+      width: 112px;
+      height: 82px;
+      background: #FFFDF8;
+      border: 2.5px solid var(--ink);
+      border-radius: 8px;
+      box-shadow: var(--shadow-sm);
+      transform: rotate(6deg);
+      padding: 6px;
+      z-index: 4;
+    }
+    .sc-blank-err {
+      margin-top: 6px;
+      height: 18px;
+      border: 2px solid var(--alarm-red);
+      border-radius: 4px;
+      background: rgba(223, 75, 59, 0.16);
+      color: var(--alarm-red);
+      font-size: 10px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: pulseDot 1.2s infinite;
+    }
+
+    /* Сцена 0.3: Дождь, телефон и глитч-откат */
+    .sc-rain-bg {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #162231 0%, #26384E 65%, #1A2430 100%);
+    }
+    .sc-rain-drops {
+      position: absolute;
+      inset: -40px 0 0 0;
+      background-image: repeating-linear-gradient(
+        105deg,
+        rgba(170, 210, 255, 0.28) 0px,
+        rgba(170, 210, 255, 0.28) 1.5px,
+        transparent 1.5px,
+        transparent 18px
+      );
+      animation: rainFall 0.45s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes rainFall {
+      from { transform: translateY(0); }
+      to { transform: translateY(36px); }
+    }
+    .sc-phone-popup {
+      position: absolute;
+      right: 14px;
+      top: 46px;
+      width: 148px;
+      background: #1C2B3E;
+      color: #FDF6E7;
+      border: 2.5px solid var(--ink);
+      border-radius: 16px;
+      padding: 8px;
+      box-shadow: var(--shadow-hard);
+      z-index: 7;
+      transform: rotate(3deg);
+      transition: transform 0.25s ease;
+    }
+    .sc-phone-popup.vibe {
+      animation: screenShake 0.35s ease infinite;
+    }
+    .sc-glitch-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 12;
+      background: radial-gradient(circle, rgba(245, 166, 35, 0.95) 0%, rgba(223, 75, 59, 0.85) 55%, #1C2B3E 100%);
+      opacity: 0;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Rubik', monospace;
+      font-weight: 900;
+      font-size: 28px;
+      color: #FDF6E7;
+      text-shadow: 3px 3px 0 #241C15;
+    }
+    .sc-glitch-overlay.flash {
+      animation: glitchRewind 0.95s ease forwards;
+    }
+    @keyframes glitchRewind {
+      0% { opacity: 0; transform: scale(1.2); }
+      25% { opacity: 1; transform: scale(1); }
+      65% { opacity: 0.95; filter: hue-rotate(25deg); }
+      100% { opacity: 0; transform: scale(0.95); }
+    }
+
+    /* Сцена 1.5: Архив 17 попыток (ночная лампа + папка) */
+    .sc-archive-bg {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 30% 25%, #5A452A 0%, #241C15 72%);
+    }
+    .sc-lamp-cone {
+      position: absolute;
+      left: -10px;
+      top: 0;
+      width: 240px;
+      height: 100%;
+      background: linear-gradient(155deg, rgba(245, 200, 105, 0.36) 0%, rgba(245, 200, 105, 0) 70%);
+      pointer-events: none;
+      animation: lampFlicker 3.2s infinite;
+    }
+    @keyframes lampFlicker {
+      0%, 92%, 100% { opacity: 1; }
+      94% { opacity: 0.35; }
+      96% { opacity: 0.9; }
+      98% { opacity: 0.4; }
+    }
+    .sc-dossier {
+      position: absolute;
+      right: 18px;
+      bottom: 18px;
+      width: 118px;
+      height: 86px;
+      background: #E8CFA0;
+      border: 2.5px solid var(--ink);
+      border-radius: 8px;
+      box-shadow: var(--shadow-hard);
+      padding: 8px;
+      transform: rotate(-5deg);
+      z-index: 4;
+    }
+
+    .p01-fox-sprite {
+      position: absolute;
+      right: 8px;
+      bottom: 2%;
+      width: 132px;
+      height: 158px;
+      object-fit: contain;
+      object-position: bottom center;
+      filter: drop-shadow(0 5px 0 rgba(36, 28, 21, 0.55));
+      z-index: 6;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+    }
+    .p01-fox-sprite.hidden-fox {
+      opacity: 0;
+      transform: translateX(40px);
+      pointer-events: none;
+    }
+
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
@@ -1628,71 +1818,105 @@
     <!-- ==================== МОДАЛКА 9: ШПАРГАЛКА ==================== -->
     <div id="modalFormulas" class="modal-backdrop" onclick="closeOnBackdrop(event, 'modalFormulas')">
       <div class="comic-card w-full max-h-[84%] flex flex-col p-4 overflow-hidden">
-        <div class="flex items-center justify-between mb-2.5">
-          <div>
-            <p class="text-[10px] font-black uppercase text-[#29528F]">Быстрый справочник</p>
-            <h3 id="formulasTitle" class="text-lg font-black leading-tight">Шпаргалка ЕГЭ</h3>
-          </div>
+        <div class="flex items-center justify-between mb-3">
+          <h3 id="formulasTitle" class="text-base font-black">Шпаргалка • Математика</h3>
           <button onclick="closeModal('modalFormulas')" class="comic-btn bg-[#F4E6CC] w-8 h-8 flex items-center justify-center text-xs font-black">✕</button>
         </div>
         <div id="formulasList" class="flex-1 overflow-y-auto no-scrollbar flex flex-col gap-2"></div>
       </div>
     </div>
 
-    <!-- ==================== МОДАЛКА 10: ВИЗУАЛЬНАЯ НОВЕЛЛА ==================== -->
+    <!-- ==================== МОДАЛКА 10: ВИЗУАЛЬНАЯ НОВЕЛЛА (ГЛАВЫ 1–4) ==================== -->
     <div id="modalStory" class="modal-backdrop">
       <div class="comic-card w-full max-h-[90%] flex flex-col p-3.5 bg-[#FDF6E7] overflow-hidden">
         <div class="flex items-center justify-between gap-2 mb-2">
           <div class="min-w-0">
-            <p id="vnChapterTag" class="text-[10px] font-black uppercase tracking-wider text-[#DF4B3B]">ГЛАВА 1 • 29 МАЯ, 19:30</p>
-            <h3 id="vnChapterTitle" class="text-base font-black leading-tight truncate">Застывший будильник</h3>
+            <p id="vnTag" class="text-[10px] font-black uppercase tracking-wider text-[#225D49]">ГЛАВА 1 • 29 МАЯ, 19:30</p>
+            <h3 id="vnTitle" class="text-base font-black leading-tight truncate">Застывший будильник</h3>
           </div>
           <button onclick="closeModal('modalStory')" class="comic-btn bg-[#F4E6CC] w-7 h-7 flex items-center justify-center text-xs font-black shrink-0">✕</button>
         </div>
 
         <div id="vnStage" class="vn-stage">
           <img src="./room_idle.jpg" class="vn-bg" alt="" onerror="this.style.display='none'" />
-          <img id="vnSprite" src="./cat_idle.png?v=6" class="vn-sprite" alt="" onerror="this.style.display='none'" />
-          <span id="vnSpeakerBadge" class="absolute left-2.5 bottom-2 z-10 px-2.5 py-0.5 rounded-lg bg-[#F5A623] border-2 border-[#241C15] text-[11px] font-black">Кот</span>
+          <img id="vnSprite" src="./cat_idle.png?v=6" class="vn-sprite" alt="Персонаж" onerror="this.style.opacity='0.2'" />
         </div>
 
-        <div class="comic-card-alt p-3 mb-2.5 min-h-[86px] flex flex-col justify-between">
-          <p id="vnLineText" class="text-[13px] font-extrabold leading-snug text-[#241C15]"></p>
-          <p id="vnProgressDots" class="text-[10px] font-black opacity-50 text-right mt-1">1 / 6</p>
+        <div class="comic-card-alt p-3 mb-2.5 flex flex-col gap-1.5">
+          <div class="flex items-center justify-between">
+            <span id="vnSpeaker" class="inline-block px-2 py-0.5 rounded-lg bg-[#F5A623] border-[1.5px] border-[#241C15] text-[10px] font-black">Кот</span>
+            <span id="vnProgress" class="text-[10px] font-black opacity-60">1 / 6</span>
+          </div>
+          <p id="vnText" class="text-[13px] font-extrabold leading-snug text-[#241C15] min-h-[48px]"></p>
         </div>
 
-        <div id="vnControls" class="flex flex-col gap-2">
-          <button id="vnNextBtn" onclick="advanceStoryLine()" class="comic-btn w-full py-2.5 text-xs font-black bg-[#225D49] text-[#FDF6E7]">
-            Дальше →
-          </button>
-          <div id="vnChoiceBox" class="hidden flex flex-col gap-2"></div>
-        </div>
+        <div id="vnChoices" class="hidden flex flex-col gap-1.5 mb-2"></div>
+
+        <button id="vnNextBtn" onclick="nextVnLine()" class="comic-btn w-full py-2.5 text-xs font-black bg-[#225D49] text-[#FDF6E7]">
+          Дальше →
+        </button>
       </div>
     </div>
 
-    <!-- ==================== МОДАЛКА 11: ПРОЛОГ 0.1 — ТУРНИКЕТ ППЭ ==================== -->
+    <!-- ==================== МОДАЛКА 11: АНИМИРОВАННЫЕ СЦЕНЫ (0.1, 0.2, 0.3, 1.5) ==================== -->
     <div id="modalPrologue01" class="modal-backdrop">
       <div class="comic-card w-full max-h-[92%] flex flex-col p-3.5 bg-[#FDF6E7] overflow-hidden">
         <div class="flex items-center justify-between gap-2 mb-2">
           <div class="min-w-0">
             <p id="p01StepPill" class="text-[10px] font-black uppercase tracking-wider text-[#DF4B3B]">ПРОЛОГ 0.1 • 1/5</p>
-            <h3 class="text-base font-black leading-tight truncate">Турникет и холодные руки</h3>
+            <h3 id="p01SceneTitle" class="text-base font-black leading-tight truncate">Турникет и холодные руки</h3>
           </div>
           <button onclick="closeModal('modalPrologue01')" class="comic-btn bg-[#F4E6CC] w-7 h-7 flex items-center justify-center text-xs font-black shrink-0">✕</button>
         </div>
 
         <div class="p01-stage">
-          <div class="p01-hud-clock">ППЭ • <span id="p01ClockText">09:58</span> • пульс <span id="p01PulseText">118</span></div>
+          <div id="p01HudClock" class="p01-hud-clock">ППЭ • <span id="p01ClockText">09:58</span> • пульс <span id="p01PulseText">118</span></div>
           <div id="p01Camera" class="p01-camera">
-            <div class="p01-corridor-bg"></div>
-            <div class="p01-corridor-lights"></div>
-
-            <div class="p01-turnstile">
-              <div class="p01-post"><div id="p01LedLeft" class="p01-led"></div></div>
-              <div id="p01Barrier" class="p01-barrier"></div>
-              <div class="p01-post"><div id="p01LedRight" class="p01-led"></div></div>
+            <!-- Слой 1: Турникет ППЭ (0.1) -->
+            <div id="scLayerTurnstile" class="sc-layer active">
+              <div class="p01-corridor-bg"></div>
+              <div class="p01-corridor-lights"></div>
+              <div class="p01-turnstile">
+                <div class="p01-post"><div id="p01LedLeft" class="p01-led"></div></div>
+                <div id="p01Barrier" class="p01-barrier"></div>
+                <div class="p01-post"><div id="p01LedRight" class="p01-led"></div></div>
+              </div>
             </div>
 
+            <!-- Слой 2: Аудитория ЕГЭ (0.2) -->
+            <div id="scLayerExam" class="sc-layer">
+              <div class="sc-exam-bg"></div>
+              <div class="sc-board">
+                <span class="text-[9px] font-black uppercase opacity-75">До конца экзамена</span>
+                <span id="scExamTimer" class="sc-board-timer">03:15</span>
+              </div>
+              <div class="sc-blank-paper">
+                <p class="text-[8px] font-black uppercase opacity-70">Бланк №1</p>
+                <div id="scBlankErr" class="sc-blank-err">№6: ОШИБКА!</div>
+              </div>
+            </div>
+
+            <!-- Слой 3: Дождь и телефон (0.3) -->
+            <div id="scLayerRain" class="sc-layer">
+              <div class="sc-rain-bg"></div>
+              <div class="sc-rain-drops"></div>
+              <div id="scPhonePopup" class="sc-phone-popup">
+                <p class="text-[9px] font-black text-[#F5A623]">🦊 Лис (напарник)</p>
+                <p id="scPhoneText" class="text-[10px] font-bold leading-tight mt-0.5">Пропущенный (3) • «Стой у входа, я откатываю день!»</p>
+              </div>
+            </div>
+
+            <!-- Слой 4: Архив 17 попыток (1.5) -->
+            <div id="scLayerArchive" class="sc-layer">
+              <div class="sc-archive-bg"></div>
+              <div class="sc-lamp-cone"></div>
+              <div class="sc-dossier">
+                <p class="text-[9px] font-black uppercase text-[#DF4B3B]">АРХИВ • #16</p>
+                <p class="text-[9px] font-bold leading-tight mt-1">Причина срыва: спешка в знаке</p>
+              </div>
+            </div>
+
+            <!-- Персонаж: Кот -->
             <div id="p01CatRig" class="p01-cat-rig">
               <img id="p01CatSprite" class="p01-cat-sprite" src="./cat_idle.png?v=6" alt="Кот" />
               <div id="p01Sweat" class="p01-sweat"></div>
@@ -1706,7 +1930,11 @@
               </div>
               <div class="p01-hoodie"></div>
             </div>
+
+            <!-- Персонаж: Лего-лис (друг по математике) -->
+            <img id="p01FoxSprite" class="p01-fox-sprite hidden-fox" src="./fox_idle.png?v=6" alt="Лис" onerror="this.style.display='none'" />
           </div>
+          <div id="scGlitchOverlay" class="sc-glitch-overlay">⏪ 19:30 • ВИТОК №17</div>
           <div class="p01-vignette"></div>
         </div>
 
@@ -1717,13 +1945,15 @@
         </div>
 
         <div id="p01TaskBox" class="hidden comic-card-alt p-2.5 mb-2 bg-[#FFFDF8]">
-          <p class="text-[11px] font-black text-[#225D49] mb-1">Разминка перед входом (выровнять пульс):</p>
-          <p class="text-xs font-extrabold mb-2">В равнобедренном △ABC (AC — основание) ∠B = 76°. Чему равен ∠A?</p>
+          <p id="p01TaskTitle" class="text-[11px] font-black text-[#225D49] mb-1">Разминка перед входом:</p>
+          <p id="p01TaskQuestion" class="text-xs font-extrabold mb-2"></p>
           <div class="flex gap-2">
-            <input id="p01AnsInput" type="number" inputmode="numeric" placeholder="Градусы" onkeydown="if(event.key==='Enter') checkP01Warmup()" class="flex-1 bg-[#FDF6E7] border-2 border-[#241C15] rounded-xl px-3 py-1.5 text-sm font-black outline-none" />
+            <input id="p01AnsInput" type="text" inputmode="decimal" placeholder="Впиши ответ" onkeydown="if(event.key==='Enter') checkP01Warmup()" class="flex-1 bg-[#FDF6E7] border-2 border-[#241C15] rounded-xl px-3 py-1.5 text-sm font-black outline-none" />
             <button onclick="checkP01Warmup()" class="comic-btn px-3.5 py-1.5 text-xs font-black bg-[#F5A623] text-[#241C15]">Проверить</button>
           </div>
         </div>
+
+        <div id="p01ChoiceBox" class="hidden flex flex-col gap-1.5 mb-2"></div>
 
         <button id="p01NextBtn" onclick="nextP01Beat()" class="comic-btn w-full py-2.5 text-xs font-black bg-[#225D49] text-[#FDF6E7]">
           Дальше →
@@ -3254,6 +3484,28 @@
         choices: []
       },
       {
+        id: "ch0_2",
+        num: "0.2",
+        needSolved: 0,
+        tag: "ПРОЛОГ 0.2 • 30 МАЯ, 10:40",
+        title: "Ловушка на бланке",
+        isInteractiveScene: true,
+        spoilers: [],
+        lines: [],
+        choices: []
+      },
+      {
+        id: "ch0_3",
+        num: "0.3",
+        needSolved: 0,
+        tag: "ПРОЛОГ 0.3 • 30 МАЯ, 14:12 → 19:30",
+        title: "Дождь, звонок и откат",
+        isInteractiveScene: true,
+        spoilers: [],
+        lines: [],
+        choices: []
+      },
+      {
         id: "ch1",
         num: 1,
         needSolved: 0,
@@ -3280,6 +3532,19 @@
             reply: { who: "cat", name: "Кот", emo: "idle", text: "Умно. Открывай тетрадь и реши 2 любые задачи — посмотрим, дрогнет ли стрелка на 19:31." }
           }
         ]
+      },
+      {
+        id: "ch1_5",
+        num: "1.5",
+        needSolved: 1,
+        tag: "СЦЕНА 1.5 • 29 МАЯ, 20:15",
+        title: "Архив семнадцати попыток",
+        isInteractiveScene: true,
+        spoilers: [
+          "🗂 В нижнем ящике стола звякнул замок — там лежат черновики из Витка №16..."
+        ],
+        lines: [],
+        choices: []
       },
       {
         id: "ch2",
@@ -3629,66 +3894,85 @@
     }
 
     function openStoryChapter(chId) {
-      if (chId === "ch0_1") {
-        openPrologue01();
+      if (ANIMATED_SCENES[chId]) {
+        openAnimatedScene(chId);
         return;
       }
       const ch = STORY_CHAPTERS.find((c) => c.id === chId);
       if (!ch) return;
       activeVnChapter = ch;
       activeVnIdx = 0;
-      document.getElementById("vnChapterTag").textContent = ch.tag;
-      document.getElementById("vnChapterTitle").textContent = ch.title;
+
+      document.getElementById("vnTag").textContent = ch.tag;
+      document.getElementById("vnTitle").textContent = ch.title;
+      document.getElementById("vnChoices").classList.add("hidden");
       document.getElementById("vnNextBtn").classList.remove("hidden");
-      document.getElementById("vnChoiceBox").classList.add("hidden");
+
       openModal("modalStory");
-      renderStoryLine();
+      renderVnLine();
     }
 
-    function renderStoryLine() {
+    function renderVnLine() {
       if (!activeVnChapter) return;
       const line = activeVnChapter.lines[activeVnIdx];
       if (!line) return;
 
-      const sp = document.getElementById("vnSprite");
-      sp.src = `./${line.who}_${line.emo || "idle"}.png?v=6`;
-      sp.classList.remove("pop");
-      void sp.offsetWidth;
-      sp.classList.add("pop");
+      document.getElementById("vnSpeaker").textContent = line.name || "Кот";
+      document.getElementById("vnText").textContent = line.text || "";
+      document.getElementById("vnProgress").textContent = `${activeVnIdx + 1} / ${activeVnChapter.lines.length}`;
 
-      document.getElementById("vnSpeakerBadge").textContent = line.name;
-      document.getElementById("vnLineText").textContent = line.text;
-      document.getElementById("vnProgressDots").textContent = `${activeVnIdx + 1} / ${activeVnChapter.lines.length}`;
+      const spr = document.getElementById("vnSprite");
+      spr.src = `./${line.who || "cat"}_${line.emo || "idle"}.png?v=6`;
+      spr.classList.remove("pop");
+      void spr.offsetWidth;
+      spr.classList.add("pop");
 
       if (line.sfx && SFX[line.sfx]) SFX[line.sfx]();
-      else SFX.penClick();
-
       if (line.shake) {
         const st = document.getElementById("vnStage");
         st.classList.remove("shake-hit");
         void st.offsetWidth;
         st.classList.add("shake-hit");
+        haptic("error");
       }
-    }
 
-    function advanceStoryLine() {
-      if (!activeVnChapter) return;
-      if (activeVnIdx < activeVnChapter.lines.length - 1) {
-        activeVnIdx++;
-        renderStoryLine();
-      } else {
-        document.getElementById("vnNextBtn").classList.add("hidden");
-        const cBox = document.getElementById("vnChoiceBox");
-        cBox.classList.remove("hidden");
-        cBox.innerHTML = activeVnChapter.choices.map((opt, idx) => `
-          <button onclick="pickStoryChoice(${idx})" class="comic-btn w-full py-2.5 px-3 text-left text-xs font-black bg-[#F5A623] text-[#241C15]">
+      const nextBtn = document.getElementById("vnNextBtn");
+      const choicesBox = document.getElementById("vnChoices");
+      const isLastLine = activeVnIdx >= activeVnChapter.lines.length - 1;
+
+      if (isLastLine && activeVnChapter.choices && activeVnChapter.choices.length > 0) {
+        choicesBox.innerHTML = activeVnChapter.choices.map((opt, idx) => `
+          <button onclick="pickVnChoice(${idx})" class="comic-btn w-full py-2 px-3 text-left text-xs font-black bg-[#F5A623] text-[#241C15]">
             ${opt.label}
           </button>
         `).join("");
+        choicesBox.classList.remove("hidden");
+        nextBtn.classList.add("hidden");
+      } else {
+        choicesBox.classList.add("hidden");
+        nextBtn.classList.remove("hidden");
+        nextBtn.textContent = isLastLine ? "Завершить главу ✓" : "Дальше →";
       }
     }
 
-    function pickStoryChoice(idx) {
+    function nextVnLine() {
+      if (!activeVnChapter) return;
+      if (activeVnIdx < activeVnChapter.lines.length - 1) {
+        activeVnIdx++;
+        renderVnLine();
+      } else {
+        if (!state.storyRead.includes(activeVnChapter.id)) {
+          state.storyRead.push(activeVnChapter.id);
+          saveState();
+          renderHUD();
+          updateStudyStoryStrip();
+          renderStoryChaptersList();
+        }
+        closeModal("modalStory");
+      }
+    }
+
+    function pickVnChoice(idx) {
       if (!activeVnChapter) return;
       const opt = activeVnChapter.choices[idx];
       if (!opt) return;
@@ -3698,71 +3982,223 @@
         state.storyRead.push(activeVnChapter.id);
         state.storyChoices[activeVnChapter.id] = idx;
         if (opt.reward) {
-          state.walletRub += opt.reward;
-          spawnFloatText(`+${opt.reward} ₽`, "#F5A623");
-          spawnConfetti();
+          state.walletRub = Math.max(0, state.walletRub + opt.reward);
+          spawnFloatText(opt.reward > 0 ? `+${opt.reward} ₽` : `${opt.reward} ₽`, opt.reward > 0 ? "#225D49" : "#DF4B3B");
+          if (opt.reward > 0) {
+            SFX.coins();
+            spawnConfetti();
+          } else {
+            SFX.wrong();
+          }
         }
         saveState();
         renderHUD();
         updateStudyStoryStrip();
         renderStoryChaptersList();
+      } else {
+        SFX.penClick();
       }
 
-      const rep = opt.reply;
-      document.getElementById("vnSprite").src = `./${rep.who}_${rep.emo || "happy"}.png?v=6`;
-      document.getElementById("vnSpeakerBadge").textContent = rep.name;
-      document.getElementById("vnLineText").textContent = rep.text;
-      SFX.correct();
-
-      document.getElementById("vnChoiceBox").innerHTML = `
-        <button onclick="finishStoryModal(${Boolean(opt.openTutorAfter)})" class="comic-btn w-full py-2.5 text-xs font-black bg-[#225D49] text-[#FDF6E7]">
-          ${opt.openTutorAfter ? "Открыть запись на разбор 1-на-1 →" : "Закрыть главу и решать дальше →"}
-        </button>
-      `;
-    }
-
-    function finishStoryModal(shouldOpenTutor) {
-      closeModal("modalStory");
-      if (shouldOpenTutor) openModal("modalTutor");
-    }
-
-    // ==================== 9.6 ПРОЛОГ 0.1 (ИНТЕРАКТИВНАЯ СЦЕНА У ТУРНИКЕТА) ====================
-    const PROLOGUE_01_BEATS = [
-      {
-        clock: "09:58", pulse: 118, speaker: "Кот (напарник)",
-        text: "Турникет ППЭ впереди. Паспорт проверили, но руки ледяные.",
-        cam: "zoom-in", led: "", barrier: "", sweat: false, shake: false, emo: "idle",
-        spoiler: "Спойлер: в бланке №1 уже дрогнула первая клетка..."
-      },
-      {
-        clock: "09:59", pulse: 134, speaker: "Лис (в чате)",
-        text: "«Не торопись на №1–3, проверь знаки. Если сорвёшься — потом не догонишь.»",
-        cam: "zoom-deep panic-tint", led: "red", barrier: "locked", sweat: true, shake: true, emo: "upset",
-        spoiler: "Спойлер: датчик сканера мигнул красным — пульс выше нормы."
-      },
-      {
-        clock: "09:59", pulse: 141, speaker: "Кот (напарник)",
-        text: "Соберись! Одна быстрая задача на внимание — и пройдём рамку.",
-        cam: "zoom-deep panic-tint", led: "red", barrier: "locked", sweat: true, shake: false, emo: "upset",
-        task: true,
-        spoiler: "Подсказка: углы при основании равны, (180° − 76°) / 2."
-      },
-      {
-        clock: "10:00", pulse: 102, speaker: "Кот (напарник)",
-        text: "Есть! Дыхание ровное, створки открыты. Заходим в аудиторию.",
-        cam: "zoom-in", led: "green", barrier: "open", sweat: false, shake: false, emo: "happy",
-        spoiler: "Но в аудитории всё пойдёт не по плану... и ты окажешься в комнате 29 мая."
-      },
-      {
-        clock: "10:00", pulse: 98, speaker: "Система",
-        text: "Пролог 0.1 пройден! Пора вернуться в комнату 29 мая и разобраться с застывшим будильником.",
-        cam: "", led: "green", barrier: "open", sweat: false, shake: false, emo: "idle",
-        spoiler: "Открыта Глава 1: «Застывший будильник»."
+      if (opt.reply) {
+        document.getElementById("vnSpeaker").textContent = opt.reply.name || "Кот";
+        document.getElementById("vnText").textContent = opt.reply.text || "";
+        document.getElementById("vnSprite").src = `./${opt.reply.who || "cat"}_${opt.reply.emo || "happy"}.png?v=6`;
       }
-    ];
 
+      document.getElementById("vnChoices").classList.add("hidden");
+      const nextBtn = document.getElementById("vnNextBtn");
+      nextBtn.classList.remove("hidden");
+      nextBtn.textContent = opt.openTutorAfter ? "Открыть разбор 1-на-1 →" : "Вернуться в комнату →";
+      nextBtn.onclick = () => {
+        nextBtn.onclick = nextVnLine;
+        closeModal("modalStory");
+        if (opt.openTutorAfter) openModal("modalTutor");
+      };
+    }
+
+    // ==================== 9.6 АНИМИРОВАННЫЕ СЦЕНЫ (0.1, 0.2, 0.3, 1.5) ====================
+    const ANIMATED_SCENES = {
+      ch0_1: {
+        id: "ch0_1",
+        code: "ПРОЛОГ 0.1",
+        title: "Турникет и холодные руки",
+        layer: "scLayerTurnstile",
+        nextChapterId: "ch0_2",
+        beats: [
+          {
+            hud: "ППЭ", clock: "09:58", pulse: 118, speaker: "Кот (напарник)",
+            text: "Турникет ППЭ впереди. Паспорт проверили, но руки ледяные.",
+            cam: "zoom-in", led: "", barrier: "", sweat: false, shake: false, emo: "idle",
+            spoiler: "Спойлер: в бланке №1 уже дрогнула первая клетка..."
+          },
+          {
+            hud: "ППЭ", clock: "09:59", pulse: 134, speaker: "Лис (в чате)",
+            text: "«Не торопись на №1–3, проверь знаки. Если сорвёшься — потом не догонишь.»",
+            cam: "zoom-deep panic-tint", led: "red", barrier: "locked", sweat: true, shake: true, emo: "upset",
+            spoiler: "Спойлер: датчик сканера мигнул красным — пульс выше нормы."
+          },
+          {
+            hud: "ППЭ", clock: "09:59", pulse: 141, speaker: "Кот (напарник)",
+            text: "Соберись! Одна быстрая задача на внимание — и пройдём рамку.",
+            cam: "zoom-deep panic-tint", led: "red", barrier: "locked", sweat: true, shake: false, emo: "upset",
+            task: {
+              title: "Разминка перед входом (выровнять пульс):",
+              question: "В равнобедренном △ABC (AC — основание) ∠B = 76°. Чему равен ∠A?",
+              answers: ["52"],
+              reward: 10,
+              failHint: "Мимо! В равнобедренном треугольнике ∠A = (180 − 76) / 2 = 52."
+            },
+            spoiler: "Подсказка: углы при основании равны, (180° − 76°) / 2."
+          },
+          {
+            hud: "ППЭ", clock: "10:00", pulse: 102, speaker: "Кот (напарник)",
+            text: "Есть! Дыхание ровное, створки открыты. Заходим в аудиторию.",
+            cam: "zoom-in", led: "green", barrier: "open", sweat: false, shake: false, emo: "happy",
+            spoiler: "Дальше — Сцена 0.2: первые 40 минут и ловушка на бланке."
+          }
+        ]
+      },
+      ch0_2: {
+        id: "ch0_2",
+        code: "ПРОЛОГ 0.2",
+        title: "Ловушка на бланке",
+        layer: "scLayerExam",
+        nextChapterId: "ch0_3",
+        beats: [
+          {
+            hud: "АУД. 204", clock: "10:40", pulse: 126, examTimer: "03:15", blankText: "№6: СЧЁТ...",
+            speaker: "Кот (напарник)",
+            text: "Прошло 40 минут. За соседней партой уже шуршат вторым бланком, а мы застряли на простом счёте.",
+            cam: "zoom-in", sweat: false, shake: false, emo: "idle",
+            spoiler: "Спойлер: спешка на ЕГЭ стоит дороже, чем сложная задача."
+          },
+          {
+            hud: "АУД. 204", clock: "10:44", pulse: 148, examTimer: "03:11", blankText: "№6: МИНУС?!",
+            speaker: "Кот (напарник)",
+            text: "СТОЙ! Посмотри, что ты чуть не вписал в клетку. Здесь классическая ловушка со знаком и квадратом!",
+            cam: "zoom-deep panic-tint", sweat: true, shake: true, emo: "upset",
+            task: {
+              title: "Спаси бланк №1 (проверь знак!):",
+              question: "Вычисли аккуратно: 2 − (−3)² = ?",
+              answers: ["-7"],
+              reward: 10,
+              failHint: "Осторожно! Сначала (−3)² = 9, а потом 2 − 9 = −7."
+            },
+            spoiler: "Подсказка: минус перед скобкой в квадрат НЕ возводится."
+          },
+          {
+            hud: "АУД. 204", clock: "11:05", pulse: 138, examTimer: "02:50", blankText: "БЛАНК СБИТ",
+            speaker: "Кот (напарник)",
+            text: "Время летит, а в №12 и №13 уже пошла паника. Как реагируем прямо сейчас?",
+            cam: "zoom-deep panic-tint", sweat: true, shake: false, emo: "upset",
+            choices: [
+              {
+                label: "😰 Гнать наугад без черновика (−20 ₽ за панику)",
+                deltaRub: -20,
+                nextText: "Рука дрогнула — две ошибки в первой части улетели в бланк. Списано −20 ₽ дисциплины."
+              },
+              {
+                label: "🧊 Выдохнуть и зафиксировать ошибку (0 ₽)",
+                deltaRub: 0,
+                nextText: "Пульс упал, но времени на вторую часть уже не хватает... Звенит финальный звонок."
+              }
+            ],
+            spoiler: "Твой выбор влияет на Кошелёк дисциплины."
+          },
+          {
+            hud: "АУД. 204", clock: "13:55", pulse: 112, examTimer: "00:00", blankText: "СДАТЬ КИМ",
+            speaker: "Организатор",
+            text: "«Время вышло. Положите ручки на край стола.» В голове пустота... Выходим на улицу.",
+            cam: "", sweat: false, shake: true, emo: "upset",
+            spoiler: "Дальше — Сцена 0.3: дождь у школы и неожиданный звонок от Лиса."
+          }
+        ]
+      },
+      ch0_3: {
+        id: "ch0_3",
+        code: "ПРОЛОГ 0.3",
+        title: "Дождь, звонок и откат",
+        layer: "scLayerRain",
+        nextChapterId: "ch1",
+        beats: [
+          {
+            hud: "УЛИЦА", clock: "14:12", pulse: 96, phoneText: "Пропущенный (3) • 🦊 Лис",
+            speaker: "Кот (напарник)",
+            text: "Серый дождь у крыльца школы. Ощущение, что мог написать намного лучше — если бы не этот ступор в начале.",
+            cam: "zoom-in", sweat: false, shake: false, emo: "upset", showFox: false,
+            spoiler: "В кармане внезапно завибрировал телефон..."
+          },
+          {
+            hud: "УЛИЦА", clock: "14:13", pulse: 118, phoneVibe: true, phoneText: "«Не уходи! Я уже держу 29 мая, ща откатим!»",
+            speaker: "Лего-лис (друг)",
+            text: "«Алло, бро! Ты реально думал, что я оставлю тебя в этом провале? Держись за рюкзак — я запускаю откат!»",
+            cam: "zoom-deep", sweat: false, shake: true, emo: "idle", showFox: true, foxEmo: "happy",
+            spoiler: "Экран телефона вспыхнул янтарным светом..."
+          },
+          {
+            hud: "ОТКАТ", clock: "19:30", pulse: 105, glitch: true, phoneText: "29 МАЯ • 19:30",
+            speaker: "Лего-лис (друг)",
+            text: "БАМ! Добро пожаловать обратно в вечер 29 мая! Мы снова в комнате, кофе горячий, а экзамен только завтра.",
+            cam: "zoom-in", sweat: false, shake: true, emo: "happy", showFox: true, foxEmo: "happy",
+            spoiler: "Но Лис пока не знает, что будильник заклинило намертво..."
+          },
+          {
+            hud: "КОМНАТА", clock: "19:30", pulse: 88, phoneText: "ВИТОК №17 АКТИВЕН",
+            speaker: "Кот (напарник)",
+            text: "Пролог завершён! Пора открыть Главу 1 — и проверить, почему стрелки будильника вообще не двигаются.",
+            cam: "", sweat: false, shake: false, emo: "idle", showFox: true, foxEmo: "idle",
+            spoiler: "Открывается Глава 1: «Застывший будильник»."
+          }
+        ]
+      },
+      ch1_5: {
+        id: "ch1_5",
+        code: "СЦЕНА 1.5",
+        title: "Архив семнадцати попыток",
+        layer: "scLayerArchive",
+        nextChapterId: "ch2",
+        beats: [
+          {
+            hud: "КОМНАТА", clock: "20:15", pulse: 104,
+            speaker: "Кот (напарник)",
+            text: "Пока Лис отвернулся к окну, я открыл нижний ящик стола. Тут целая пачка старых черновиков — все с твоим почерком.",
+            cam: "zoom-in", sweat: false, shake: false, emo: "idle", showFox: false,
+            spoiler: "На обложке папки красной ручкой выведено: «ВИТОК №16»."
+          },
+          {
+            hud: "АРХИВ", clock: "20:16", pulse: 122,
+            speaker: "Лего-лис (друг)",
+            text: "Эй, не трогай это! В 16-м витке мы почти выбрались, но ты перестал проверять условия и снова слил баллы на знаке.",
+            cam: "zoom-deep panic-tint", sweat: true, shake: true, emo: "upset", showFox: true, foxEmo: "upset",
+            spoiler: "В папке спрятана заметка про главную ловушку следующего варианта."
+          },
+          {
+            hud: "АРХИВ", clock: "20:17", pulse: 110,
+            speaker: "Кот (напарник)",
+            text: "Ящик снова пытается захлопнуться сам. Потратим монеты на архивный ключ или сэкономим копилку?",
+            cam: "zoom-in", sweat: false, shake: false, emo: "idle", showFox: true, foxEmo: "idle",
+            choices: [
+              {
+                label: "🔑 Купить архивный ключ (−30 ₽) — забрать подсказку",
+                deltaRub: -30,
+                nextText: "Ключ сработал! Заметка сохранена: «В задачах №1–12 всегда перечитывай, что именно просят найти — больший или меньший корень»."
+              },
+              {
+                label: "💰 Сэкономить копилку (0 ₽) — прорвёмся сами",
+                deltaRub: 0,
+                nextText: "Копилка цела! Лис усмехнулся: «Ну смотри, на 150 задач до разбора 1-на-1 накопишь быстрее»."
+              }
+            ],
+            spoiler: "Реши ещё 1 задачу, чтобы открыть Главу 2: «Пропуск из завтра»."
+          }
+        ]
+      }
+    };
+
+    let activeAnimScene = null;
     let p01Step = 0;
     let p01WarmupSolved = false;
+    let p01ChoiceDone = false;
 
     function initP01CatSprite() {
       const img = document.getElementById("p01CatSprite");
@@ -3773,34 +4209,65 @@
       if (img.complete && img.naturalWidth > 0) rig.classList.add("has-sprite");
     }
 
-    function openPrologue01() {
+    function openAnimatedScene(sceneId) {
+      const sc = ANIMATED_SCENES[sceneId];
+      if (!sc) return;
+      activeAnimScene = sc;
       p01Step = 0;
       p01WarmupSolved = false;
+      p01ChoiceDone = false;
+
+      document.getElementById("p01SceneTitle").textContent = sc.title;
+      ["scLayerTurnstile", "scLayerExam", "scLayerRain", "scLayerArchive"].forEach((lid) => {
+        const el = document.getElementById(lid);
+        if (el) el.classList.toggle("active", lid === sc.layer);
+      });
+
       const inp = document.getElementById("p01AnsInput");
       if (inp) inp.value = "";
       openModal("modalPrologue01");
       applyP01Beat();
     }
 
-    function applyP01Beat() {
-      const b = PROLOGUE_01_BEATS[p01Step];
-      if (!b) return;
+    function openPrologue01() {
+      openAnimatedScene("ch0_1");
+    }
 
-      document.getElementById("p01StepPill").textContent = `ПРОЛОГ 0.1 • ${p01Step + 1}/${PROLOGUE_01_BEATS.length}`;
-      document.getElementById("p01ClockText").textContent = b.clock;
-      document.getElementById("p01PulseText").textContent = b.pulse;
+    function applyP01Beat() {
+      if (!activeAnimScene) return;
+      const beats = activeAnimScene.beats;
+      const b = beats[p01Step];
+      if (!b) return;
+      p01ChoiceDone = false;
+
+      document.getElementById("p01StepPill").textContent = `${activeAnimScene.code} • ${p01Step + 1}/${beats.length}`;
+      document.getElementById("p01HudClock").innerHTML = `${b.hud || "ППЭ"} • <span id="p01ClockText">${b.clock}</span> • пульс <span id="p01PulseText">${b.pulse}</span>`;
       document.getElementById("p01Speaker").textContent = b.speaker;
       document.getElementById("p01LineText").textContent = b.text;
       document.getElementById("p01SpoilerText").textContent = b.spoiler || "";
 
       const sprite = document.getElementById("p01CatSprite");
-      if (sprite && b.emo) {
-        sprite.src = `./cat_${b.emo}.png?v=6`;
+      if (sprite && b.emo) sprite.src = `./cat_${b.emo}.png?v=6`;
+
+      const foxEl = document.getElementById("p01FoxSprite");
+      if (foxEl) {
+        if (b.showFox) {
+          foxEl.src = `./fox_${b.foxEmo || "idle"}.png?v=6`;
+          foxEl.classList.remove("hidden-fox");
+        } else {
+          foxEl.classList.add("hidden-fox");
+        }
       }
 
       const cam = document.getElementById("p01Camera");
       cam.className = `p01-camera ${b.cam || ""}`;
-      if (b.shake) {
+      if (b.glitch) {
+        const gl = document.getElementById("scGlitchOverlay");
+        gl.classList.remove("flash");
+        void gl.offsetWidth;
+        gl.classList.add("flash");
+        SFX.fever();
+      } else if (b.shake) {
         cam.classList.add("shake-hit");
         SFX.vineBoom();
         haptic("error");
@@ -3810,25 +4277,56 @@
         SFX.watchTick();
       }
 
-      document.getElementById("p01LedLeft").className = `p01-led ${b.led || ""}`;
-      document.getElementById("p01LedRight").className = `p01-led ${b.led || ""}`;
-      document.getElementById("p01Barrier").className = `p01-barrier ${b.barrier || ""}`;
-      document.getElementById("p01Sweat").classList.toggle("show", Boolean(b.sweat));
+      if (activeAnimScene.layer === "scLayerTurnstile") {
+        document.getElementById("p01LedLeft").className = `p01-led ${b.led || ""}`;
+        document.getElementById("p01LedRight").className = `p01-led ${b.led || ""}`;
+        document.getElementById("p01Barrier").className = `p01-barrier ${b.barrier || ""}`;
+      }
+      if (activeAnimScene.layer === "scLayerExam") {
+        if (b.examTimer) document.getElementById("scExamTimer").textContent = b.examTimer;
+        if (b.blankText) document.getElementById("scBlankErr").textContent = b.blankText;
+      }
+      if (activeAnimScene.layer === "scLayerRain") {
+        const ph = document.getElementById("scPhonePopup");
+        if (b.phoneText) document.getElementById("scPhoneText").textContent = b.phoneText;
+        ph.classList.toggle("vibe", Boolean(b.phoneVibe));
+      }
 
+      document.getElementById("p01Sweat").classList.toggle("show", Boolean(b.sweat));
       const px = b.sweat ? "8px" : "5px";
       document.getElementById("p01PupilL").style.transform = `translate(${px}, 2px)`;
       document.getElementById("p01PupilR").style.transform = `translate(${px}, 2px)`;
 
       const taskBox = document.getElementById("p01TaskBox");
+      const choiceBox = document.getElementById("p01ChoiceBox");
       const nextBtn = document.getElementById("p01NextBtn");
+
       if (b.task) {
+        document.getElementById("p01TaskTitle").textContent = b.task.title;
+        document.getElementById("p01TaskQuestion").textContent = b.task.question;
+        document.getElementById("p01AnsInput").value = "";
         taskBox.classList.remove("hidden");
+        choiceBox.classList.add("hidden");
+        nextBtn.classList.remove("hidden");
         nextBtn.textContent = "Пропустить разминку →";
+      } else if (b.choices && b.choices.length) {
+        taskBox.classList.add("hidden");
+        choiceBox.classList.remove("hidden");
+        choiceBox.innerHTML = b.choices.map((c, idx) => `
+          <button onclick="pickP01Choice(${idx})" class="comic-btn w-full py-2 px-3 text-left text-xs font-black bg-[#F5A623] text-[#241C15]">
+            ${c.label}
+          </button>
+        `).join("");
+        nextBtn.classList.add("hidden");
       } else {
         taskBox.classList.add("hidden");
-        if (p01Step === PROLOGUE_01_BEATS.length - 1) {
-          completePrologue01();
-          nextBtn.textContent = !state.storyRead.includes("ch1") ? "Перейти к Главе 1 →" : "Вернуться в комнату →";
+        choiceBox.classList.add("hidden");
+        nextBtn.classList.remove("hidden");
+        if (p01Step === beats.length - 1) {
+          completeAnimatedScene();
+          const nextCh = STORY_CHAPTERS.find((c) => c.id === activeAnimScene.nextChapterId);
+          const canJump = nextCh && state.solvedIds.length >= nextCh.needSolved && !state.storyRead.includes(nextCh.id);
+          nextBtn.textContent = canJump ? `Перейти: Глава ${nextCh.num} →` : "Вернуться в комнату →";
         } else {
           nextBtn.textContent = "Дальше →";
         }
@@ -3836,23 +4334,58 @@
     }
 
     function checkP01Warmup() {
-      const raw = (document.getElementById("p01AnsInput").value || "").trim();
-      if (Number(raw) === 52) {
+      if (!activeAnimScene) return;
+      const b = activeAnimScene.beats[p01Step];
+      if (!b || !b.task) return;
+      const raw = (document.getElementById("p01AnsInput").value || "").trim().replace(",", ".");
+      const ok = b.task.answers.some((a) => a === raw || Number(a) === Number(raw));
+      if (ok) {
         haptic("success");
         SFX.correct();
         p01WarmupSolved = true;
-        p01Step = 3;
+        p01Step = Math.min(p01Step + 1, activeAnimScene.beats.length - 1);
         applyP01Beat();
       } else {
         haptic("error");
         SFX.wrong();
-        document.getElementById("p01SpoilerText").textContent = "Мимо! В равнобедренном треугольнике ∠A = (180 − 76) / 2 = 52.";
+        document.getElementById("p01SpoilerText").textContent = b.task.failHint;
       }
     }
 
-    function completePrologue01() {
-      if (!state.storyRead.includes("ch0_1")) {
-        state.storyRead.push("ch0_1");
+    function pickP01Choice(idx) {
+      if (!activeAnimScene) return;
+      const b = activeAnimScene.beats[p01Step];
+      const opt = b && b.choices ? b.choices[idx] : null;
+      if (!opt) return;
+
+      const delta = opt.deltaRub || 0;
+      if (delta !== 0 && !state.storyRead.includes(activeAnimScene.id)) {
+        state.walletRub = Math.max(0, state.walletRub + delta);
+        saveState();
+        renderHUD();
+        spawnFloatText(delta > 0 ? `+${delta} ₽` : `${delta} ₽`, delta > 0 ? "#225D49" : "#DF4B3B");
+        if (delta < 0) SFX.wrong(); else SFX.coins();
+      } else {
+        SFX.penClick();
+      }
+
+      document.getElementById("p01LineText").textContent = opt.nextText;
+      document.getElementById("p01ChoiceBox").classList.add("hidden");
+      const nextBtn = document.getElementById("p01NextBtn");
+      nextBtn.classList.remove("hidden");
+      p01ChoiceDone = true;
+      if (p01Step === activeAnimScene.beats.length - 1) {
+        completeAnimatedScene();
+        nextBtn.textContent = "Закрыть сцену →";
+      } else {
+        nextBtn.textContent = "Дальше →";
+      }
+    }
+
+    function completeAnimatedScene() {
+      if (!activeAnimScene) return;
+      if (!state.storyRead.includes(activeAnimScene.id)) {
+        state.storyRead.push(activeAnimScene.id);
         if (p01WarmupSolved) {
           state.walletRub += 10;
           spawnFloatText("+10 ₽", "#225D49");
@@ -3866,13 +4399,16 @@
     }
 
     function nextP01Beat() {
-      if (p01Step < PROLOGUE_01_BEATS.length - 1) {
+      if (!activeAnimScene) return;
+      if (p01Step < activeAnimScene.beats.length - 1) {
         p01Step++;
         applyP01Beat();
       } else {
+        const nextId = activeAnimScene.nextChapterId;
         closeModal("modalPrologue01");
-        if (!state.storyRead.includes("ch1")) {
-          openStoryChapter("ch1");
+        const nextCh = STORY_CHAPTERS.find((c) => c.id === nextId);
+        if (nextCh && state.solvedIds.length >= nextCh.needSolved && !state.storyRead.includes(nextCh.id)) {
+          openStoryChapter(nextCh.id);
         }
       }
     }
