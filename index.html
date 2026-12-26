@@ -9,10 +9,11 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Шрифты для теплого комикс-интерфейса и рукописного текста в тетради -->
+  <!-- Шрифты для теплого комикс-интерфейса и рукописного текста в тетради (не блокируют запуск!) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@700;800;900&family=Rubik:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@700;800;900&family=Rubik:wght@600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@700;800;900&family=Rubik:wght@600;700;800;900&display=swap" rel="stylesheet" /></noscript>
 
   <style>
     /* ==================== КОМИКС-ПАЛИТРА И ПЕРЕМЕННЫЕ ==================== */
@@ -351,17 +352,17 @@
 
     .speech-bubble {
       position: absolute;
-      max-width: 190px;
+      max-width: 225px;
       background: #FFFDF8;
       color: var(--ink);
       border: 2.5px solid var(--ink);
       border-radius: 16px;
-      padding: 7px 11px;
+      padding: 8px 12px;
       font-size: 12px;
       font-weight: 800;
-      line-height: 1.25;
+      line-height: 1.28;
       box-shadow: 3px 3px 0 var(--ink);
-      z-index: 18;
+      z-index: 26;
       opacity: 0;
       transform: translateY(6px) scale(0.92);
       transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -889,15 +890,15 @@
         </div>
       </div>
 
-      <!-- Облачко реплики в комнате -->
-      <div id="roomBubble" class="speech-bubble" style="left: 16%; top: 14%;">
-        Тыкни на тетрадку — разберём пару задач!
+      <!-- Облачко реплики в комнате (всегда ниже кнопки сюжета, не перекрывается) -->
+      <div id="roomBubble" class="speech-bubble" style="left: 12px; top: 86px;">
+        Стой... посмотри на будильник. Он уже час стоит на 19:30.
       </div>
 
       <!-- Компактная кнопка сюжета в комнате -->
-      <button id="roomStoryPill" onclick="openNextAvailableChapter()" class="comic-btn absolute left-3 top-14 z-20 flex items-center gap-1.5 px-2.5 py-1.5 bg-[#1C2B3E] text-[#FDF6E7] text-[11px] font-black">
+      <button id="roomStoryPill" onclick="openNextAvailableChapter()" class="comic-btn absolute left-3 top-11 z-20 flex items-center gap-1.5 px-2.5 py-1.5 bg-[#1C2B3E] text-[#FDF6E7] text-[11px] font-black">
         <span>🎬</span>
-        <span id="roomStoryPillText">Глава 1: Петля 29 мая</span>
+        <span id="roomStoryPillText">Глава 1: 19:30</span>
       </button>
     </main>
 
@@ -1408,8 +1409,8 @@
       <div class="comic-card w-full max-h-[90%] flex flex-col p-3.5 bg-[#FDF6E7] overflow-hidden">
         <div class="flex items-center justify-between gap-2 mb-2">
           <div class="min-w-0">
-            <p id="vnChapterTag" class="text-[10px] font-black uppercase tracking-wider text-[#DF4B3B]">ГЛАВА 1 • 29 МАЯ, 08:00</p>
-            <h3 id="vnChapterTitle" class="text-base font-black leading-tight truncate">День сурка и 40 пицц</h3>
+            <p id="vnChapterTag" class="text-[10px] font-black uppercase tracking-wider text-[#DF4B3B]">ГЛАВА 1 • 29 МАЯ, 19:30</p>
+            <h3 id="vnChapterTitle" class="text-base font-black leading-tight truncate">Застывший будильник</h3>
           </div>
           <button onclick="closeModal('modalStory')" class="comic-btn bg-[#F4E6CC] w-7 h-7 flex items-center justify-center text-xs font-black shrink-0">✕</button>
         </div>
@@ -1422,7 +1423,7 @@
 
         <div class="comic-card-alt p-3 mb-2.5 min-h-[86px] flex flex-col justify-between">
           <p id="vnLineText" class="text-[13px] font-extrabold leading-snug text-[#241C15]"></p>
-          <p id="vnProgressDots" class="text-[10px] font-black opacity-50 text-right mt-1">1 / 4</p>
+          <p id="vnProgressDots" class="text-[10px] font-black opacity-50 text-right mt-1">1 / 6</p>
         </div>
 
         <div id="vnControls" class="flex flex-col gap-2">
@@ -1587,40 +1588,62 @@
       return state.subject === "eng" ? "fox_" : "";
     }
 
+    async function fetchWithTimeout(url, opts = {}, ms = 2200) {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), ms);
+      try {
+        return await fetch(url, { ...opts, signal: ctrl.signal });
+      } finally {
+        clearTimeout(t);
+      }
+    }
+
     async function probeAssets() {
       const foundMp4 = [];
       const poolHost = document.getElementById("videoPreloadPool");
-      const prefixes = ["", "fox_"];
+      const pref = getAssetPrefix();
+      const keys = Object.keys(TRANS_MEDIA);
 
-      for (const pref of prefixes) {
-        for (const key of Object.keys(TRANS_MEDIA)) {
-          const mp4Name = pref + TRANS_MEDIA[key].mp4;
-          const kfName = pref + TRANS_MEDIA[key].kf;
-          const poolKey = pref + key;
+      await Promise.all(keys.map(async (key) => {
+        const mp4Name = pref + TRANS_MEDIA[key].mp4;
+        const kfName = pref + TRANS_MEDIA[key].kf;
+        const poolKey = pref + key;
 
-          try {
-            const res = await fetch("./" + mp4Name);
-            if (res.ok && (res.headers.get("content-type") || "").includes("video")) {
-              const blob = await res.blob();
-              const url = URL.createObjectURL(blob);
+        try {
+          const headRes = await fetchWithTimeout("./" + mp4Name, { method: "HEAD" }, 2000);
+          if (headRes.ok && (headRes.headers.get("content-type") || "").includes("video")) {
+            foundMp4.push(mp4Name);
+            if (key === "notebook" && !videoPool[poolKey]) {
+              const res = await fetchWithTimeout("./" + mp4Name, {}, 6000);
+              if (res.ok) {
+                const blob = await res.blob();
+                const vid = document.createElement("video");
+                vid.src = URL.createObjectURL(blob);
+                vid.muted = true;
+                vid.playsInline = true;
+                vid.preload = "auto";
+                vid.className = "trans-video-el";
+                poolHost.appendChild(vid);
+                videoPool[poolKey] = vid;
+              }
+            } else if (!videoPool[poolKey]) {
               const vid = document.createElement("video");
-              vid.src = url;
+              vid.src = "./" + mp4Name;
               vid.muted = true;
               vid.playsInline = true;
-              vid.preload = "auto";
+              vid.preload = "metadata";
               vid.className = "trans-video-el";
               poolHost.appendChild(vid);
               videoPool[poolKey] = vid;
-              foundMp4.push(mp4Name);
             }
-          } catch (e) {}
+          }
+        } catch (e) {}
 
-          try {
-            const imgRes = await fetch("./" + kfName, { method: "HEAD" });
-            if (imgRes.ok) keyframeAvail[poolKey] = "./" + kfName;
-          } catch (e) {}
-        }
-      }
+        try {
+          const imgRes = await fetchWithTimeout("./" + kfName, { method: "HEAD" }, 1800);
+          if (imgRes.ok) keyframeAvail[poolKey] = "./" + kfName;
+        } catch (e) {}
+      }));
 
       const statusEl = document.getElementById("videoProbeStatus");
       if (statusEl) {
@@ -1674,7 +1697,6 @@
         capEl.classList.add("hidden");
       }
 
-      // Tier 1: Предзагруженный MP4 из оперативной памяти (0 мс задержка)
       if (vid) {
         cam.style.transformOrigin = `${cx}% ${cy}%`;
         cam.classList.add("push-in");
@@ -1698,7 +1720,6 @@
         return;
       }
 
-      // Tier 2: Ключевой кадр JPG
       if (kfSrc) {
         vidHost.classList.add("hidden");
         kfImg.src = kfSrc;
@@ -1711,7 +1732,6 @@
         return;
       }
 
-      // Tier 3: 3D-наезд камеры комнаты
       cam.style.transformOrigin = `${cx}% ${cy}%`;
       cam.style.transform = "scale(1.26)";
       cam.classList.add("zooming");
@@ -1965,7 +1985,6 @@
 
     function getGraphSvgFallback(svgKey) {
       if (SVG_DIAGRAMS[svgKey]) return SVG_DIAGRAMS[svgKey];
-      // Универсальная координатная сетка ФИПИ для графиков №8 и №11
       const isDeriv = /_8$/.test(svgKey);
       const label = isDeriv ? "y = f'(x)" : "y = f(x)";
       const curve = isDeriv
@@ -2034,7 +2053,6 @@
       updateTasksStatusLine();
       const list = getFilteredTasks();
 
-      // Переключатель области
       const pBtn = document.getElementById("scopeProfileBtn");
       const aBtn = document.getElementById("scopeAllBtn");
       pBtn.className = coverScope === "profile"
@@ -2044,7 +2062,6 @@
         ? "py-1.5 rounded-lg text-xs font-black bg-[#FDF6E7] text-[#241C15] transition"
         : "py-1.5 rounded-lg text-xs font-black text-[#FDF6E7] transition";
 
-      // Баннер работы над ошибками
       const errBanner = document.getElementById("btnMistakesBanner");
       const validMistakes = state.mistakes.filter((id) => allTasks.some((t) => t.id === id));
       if (validMistakes.length > 0) {
@@ -2054,7 +2071,6 @@
         errBanner.classList.add("hidden");
       }
 
-      // Вкладки режимов
       const tabs = {
         probnik: "tabProbnik",
         blitz: "tabBlitz",
@@ -2172,7 +2188,7 @@
     let sessionTimerSec = 0;
     let sessionTimerInterval = null;
     let scratchEnabled = false;
-    let savedDrawings = {}; // { taskId: dataUrl }
+    let savedDrawings = {};
 
     function currentTask() {
       return sessionTasks[sessionIndex] || null;
@@ -2326,10 +2342,8 @@
       document.getElementById("stampBadge").classList.remove("show");
       clearScratchpad();
 
-      // Визуализация чертежа / графика
       renderTaskVisual(t);
 
-      // Переключение Бланк №1 / Бланк №2
       document.getElementById("part1Controls").classList.toggle("hidden", isPart2);
       document.getElementById("part2Controls").classList.toggle("hidden", !isPart2);
       document.getElementById("blankHeaderLabel").textContent = isPart2
@@ -2365,8 +2379,8 @@
       }
 
       setStudyEmotion("idle", isPart2
-        ? "Вторая часть! Накидай ход решения на черновике, потом сверим по критериям ФИПИ."
-        : (sessionIsBlitz ? "Блиц! Решай быстро, время тикает!" : "Смотри внимательно на условие — я рядом!"));
+        ? "Вторая часть! Накидай ход решения на черновике — потом сверим по критериям ФИПИ."
+        : (sessionIsBlitz ? "Блиц! Не тормози, петля сжимает время!" : getStoryNotebookLine()));
     }
 
     function renderTaskVisual(t) {
@@ -2392,7 +2406,6 @@
         </div>
       `;
 
-      // Если есть реальный PNG-скрин в папке img/, подменяем им векторный чертёж
       if (t.image) {
         const testImg = new Image();
         testImg.onload = () => {
@@ -2459,7 +2472,6 @@
       const normUser = normalizeAnswer(userVal, t);
       const isRight = (t.answer || []).some((a) => normalizeAnswer(a, t) === normUser);
 
-      // Статистика по номеру КИМ
       const kKey = String(t.kim);
       if (!state.kimStats[kKey]) state.kimStats[kKey] = { ok: 0, total: 0, topic: t.topic };
       state.kimStats[kKey].total++;
@@ -2624,7 +2636,6 @@
       }
     }
 
-    // Официальная примерная шкала перевода первичных баллов ЕГЭ Профиль -> 100
     const EGE_PROF_SCALE = [0, 6, 11, 17, 22, 27, 34, 40, 46, 52, 58, 64, 70, 72, 74, 76, 78, 80, 82, 84, 86, 88, 90, 92, 94, 96, 98, 100];
 
     function finishStudySession() {
@@ -2682,7 +2693,6 @@
 
     // ==================== 8. ЧЕРНОВИК В ТЕТРАДИ И ДОСКА РИСОВАНИЯ НА ЧЕРТЕЖЕ ====================
     let scratchCtx = null;
-    let scratchDrawing = false;
     let scratchColor = "#1A4B8C";
     let scratchErasing = false;
 
@@ -2757,7 +2767,6 @@
       window.addEventListener("pointerup", end);
     }
 
-    // Интерактивная доска поверх чертежа
     let dbTool = { erase: false, color: "#1A4B8C", size: 3 };
     let dbHistory = [];
 
@@ -2870,19 +2879,209 @@
 
     function tapCharacter(who) {
       SFX.penClick();
-      const lines = who === "cat"
-        ? ["Кофе с π остывает, открывай тетрадку!", "Помни: точка максимума — это переход с + на −!", "Проверь сюжетную кнопку слева сверху 🎬"]
-        : ["Hey bro! Let's smash some English tasks!", "Я не брал 40 пицц... ладно, брал.", "Загляни в Блиц на 90 секунд — там x3 монеты!"];
-      showRoomBubble(lines[Math.floor(Math.random() * lines.length)], who === "cat" ? "14%" : "44%");
+      const stage = getStoryStage();
+      const catByStage = {
+        0: [
+          "Посмотри на будильник. Он стоит на 19:30 уже больше часа...",
+          "У меня кофе в кружке вообще не остывает. Нажми на «Главу 1» сверху.",
+          "Мне кажется, или мы уже решали этот вариант вчера? Открой сюжет 🎬"
+        ],
+        1: [
+          "Записка на полях точно написана твоим почерком. Реши 2 задачи — проверим будильник!",
+          "Лис слишком нервничает, когда я смотрю на его куртку...",
+          "Каждая решённая задача сдвигает стрелку. Погнали в тетрадь!"
+        ],
+        2: [
+          "Пропуск на 30 мая у Лиса... Значит, выход из петли реально существует.",
+          "Формулы на стене начали тускнеть — время петли на исходе, решаем дальше!",
+          "Не отвлекайся: ещё пара задач, и мы поймём, кто запер комнату."
+        ],
+        3: [
+          "Ноутбук сам поймал сигнал из 30 мая! Ещё чуть-чуть до полуночи.",
+          "Последний рывок до Кода выхода — откроем Главу 4 и выберемся отсюда."
+        ],
+        4: [
+          "Кофе наконец остыл, а на календаре 30 мая. Мы сделали это!",
+          "Петля закрыта. Теперь спокойно добиваем слабые номера перед реальным ЕГЭ."
+        ]
+      };
+      const foxByStage = {
+        0: [
+          "Да забей ты на часы, Кот, просто батарейка села! Открой лучше Главу 1.",
+          "Опять эта же птица за окном пролетела... Ладно, это реально странно."
+        ],
+        1: [
+          "Нет у меня ничего в кармане! Давай лучше пару задач решим, ок?",
+          "Если будильник сдвинется после двух задач — я всё объясню. Честно."
+        ],
+        2: [
+          "Я правда хотел как лучше, бро! Я видел, как ты перенервничал 30 мая...",
+          "Помоги добить задачи до Главы 3 — я чувствую, как петля начинает сыпаться!"
+        ],
+        3: [
+          "Ноут светится сам по себе! Там реальный препод с той стороны, прикинь?!",
+          "Осталось совсем чуть-чуть — взломаем финал и выходим в 30 мая!"
+        ],
+        4: [
+          "We did it, bro! Никаких больше повторов — теперь только сотка на экзамене!",
+          "Го в Блиц на 90 секунд, закрепим формулы перед Сезоном 2!"
+        ]
+      };
+
+      const pool = who === "cat" ? (catByStage[stage] || catByStage[0]) : (foxByStage[stage] || foxByStage[0]);
+      const msg = pool[Math.floor(Math.random() * pool.length)];
+      showRoomBubble(msg, who === "cat" ? "12px" : "auto", who === "fox" ? "12px" : "auto");
     }
 
-    function showRoomBubble(text, left = "16%") {
+    function showRoomBubble(text, left = "12px", right = "auto") {
       const b = document.getElementById("roomBubble");
       b.style.left = left;
+      b.style.right = right;
+      b.style.top = "86px";
       b.textContent = text;
       b.classList.add("visible");
       clearTimeout(window._bubbleTimer);
-      window._bubbleTimer = setTimeout(() => b.classList.remove("visible"), 3400);
+      window._bubbleTimer = setTimeout(() => b.classList.remove("visible"), 3600);
+    }
+
+    // ==================== 9.5 СЮЖЕТ: «ПЕТЛЯ 29 МАЯ» ====================
+    const STORY_CHAPTERS = [
+      {
+        id: "ch1",
+        num: 1,
+        needSolved: 0,
+        tag: "ГЛАВА 1 • 29 МАЯ, 19:30",
+        title: "Застывший будильник",
+        spoilers: [],
+        lines: [
+          { who: "cat", name: "Кот", emo: "idle", sfx: "watchTick", text: "Погоди... Отложи ручку на секунду. Посмотри на наш красный будильник." },
+          { who: "fox", name: "Лего-лис", emo: "happy", text: "Ну 19:30. И что? Значит, до сна ещё полно времени, успеем и тригонометрию, и чай попить." },
+          { who: "cat", name: "Кот", emo: "upset", text: "Лис, он показывал 19:30 два часа назад. Пар над моей кружкой не исчезает, а за окном только что третий раз пролетела одна и та же птица." },
+          { who: "fox", name: "Лего-лис", emo: "idle", text: "Да брось, ты просто переботал перед завтрашним экзаменом... Ща выйду в коридор, принесу воды." },
+          { who: "fox", name: "Лего-лис", emo: "upset", sfx: "vineBoom", shake: true, text: "Э-э... Ручка двери вообще не поворачивается. Как будто за ней бетонная стена." },
+          { who: "cat", name: "Кот", emo: "upset", sfx: "paperFlip", text: "Смотри на поля своей тетради. Там появилась строчка ТВОИМ почерком: «Виток №17. Время движется, только когда решаешь задачи. И проверь карман Лиса»." }
+        ],
+        choices: [
+          {
+            label: "👀 Спросить Лиса прямо: что он прячет в кармане? (+40 ₽)",
+            reward: 40,
+            reply: { who: "fox", name: "Лего-лис", emo: "upset", text: "Эй, я вообще не понимаю, откуда эта записка! Давай решим 2 задачи — если часы правда сдвинутся, я выверну карманы." }
+          },
+          {
+            label: "⏰ Сначала проверить будильник и теорию с задачами (+40 ₽)",
+            reward: 40,
+            reply: { who: "cat", name: "Кот", emo: "idle", text: "Умно. Открывай тетрадь и реши 2 любые задачи — посмотрим, дрогнет ли стрелка на 19:31." }
+          }
+        ]
+      },
+      {
+        id: "ch2",
+        num: 2,
+        needSolved: 2,
+        tag: "ГЛАВА 2 • 29 МАЯ, 19:31",
+        title: "Пропуск из завтра",
+        spoilers: [
+          "⏰ Будильник тихо щёлкнул — секундная стрелка впервые сдвинулась с места!",
+          "🤫 Спойлер Главы 2: Лис неловко дёрнулся, и из его куртки на пол вылетела пластиковая карточка..."
+        ],
+        lines: [
+          { who: "cat", name: "Кот", emo: "happy", sfx: "watchTick", text: "Сработало!! Будильник перещёлкнул на 19:31! Записка не врала — твои решения реально двигают время вперёд." },
+          { who: "fox", name: "Лего-лис", emo: "upset", sfx: "vineBoom", shake: true, text: "Ой... *звон кружки* — чёрт, задел рукавом! Не трогай, это просто старый проездной!" },
+          { who: "cat", name: "Кот", emo: "upset", text: "Лис, это не проездной. Тут твоё фото, печать ППЭ и дата — «30 МАЯ • НАБЛЮДАТЕЛЬ». Ты уже был на завтрашнем экзамене?!" },
+          { who: "fox", name: "Лего-лис", emo: "upset", text: "Ладно... Я не хотел пугать. В первом витке ты зашёл на экзамен, словил панику на простой задаче и потерял полчаса." },
+          { who: "fox", name: "Лего-лис", emo: "idle", text: "Я выпросил перезапуск 29 мая, чтобы дать тебе ещё один вечер на тренировку. Но петля сломалась — теперь она перезагружается каждый раз в полночь и стирает нам память." },
+          { who: "cat", name: "Кот", emo: "idle", text: "Значит, записку на полях мы оставили сами себе в прошлых 16 попытках. Чтобы разорвать петлю, нужно довести часы до 00:00 — и не облажаться." }
+        ],
+        choices: [
+          {
+            label: "🤝 «Спасибо, что прикрыл. Пробьём петлю вместе!» (+50 ₽)",
+            reward: 50,
+            reply: { who: "fox", name: "Лего-лис", emo: "happy", text: "Фух... Я думал, ты меня на детали разберёшь. Реши ещё 3 задачи — часы дойдут до финального порога!" }
+          },
+          {
+            label: "🧐 «Больше никаких секретов. Работаем строго по плану» (+50 ₽)",
+            reward: 50,
+            reply: { who: "cat", name: "Кот", emo: "happy", text: "Вот это деловой подход. Ещё 3 задачи — и дотянем время почти до полуночи." }
+          }
+        ]
+      },
+      {
+        id: "ch3",
+        num: 3,
+        needSolved: 5,
+        tag: "ГЛАВА 3 • 29 МАЯ, 23:45",
+        title: "Сигнал из 30 мая",
+        spoilers: [
+          "💻 Экран ноутбука на полу сам загорелся синим светом — кто-то звонит снаружи!",
+          "🤫 Спойлер Главы 3: Формулы на стене комнаты начали мигать, до полуночи 15 минут...",
+          "🔥 Осталась 1 задача до Главы 3 — узнай, кто вышел на связь по ноутбуку!"
+        ],
+        lines: [
+          { who: "cat", name: "Кот", emo: "upset", sfx: "watchTick", text: "23:45... Осталось 15 минут до полуночи. Комната держится на честном слове — смотри, даже формулы на обоях плывут." },
+          { who: "fox", name: "Лего-лис", emo: "upset", sfx: "vineBoom", shake: true, text: "Бро, у меня рука пикселями пошла... Петля пытается нас откатить обратно! Последняя печать слишком тяжёлая, я не вывожу." },
+          { who: "cat", name: "Кот", emo: "idle", text: "Подожди... Слышишь? Ноутбук на полу звенит. Входящий видеозвонок — и дата в углу экрана показывает 30 МАЯ!" },
+          { who: "cat", name: "Кот", emo: "happy", text: "Это связь с реальным временем! Там живой репетитор — первый разбор 1-на-1 бесплатный. Можно подключить его к твоим слабым темам прямо сейчас или прорваться через финал самим." }
+        ],
+        choices: [
+          {
+            label: "💻 Подключить живого препода (бесплатный разбор 1-на-1) (+60 ₽)",
+            reward: 60,
+            openTutorAfter: true,
+            reply: { who: "cat", name: "Кот", emo: "happy", text: "Сильный ход! Открываю связь на ноутбуке, а для полного выхода из петли останется добить ещё 3 задачи." }
+          },
+          {
+            label: "🔥 «Мы уже близко — дожмём последние 3 задачи сами!» (+60 ₽)",
+            reward: 60,
+            reply: { who: "fox", name: "Лего-лис", emo: "happy", text: "Уважаю! Держим темп — 3 верных ответа, и мы выходим в 30 мая!" }
+          }
+        ]
+      },
+      {
+        id: "ch4",
+        num: 4,
+        needSolved: 8,
+        tag: "ГЛАВА 4 • 30 МАЯ, 00:01 (ФИНАЛ СЕЗОНА 1)",
+        title: "Утро настоящего дня",
+        spoilers: [
+          "⚡ Красный будильник задрожал — 23:59:55...",
+          "🤫 Спойлер финала: Замок входной двери тихо щёлкнул сам по себе...",
+          "🔓 Последняя задача — и петля 29 мая окончательно рухнет!"
+        ],
+        lines: [
+          { who: "cat", name: "Кот", emo: "happy", sfx: "fever", text: "23:59... 00:00... 00:01! Будильник прозвенел по-настоящему! На календаре 30 мая!" },
+          { who: "fox", name: "Лего-лис", emo: "happy", text: "Смотри на мой пропуск — он рассыпался в золотые искры прямо в Копилку! И дверь открыта!" },
+          { who: "cat", name: "Кот", emo: "idle", text: "А кофе в кружке наконец стал тёплым, а не застывшим. Виток №17 закрыт, бро. Ты реально вытащил нас отсюда головой." },
+          { who: "fox", name: "Лего-лис", emo: "happy", text: "Сезон 1 пройден! На реальном экзамене паники уже не будет — а скоро откроется Сезон 2: «День Х»." }
+        ],
+        choices: [
+          {
+            label: "🏆 Забрать награду за разрыв петли (+120 ₽)",
+            reward: 120,
+            reply: { who: "cat", name: "Кот", emo: "happy", text: "+120 ₽ в Кошелёк! Теперь качай точность в Пробниках и Блице — до сотки рукой подать." }
+          }
+        ]
+      }
+    ];
+
+    function getStoryStage() {
+      const read = state.storyRead || [];
+      if (read.includes("ch4")) return 4;
+      if (read.includes("ch3")) return 3;
+      if (read.includes("ch2")) return 2;
+      if (read.includes("ch1")) return 1;
+      return 0;
+    }
+
+    function getStoryNotebookLine() {
+      const stage = getStoryStage();
+      const map = {
+        0: "Решим задачу — проверим, сдвинется ли застывший будильник!",
+        1: "Каждое верное решение двигает стрелки вперёд. Не спеши, проверь знаки.",
+        2: "Петля слабеет с каждой задачей. Добьём до полуночи!",
+        3: "Осталось совсем чуть-чуть до 00:00 — держим фокус!",
+        4: "Петля разорвана, идём на максимум баллов! Я рядом."
+      };
+      return map[stage] || map[0];
     }
 
     function switchView(view) {
@@ -2899,7 +3098,6 @@
       document.getElementById("roadmapBar").style.width = `${state.score}%`;
       document.getElementById("roadmapSolvedCount").textContent = `Решено: ${state.solvedIds.length}`;
 
-      // Дейлики
       const dq = state.dailyQuests;
       const quests = [
         { id: "q3", title: "Решить 3 задачи за день", cur: dq.solved, need: 3, reward: 50 },
@@ -2956,119 +3154,6 @@
       renderRoadmap();
     }
 
-    // ==================== 9.5 СЮЖЕТ: «ПЕТЛЯ 29 МАЯ: ОПЕРАЦИЯ БЮДЖЕТ» ====================
-    const STORY_CHAPTERS = [
-      {
-        id: "ch1",
-        num: 1,
-        needSolved: 0,
-        tag: "ГЛАВА 1 • 29 МАЯ, 08:00 (ВИТОК #17)",
-        title: "День сурка и 40 пицц",
-        spoilers: [],
-        lines: [
-          { who: "cat", name: "Кот", emo: "upset", sfx: "watchTick", text: "Стой. Не трогай кружку! Посмотри на календарь... Опять 29 мая. Мы проживаем день перед экзаменом уже в 17-й раз!" },
-          { who: "fox", name: "Лего-лис", emo: "happy", text: "А я говорил, что это имба! Я заказал 40 коробок пиццы в кредит — в полночь петля всё равно сбросит долг!" },
-          { who: "cat", name: "Кот", emo: "upset", sfx: "vineBoom", shake: true, text: "Ты серьёзно?! У нас в Кошельке дисциплины и так ветер свистит, а ты пиццу берёшь?!" },
-          { who: "cat", name: "Кот", emo: "idle", sfx: "paperFlip", text: "Погоди... На полях твоей тетради появилась свежая записка ТВОИМ почерком: «Не верь Злому будильнику. Лис что-то скрывает»." }
-        ],
-        choices: [
-          {
-            label: "🍕 Отобрать у Лиса пиццу и вернуть деньги (+40 ₽)",
-            reward: 40,
-            reply: { who: "fox", name: "Лего-лис", emo: "upset", text: "Эй, нечестно! Ладно... Реши 2 задачи в тетради — и я покажу, почему будильник сошёл с ума." }
-          },
-          {
-            label: "⏰ Осмотреть «Злой будильник» на тумбочке (+40 ₽)",
-            reward: 40,
-            reply: { who: "cat", name: "Кот", emo: "idle", text: "Стрелки дрожат! Чтобы разблокировать его память, нам нужно решить 2 задачи. Погнали!" }
-          }
-        ]
-      },
-      {
-        id: "ch2",
-        num: 2,
-        needSolved: 2,
-        tag: "ГЛАВА 2 • 29 МАЯ, 19:30",
-        title: "Секрет из рюкзака Лиса",
-        spoilers: [
-          "📱 Кот шепчет: «Стой... ты видел, как стрелка будильника только что дёрнулась назад?»",
-          "🤫 Спойлер Главы 2: Лис случайно уронил кружку и из его куртки выпал странный пропуск..."
-        ],
-        lines: [
-          { who: "cat", name: "Кот", emo: "idle", sfx: "watchTick", text: "Есть! После твоих задач будильник перестал мигать красным... Стоп, а что это вывалилось из кармана Лиса?" },
-          { who: "fox", name: "Лего-лис", emo: "upset", sfx: "vineBoom", shake: true, text: "Ой! Не смотри! Это просто... э-э... фантик от жвачки из Лондона!" },
-          { who: "cat", name: "Кот", emo: "upset", text: "Лис, на нём написано «ДОПУСК В СЕРВЕРНУЮ ФИПИ • 30 МАЯ». Как ты вообще попал в завтрашний день?!" },
-          { who: "fox", name: "Лего-лис", emo: "idle", text: "Ладно, признаюсь... Я пытался сбежать из петли сам, но меня выбросило обратно. Нам нужен «Код выхода» — он спрятан в задачах!" }
-        ],
-        choices: [
-          {
-            label: "🕵️ Поверить Лису и взломать петлю вместе (+50 ₽)",
-            reward: 50,
-            reply: { who: "fox", name: "Лего-лис", emo: "happy", text: "Красава! Реши ещё 3 задачи — и мы перехватим сигнал на ноутбуке!" }
-          },
-          {
-            label: "🤨 Взять Лиса под жёсткий контроль Кота (+50 ₽)",
-            reward: 50,
-            reply: { who: "cat", name: "Кот", emo: "happy", text: "Правильно! Никакой пиццы, пока не добьём ещё 3 задачи до Главы 3!" }
-          }
-        ]
-      },
-      {
-        id: "ch3",
-        num: 3,
-        needSolved: 5,
-        tag: "ГЛАВА 3 • 29 МАЯ, 23:45",
-        title: "Задача-босс и звонок на ноут",
-        spoilers: [
-          "💻 На ноутбуке само открылось окно видеозвонка с неизвестного аккаунта...",
-          "🤫 Спойлер Главы 3: У Кота задымилась кружка с «π», а Лис рассыпался на кубики от страха!",
-          "🔥 Осталась 1 задача до Главы 3 — кто же звонит на ноутбук?!"
-        ],
-        lines: [
-          { who: "fox", name: "Лего-лис", emo: "upset", sfx: "vineBoom", shake: true, text: "Бро, тревога! До сброса петли 15 минут, а перед нами «Задача-босс» — у меня аж Лего-ухо отвалилось!" },
-          { who: "cat", name: "Кот", emo: "upset", text: "У меня в кружке кофе закипел от этой задачи... Но смотри — на ноутбуке мигает входящий вызов!" },
-          { who: "cat", name: "Кот", emo: "happy", text: "Слушай, тут нужна тяжёлая артиллерия. На ноуте есть реальный препод — первый разбор 1-на-1 полностью бесплатный. Позовём его или пробьём сами?" }
-        ],
-        choices: [
-          {
-            label: "💻 Позвать препода (бесплатный разбор 1-на-1) (+60 ₽)",
-            reward: 60,
-            openTutorAfter: true,
-            reply: { who: "cat", name: "Кот", emo: "happy", text: "Гениально! Открываю окно записи на разбор, а для финала петли останется добить ещё 3 задачи!" }
-          },
-          {
-            label: "💪 Мы сами монстры, добьём без помощи! (+60 ₽)",
-            reward: 60,
-            reply: { who: "fox", name: "Лего-лис", emo: "happy", text: "Вот это настрой! Ещё 3 задачи — и мы взломаем финал петли в Главе 4!" }
-          }
-        ]
-      },
-      {
-        id: "ch4",
-        num: 4,
-        needSolved: 8,
-        tag: "ГЛАВА 4 • 30 МАЯ, 00:00 (ФИНАЛ СЕЗОНА 1)",
-        title: "Код выхода: 30 мая",
-        spoilers: [
-          "⚡ Будильник начал дымиться и впервые показал 23:59:58...",
-          "🤫 Спойлер финала: На стене комнаты проступили цифры Кода выхода!",
-          "🔓 Осталась 1 задача — и временная петля рухнет!"
-        ],
-        lines: [
-          { who: "cat", name: "Кот", emo: "happy", sfx: "fever", text: "ТИХО! Смотри на будильник... 23:59... 00:00! На календаре 30 МАЯ! Мы разорвали петлю!" },
-          { who: "fox", name: "Лего-лис", emo: "happy", text: "ЕССС! Мы на бюджете! Подожди... а счёт за 40 пицц всё-таки пришёл на телефон Кота..." },
-          { who: "cat", name: "Кот", emo: "upset", sfx: "vineBoom", shake: true, text: "ЛИС!! БЕГИ!! ...А тебе, бро, респект — Сезон 1 пройден! Продолжай качать баллы, скоро выйдет Сезон 2: «День экзамена»." }
-        ],
-        choices: [
-          {
-            label: "🏆 Забрать награду финала сезона (+120 ₽)",
-            reward: 120,
-            reply: { who: "cat", name: "Кот", emo: "happy", text: "+120 ₽ в Кошелёк! Ты легенда. Ждём тебя в Блиц-режиме и пробниках!" }
-          }
-        ]
-      }
-    ];
-
     let activeVnChapter = null;
     let activeVnIdx = 0;
     let pendingSpoilerChapterId = null;
@@ -3093,14 +3178,14 @@
       const locked = getNextLockedChapter();
       if (unread) {
         txt.textContent = `🔓 Глава ${unread.num}: Читать!`;
-        btn.className = "comic-btn absolute left-3 top-14 z-20 flex items-center gap-1.5 px-2.5 py-1.5 bg-[#F5A623] text-[#241C15] text-[11px] font-black";
+        btn.className = "comic-btn absolute left-3 top-11 z-20 flex items-center gap-1.5 px-2.5 py-1.5 bg-[#F5A623] text-[#241C15] text-[11px] font-black";
       } else if (locked) {
         const left = locked.needSolved - state.solvedIds.length;
         txt.textContent = `Глава ${locked.num} (ещё ${left} зад.)`;
-        btn.className = "comic-btn absolute left-3 top-14 z-20 flex items-center gap-1.5 px-2.5 py-1.5 bg-[#1C2B3E] text-[#FDF6E7] text-[11px] font-black";
+        btn.className = "comic-btn absolute left-3 top-11 z-20 flex items-center gap-1.5 px-2.5 py-1.5 bg-[#1C2B3E] text-[#FDF6E7] text-[11px] font-black";
       } else {
         txt.textContent = "🎬 Сезон 1 пройден";
-        btn.className = "comic-btn absolute left-3 top-14 z-20 flex items-center gap-1.5 px-2.5 py-1.5 bg-[#225D49] text-[#FDF6E7] text-[11px] font-black";
+        btn.className = "comic-btn absolute left-3 top-11 z-20 flex items-center gap-1.5 px-2.5 py-1.5 bg-[#225D49] text-[#FDF6E7] text-[11px] font-black";
       }
     }
 
@@ -3469,7 +3554,6 @@
       openModal("modalFormulas");
     }
 
-    // ИИ-чат
     let aiContextTask = null;
     function openAiChat(task) {
       aiContextTask = task;
@@ -3627,7 +3711,7 @@
         const c = document.getElementById("drawBoardCanvas");
         if (c) dbHistory.push(c.toDataURL());
       });
-      setTimeout(() => probeAssets(), 400);
+      setTimeout(() => probeAssets(), 1200);
     });
   </script>
 </body>
