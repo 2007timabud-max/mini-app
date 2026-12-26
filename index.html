@@ -1814,14 +1814,14 @@
           <button id="speedTiktokBtn" onclick="setTransSpeed(1.0)" class="comic-btn py-2 text-xs font-black bg-[#F4E6CC]">1.0x Для TikTok</button>
         </div>
 
-        <p class="text-[11px] font-black uppercase opacity-70 mb-1.5">ИИ-репетитор (опционально)</p>
-        <select id="aiProviderSelect" onchange="saveAiConfig()" class="w-full bg-[#F4E6CC] border-2 border-[#241C15] rounded-xl px-3 py-2 text-xs font-black mb-2 outline-none">
-          <option value="gemini">Gemini 3 Flash (встроенный ИИ)</option>
-          <option value="openrouter">OpenRouter (свой ключ)</option>
-          <option value="local">Только локальные подсказки</option>
-        </select>
-        <input id="aiKeyInput" type="password" placeholder="Свой API-ключ (если нужен вне Canvas)..." onchange="saveAiConfig()" class="w-full bg-[#FDF6E7] border-2 border-[#241C15] rounded-xl px-3 py-2 text-xs font-bold mb-3 outline-none" />
-        <input id="aiKeyInput" type="password" placeholder="API-ключ или Proxy URL..." onchange="saveAiConfig()" class="w-full bg-[#FDF6E7] border-2 border-[#241C15] rounded-xl px-3 py-2 text-xs font-bold mb-3 outline-none" />
+        <p class="text-[11px] font-black uppercase opacity-70 mb-1.5">ИИ-репетитор</p>
+        <div class="comic-card-alt p-2.5 mb-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-xs font-black text-[#225D49]">🟢 Подключён (Gemini Flash)</p>
+            <p id="settingsAiQuota" class="text-[10px] font-bold opacity-75">Работает без VPN и ключей</p>
+          </div>
+          <span class="px-2 py-0.5 rounded-lg bg-[#225D49] text-[#FDF6E7] text-[10px] font-black shrink-0">ONLINE</span>
+        </div>
 
         <div id="videoProbeStatus" class="text-[10px] font-bold opacity-75 bg-[#F4E6CC] border border-[#241C15] rounded-xl p-2">
           Проверка видео-переходов...
@@ -2107,6 +2107,7 @@
       solvedIds: [],
       kimStats: {},
       dailyQuests: { date: "", solved: 0, maxCombo: 0, blitzDone: 0, claimed: [] },
+      aiUsage: { date: "", used: 0, extra: 0 },
       storyRead: [],
       storyChoices: {}
     };
@@ -2125,6 +2126,9 @@
       const todayKey = new Date().toISOString().slice(0, 10);
       if (!state.dailyQuests || state.dailyQuests.date !== todayKey) {
         state.dailyQuests = { date: todayKey, solved: 0, maxCombo: 0, blitzDone: 0, claimed: [] };
+      }
+      if (!state.aiUsage || state.aiUsage.date !== todayKey) {
+        state.aiUsage = { date: todayKey, used: 0, extra: 0 };
       }
     } catch (e) {}
 
@@ -3730,33 +3734,72 @@
     }
 
     const aiHintCache = {};
+    const AI_PROXY_URL = "https://companion-ai.2007timabud.workers.dev/";
+    const AI_FREE_DAILY_LIMIT = 15;
+
+    function getAiRemaining() {
+      const todayKey = new Date().toISOString().slice(0, 10);
+      if (!state.aiUsage || state.aiUsage.date !== todayKey) {
+        state.aiUsage = { date: todayKey, used: 0, extra: 0 };
+      }
+      return Math.max(0, AI_FREE_DAILY_LIMIT + (state.aiUsage.extra || 0) - (state.aiUsage.used || 0));
+    }
+
+    function consumeAiQuota() {
+      getAiRemaining();
+      state.aiUsage.used = (state.aiUsage.used || 0) + 1;
+      saveState();
+      updateAiQuotaBadge();
+    }
+
+    function buyExtraAiQuestions() {
+      if (state.walletRub < 40) {
+        SFX.wrong();
+        return showToast("Нужно 40 ₽ в Кошельке!");
+      }
+      state.walletRub -= 40;
+      getAiRemaining();
+      state.aiUsage.extra = (state.aiUsage.extra || 0) + 10;
+      saveState();
+      SFX.coins();
+      renderHUD();
+      updateAiQuotaBadge();
+      appendAiMsg("bot", "⚡ Открыл ещё +10 вопросов ИИ-репетитору на сегодня! Спрашивай дальше.");
+    }
+
+    function updateAiQuotaBadge() {
+      const left = getAiRemaining();
+      const badge = document.getElementById("aiProviderBadge");
+      if (badge) badge.textContent = `Gemini Flash • осталось ${left} вопр. сегодня`;
+      const setEl = document.getElementById("settingsAiQuota");
+      if (setEl) setEl.textContent = `Работает без VPN • осталось ${left} вопр. сегодня`;
+    }
 
     async function callGeminiAPI(contents, systemPrompt) {
-      const apiKey = state.aiKey || "";
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
       const payload = {
         contents,
         systemInstruction: { parts: [{ text: systemPrompt }] }
       };
 
-      const delays = [1000, 2000, 4000];
+      const delays = [900, 1800];
       for (let attempt = 0; attempt <= delays.length; attempt++) {
         try {
-          const res = await fetch(apiUrl, {
+          const res = await fetchWithTimeout(AI_PROXY_URL, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload)
-          });
+          }, 15000);
           if (res.ok) {
             const data = await res.json();
             const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
             if (txt) return txt.trim();
           }
-          if (res.status === 429 || res.status >= 500) {
-            if (attempt < delays.length) {
-              await new Promise((r) => setTimeout(r, delays[attempt]));
-              continue;
-            }
+          if (res.status === 400 || res.status === 401 || res.status === 403) {
+            return null;
+          }
+          if ((res.status === 429 || res.status >= 500) && attempt < delays.length) {
+            await new Promise((r) => setTimeout(r, delays[attempt]));
+            continue;
           }
           break;
         } catch (e) {
@@ -3780,28 +3823,11 @@
         return;
       }
 
-      if (state.aiProvider !== "local") {
+      if (getAiRemaining() > 0) {
         setStudyEmotion("idle", "💭 Подбираю аккуратную подсказку без спойлера...");
         const sys = "Ты дружелюбный репетитор ЕГЭ (Кот-компаньон). Дай ОДНУ короткую наводящую подсказку (1–2 предложения, до 160 символов) к задаче. СТРОГО ЗАПРЕЩЕНО писать ответ, подставлять готовые числа и решать за ученика. Намекни на идею, правило или первый шаг понятным человеческим языком.";
         const userText = `Задача (${t.exam}, №${t.kim}, ${t.topic}): ${t.text}`;
-        let hintText = null;
-
-        if (state.aiProvider === "gemini") {
-          hintText = await callGeminiAPI([{ role: "user", parts: [{ text: userText }] }], sys);
-        } else if (state.aiProvider === "openrouter" && state.aiKey) {
-          try {
-            const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-              method: "POST",
-              headers: { "Content-Type": "application/json", "Authorization": `Bearer ${state.aiKey}` },
-              body: JSON.stringify({
-                model: "google/gemini-2.0-flash-001",
-                messages: [{ role: "system", content: sys }, { role: "user", content: userText }]
-              })
-            });
-            const d = await r.json();
-            hintText = d?.choices?.[0]?.message?.content?.trim() || null;
-          } catch (e) {}
-        }
+        const hintText = await callGeminiAPI([{ role: "user", parts: [{ text: userText }] }], sys);
 
         if (hintText && currentTask() && currentTask().id === t.id) {
           aiHintCache[t.id] = hintText;
@@ -4007,8 +4033,7 @@
         ? "comic-btn py-2 text-xs font-black bg-[#F5A623]"
         : "comic-btn py-2 text-xs font-black bg-[#F4E6CC]";
 
-      document.getElementById("aiProviderSelect").value = state.aiProvider;
-      document.getElementById("aiKeyInput").value = state.aiKey;
+      updateAiQuotaBadge();
       updateRoomStoryPill();
     }
 
@@ -5174,12 +5199,6 @@
       SFX.penClick();
     }
 
-    function saveAiConfig() {
-      state.aiProvider = document.getElementById("aiProviderSelect").value;
-      state.aiKey = document.getElementById("aiKeyInput").value.trim();
-      saveState();
-    }
-
     function openFormulasModal() {
       SFX.paperFlip();
       const t = currentTask();
@@ -5218,9 +5237,7 @@
       aiBusy = false;
       const who = (task && task.subject === "eng") || state.subject === "eng" ? "fox" : "cat";
       document.getElementById("aiAvatarImg").src = `./${who}_idle.png?v=6`;
-      document.getElementById("aiProviderBadge").textContent = state.aiProvider === "local"
-        ? "Локальный режим"
-        : (state.aiProvider === "gemini" ? "Gemini 3 Flash • ИИ-репетитор" : `API: ${state.aiProvider}`);
+      updateAiQuotaBadge();
 
       const box = document.getElementById("aiMessages");
       box.innerHTML = "";
@@ -5239,8 +5256,9 @@
     }
 
     async function autoAnalyzeTaskWithAi(task) {
-      if (state.aiProvider === "local") {
-        appendAiMsg("bot", `Вижу задачу №${task.kim}! Наводка для старта: ${task.hint || "разбей условие на шаги"}. Напиши, на каком шаге застрял — разберём.`);
+      if (getAiRemaining() <= 0) {
+        appendAiMsg("bot", `💡 Наводка (№${task.kim}): ${task.hint || "разбей условие на шаги"}.\n\nБесплатные вопросы ИИ на сегодня закончились — можно докупить +10 вопросов за 40 ₽.`);
+        appendAiBuyButton();
         return;
       }
       const typingEl = appendAiMsg("bot", "💭 Читаю условие задачи...");
@@ -5249,14 +5267,25 @@
       aiChatHistory.push({ role: "user", parts: [{ text: introPrompt }] });
 
       const reply = await requestAiReply(sys);
-      typingEl.remove();
+      if (typingEl && typingEl.remove) typingEl.remove();
       if (reply) {
+        consumeAiQuota();
         aiChatHistory.push({ role: "model", parts: [{ text: reply }] });
         appendAiMsg("bot", reply);
       } else {
         aiChatHistory.pop();
-        appendAiMsg("bot", `Вижу задачу №${task.kim}! Начни с идеи: ${task.hint || "выпиши, что дано и что нужно найти"}. Спроси «почему так?» или «разбор по шагам», если нужно подробнее.`);
+        appendAiMsg("bot", `💡 Идея для старта (№${task.kim}): ${task.hint || "выпиши, что дано и что нужно найти"}.\n\n⚡ ИИ-сервер временно не ответил — попробуй нажать кнопку ниже ещё раз через пару секунд.`);
       }
+    }
+
+    function appendAiBuyButton() {
+      const box = document.getElementById("aiMessages");
+      const btn = document.createElement("button");
+      btn.className = "comic-btn self-start px-3 py-1.5 text-[11px] font-black bg-[#F5A623] text-[#241C15]";
+      btn.textContent = "⚡ Открыть +10 вопросов ИИ (40 ₽)";
+      btn.onclick = () => { btn.remove(); buyExtraAiQuestions(); };
+      box.appendChild(btn);
+      box.scrollTop = box.scrollHeight;
     }
 
     function buildAiSystemPrompt(task) {
@@ -5266,29 +5295,7 @@
     }
 
     async function requestAiReply(sysPrompt) {
-      if (state.aiProvider === "gemini") {
-        return await callGeminiAPI(aiChatHistory, sysPrompt);
-      }
-      if (state.aiProvider === "openrouter" && state.aiKey) {
-        try {
-          const msgs = [{ role: "system", content: sysPrompt }].concat(
-            aiChatHistory.map((m) => ({
-              role: m.role === "model" ? "assistant" : "user",
-              content: m.parts[0].text
-            }))
-          );
-          const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "Authorization": `Bearer ${state.aiKey}` },
-            body: JSON.stringify({ model: "google/gemini-2.0-flash-001", messages: msgs })
-          });
-          const d = await r.json();
-          return d?.choices?.[0]?.message?.content?.trim() || null;
-        } catch (e) {
-          return null;
-        }
-      }
-      return null;
+      return await callGeminiAPI(aiChatHistory, sysPrompt);
     }
 
     function appendAiMsg(role, text) {
@@ -5317,8 +5324,9 @@
       appendAiMsg("user", q);
       SFX.penClick();
 
-      if (state.aiProvider === "local") {
+      if (getAiRemaining() <= 0) {
         appendAiMsg("bot", buildLocalFallbackReply(q, aiContextTask));
+        appendAiBuyButton();
         return;
       }
 
@@ -5327,10 +5335,11 @@
       aiChatHistory.push({ role: "user", parts: [{ text: q }] });
 
       const reply = await requestAiReply(buildAiSystemPrompt(aiContextTask));
-      typingEl.remove();
+      if (typingEl && typingEl.remove) typingEl.remove();
       aiBusy = false;
 
       if (reply) {
+        consumeAiQuota();
         aiChatHistory.push({ role: "model", parts: [{ text: reply }] });
         appendAiMsg("bot", reply);
       } else {
@@ -5340,75 +5349,33 @@
     }
 
     function buildLocalFallbackReply(q, task) {
-      if (!task) return "Открой «📖 Формулы» в тетради или впиши свой Gemini / OpenRouter ключ в Настройках (⚙️), чтобы ИИ отвечал на любые вопросы.";
+      if (!task) {
+        return "⚡ ИИ-сервер сейчас отдыхает или лимит на сегодня исчерпан. Открой «📖 Формулы» в тетради или попробуй спросить ещё раз через пару секунд.";
+      }
       if (/подсказ|начать|навод/i.test(q)) {
-        return "💡 Идея для старта: " + (task.hint || "Разбей условие на известные величины и найди связывающую их формулу.");
+        return "💡 С чего начать (без спойлера ответа):\n" + (task.hint || "Выпиши все данные из условия и подумай, какая базовая формула их связывает.");
+      }
+      if (/почему|формул|теорем|объясни/i.test(q)) {
+        const topic = (task.topic || "").toLowerCase();
+        let why = "Ключевая идея здесь опирается на базовое свойство темы «" + task.topic + "».";
+        if (topic.includes("планиметр")) why = "В планиметрии всегда ищи связь между сторонами и углами (площадь ½ab·sin α, теорема косинусов, свойства вписанных/описанных фигур или подобие треугольников).";
+        else if (topic.includes("вектор")) why = "Операции с векторами выполняются покоординатно, а скалярное произведение a·b = x₁x₂ + y₁y₂ равно нулю у перпендикулярных векторов.";
+        else if (topic.includes("стереометр")) why = "В стереометрии при вписанных/описанных телах удобно выразить все линейные размеры (высоту, сторону, диаметр) через один радиус R и сравнить формулы.";
+        else if (topic.includes("вероятн") || topic.includes("случайн")) why = "Вероятность — это доля благоприятных исходов; несовместные события складываются, независимые умножаются, а матожидание E(X) = Σ xᵢ·pᵢ.";
+        else if (topic.includes("производн") || topic.includes("касательн")) why = "Производная f'(x) показывает скорость роста функции: где f'(x) > 0 — функция растёт, где f'(x) = 0 и знак меняется — экстремум, а наклон касательной равен f'(x₀).";
+        else if (topic.includes("график")) why = "Узловые (жирные) точки на сетке дают точные пары (x; y): подставив их в формулу функции, получаем простую систему для нахождения неизвестных коэффициентов.";
+        else if (topic.includes("экономик")) why = "В задачах на кредиты и вклады каждый год сумма умножается на (1 + r/100). При равномерном уменьшении долга проценты образуют арифметическую прогрессию.";
+        return `🧠 Почему это работает:\n${why}\n\n💡 Применительно к этой задаче: ${task.hint || ""}`;
       }
       if (/ловуш|ошиб/i.test(q)) {
-        return "⚠️ Чаще всего здесь ошибаются в знаках, ОДЗ или единицах измерения (минуты/часы, градусы, «больший» или «меньший» корень).";
+        const topic = (task.topic || "").toLowerCase();
+        let trap = "Потеря знака «минус», невнимательность к ОДЗ или запись не того, что просили найти.";
+        if (topic.includes("производн")) trap = "Чаще всего путают график САМОЙ функции f(x) и график её ПРОИЗВОДНОЙ f'(x), а также забывают про границы указанного отрезка.";
+        else if (topic.includes("уравнен") || topic.includes("выражен")) trap = "Забывают проверить ОДЗ (аргумент логарифма > 0, подкоренное ≥ 0) или записывают больший корень вместо меньшего.";
+        else if (topic.includes("прикладн") || topic.includes("текстов")) trap = "Забывают перевести минуты в часы (или наоборот) и не перечитывают, чью именно скорость или какой именно отрезок спрашивают.";
+        return "⚠️ Главная ловушка в №" + task.kim + ":\n" + trap;
       }
-      return `📘 Идея: ${task.hint || ""}\n\nПо шагам: ${task.solution || "Проверь формулы по теме " + task.topic}.`;
-    }
-
-    function appendAiMsg(role, text) {
-      const box = document.getElementById("aiMessages");
-      const div = document.createElement("div");
-      div.className = role === "user"
-        ? "self-end max-w-[85%] bg-[#225D49] text-[#FDF6E7] px-3 py-2 rounded-2xl text-xs font-bold border-2 border-[#241C15]"
-        : "self-start max-w-[88%] bg-[#FDF6E7] text-[#241C15] px-3 py-2 rounded-2xl text-xs font-bold border-2 border-[#241C15]";
-      div.textContent = text;
-      box.appendChild(div);
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function askAiQuick(q) {
-      document.getElementById("aiInput").value = q;
-      sendAiMessage();
-    }
-
-    async function sendAiMessage() {
-      const inp = document.getElementById("aiInput");
-      const q = inp.value.trim();
-      if (!q) return;
-      inp.value = "";
-      appendAiMsg("user", q);
-      SFX.penClick();
-
-      if (state.aiProvider === "local" || !state.aiKey) {
-        let reply = "Открой «📖 Формулы» в тетради или нажми «Подсказка» — там разобран ключевой шаг.";
-        if (aiContextTask) {
-          if (/подсказ/i.test(q)) reply = "💡 " + (aiContextTask.hint || "Проверь условие по шагам.");
-          else if (/ловуш|ошиб/i.test(q)) reply = "⚠️ Частая ошибка здесь: потеря знака минус, невнимательность к ОДЗ или перевод в нужные единицы (градусы / км).";
-          else reply = "📘 Разбор: " + (aiContextTask.solution || aiContextTask.hint);
-        }
-        setTimeout(() => appendAiMsg("bot", reply), 260);
-        return;
-      }
-
-      try {
-        const prompt = `Ты дружелюбный репетитор ЕГЭ/ОГЭ. Контекст задачи: ${aiContextTask ? aiContextTask.text : "общий вопрос"}. Вопрос ученика: ${q}. Отвечай кратко и понятно.`;
-        let answerText = "Не удалось получить ответ от API. Проверь ключ в настройках.";
-        if (state.aiProvider === "openrouter") {
-          const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "Authorization": `Bearer ${state.aiKey}` },
-            body: JSON.stringify({ model: "google/gemini-2.0-flash-001", messages: [{ role: "user", content: prompt }] })
-          });
-          const d = await r.json();
-          answerText = d.choices?.[0]?.message?.content || answerText;
-        } else if (state.aiProvider === "gemini") {
-          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${state.aiKey}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-          });
-          const d = await r.json();
-          answerText = d.candidates?.[0]?.content?.parts?.[0]?.text || answerText;
-        }
-        appendAiMsg("bot", answerText);
-      } catch (e) {
-        appendAiMsg("bot", "Ошибка сети при обращении к ИИ. Использую локальный разбор: " + (aiContextTask?.solution || "проверь формулы."));
-      }
+      return `📘 Полный разбор по шагам:\n${task.solution || task.hint}\n\n✅ Ответ: ${(task.answer || [])[0] || ""}`;
     }
 
     function bookTutor() {
