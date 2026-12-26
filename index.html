@@ -9,24 +9,24 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Шрифты: теплый комикс + рукописный для тетради -->
+  <!-- Шрифты для теплого комикс-интерфейса и рукописного текста в тетради -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Nunito:wght@700;800;900&family=Rubik:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@700;800;900&family=Rubik:wght@600;700;800;900&display=swap" rel="stylesheet" />
 
   <style>
-    /* ==================== КОМИКС-ПАЛИТРА И БАЗА ==================== */
+    /* ==================== КОМИКС-ПАЛИТРА И ПЕРЕМЕННЫЕ ==================== */
     :root {
-      --navy-header: #1E2D40;
-      --cream-paper: #FFF8EC;
-      --parchment: #F5E6CC;
-      --ink: #2B2118;
-      --forest: #1E6B52;
-      --amber: #F59E0B;
-      --alarm-red: #E0523E;
-      --eng-blue: #2E5A9B;
-      --comic-shadow: 3px 3px 0 #2B2118;
-      --comic-shadow-sm: 2px 2px 0 #2B2118;
+      --navy-header: #1C2B3E;
+      --cream-paper: #FDF6E7;
+      --parchment: #F4E6CC;
+      --ink: #241C15;
+      --math-green: #225D49;
+      --eng-blue: #29528F;
+      --amber: #F5A623;
+      --alarm-red: #DF4B3B;
+      --shadow-hard: 3px 3px 0 #241C15;
+      --shadow-sm: 2px 2px 0 #241C15;
     }
 
     * {
@@ -42,7 +42,7 @@
     html, body {
       margin: 0;
       padding: 0;
-      background-color: #141C27;
+      background: #121A26;
       color: var(--ink);
       font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
       height: 100%;
@@ -53,23 +53,22 @@
       font-family: 'Rubik', 'Nunito', sans-serif;
     }
 
-    .handwritten {
+    .handwriting {
       font-family: 'Caveat', cursive;
     }
 
-    /* Контейнер 9:16 для десктопа, полный экран на смартфоне */
+    /* ==================== ОБОЛОЧКА 9:16 ==================== */
     .app-frame {
       width: 100%;
       max-width: 430px;
       height: 100dvh;
-      max-height: 920px;
       margin: 0 auto;
       position: relative;
       display: flex;
       flex-direction: column;
-      background: #E8D0AC;
+      background: #E7CEAA;
       overflow: hidden;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
     }
 
     @media (min-width: 460px) {
@@ -90,21 +89,21 @@
       background: var(--cream-paper);
       border: 2.5px solid var(--ink);
       border-radius: 18px;
-      box-shadow: var(--comic-shadow);
+      box-shadow: var(--shadow-hard);
     }
 
     .comic-card-alt {
       background: var(--parchment);
       border: 2px solid var(--ink);
       border-radius: 14px;
-      box-shadow: var(--comic-shadow-sm);
+      box-shadow: var(--shadow-sm);
     }
 
     .comic-btn {
       border: 2.5px solid var(--ink);
       border-radius: 13px;
-      box-shadow: var(--comic-shadow);
-      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+      box-shadow: var(--shadow-hard);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
       cursor: pointer;
     }
 
@@ -114,7 +113,7 @@
     }
 
     .hud-stroke {
-      color: #FFF9EC;
+      color: #FFFBF0;
       font-family: 'Rubik', sans-serif;
       font-weight: 900;
       text-shadow:
@@ -125,22 +124,54 @@
          0px    2.5px 0 var(--ink);
     }
 
-    /* ==================== СЦЕНА КОМНАТЫ И АТМОСФЕРА ==================== */
+    /* Аватар персонажа с кропом по лицу */
+    .char-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      background: #FFF6E3;
+      object-fit: cover;
+      object-position: 50% 16%;
+      flex-shrink: 0;
+    }
+
+    /* ==================== ГЛАВНАЯ СЦЕНА КОМНАТЫ ==================== */
     .room-stage {
       position: relative;
       flex: 1;
       width: 100%;
       overflow: hidden;
-      background: linear-gradient(180deg, #EED6B2 0%, #D9B484 65%, #BA8352 100%);
+      background: #E7CEAA;
+      transition: filter 0.35s ease;
     }
 
-    .room-parallax-layer {
+    .room-stage.mood-sad {
+      filter: saturate(0.62) brightness(0.86) contrast(1.04);
+    }
+
+    .room-stage.mood-toxic {
+      filter: contrast(1.06) saturate(1.12);
+    }
+
+    /* Контейнер камеры для 3D-наезда (Tier 3 Fallback) */
+    .room-camera {
       position: absolute;
-      inset: -12px;
-      transition: transform 0.18s ease-out, filter 0.45s ease;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: 50% 50%;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
+      will-change: transform, filter;
+    }
+
+    .room-camera.zooming {
+      filter: blur(2.5px) brightness(1.05);
     }
 
     .room-media {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
@@ -148,281 +179,311 @@
       pointer-events: none;
     }
 
-    /* Режимы настроения комнаты */
-    .mood-missed .room-parallax-layer {
-      filter: saturate(0.55) brightness(0.84) hue-rotate(-8deg);
-    }
-    .mood-alarm .room-parallax-layer {
-      filter: contrast(1.06) saturate(1.15);
-    }
-    .mood-win .room-parallax-layer {
-      filter: brightness(1.06) saturate(1.18);
-    }
-
-    /* Пар из кружек */
-    .steam-wisp {
-      position: absolute;
-      width: 14px;
-      height: 28px;
-      border-radius: 999px;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0) 75%);
-      filter: blur(2.5px);
-      pointer-events: none;
-      z-index: 12;
-      animation: steamRise 3.2s ease-in-out infinite;
-    }
-
-    @keyframes steamRise {
-      0% { transform: translateY(8px) scaleX(0.8); opacity: 0; }
-      35% { opacity: 0.8; }
-      100% { transform: translateY(-30px) translateX(6px) scaleX(1.35); opacity: 0; }
-    }
-
-    /* Мерцающие огоньки гирлянды */
-    .fairy-lights {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 54px;
-      pointer-events: none;
-      z-index: 13;
-    }
-
-    .fairy-dot {
-      position: absolute;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #FFE58F;
-      box-shadow: 0 0 10px 3px rgba(255, 214, 102, 0.85);
-      animation: twinkle 2.2s ease-in-out infinite;
-    }
-
-    @keyframes twinkle {
-      0%, 100% { opacity: 0.45; transform: scale(0.85); }
-      50% { opacity: 1; transform: scale(1.2); }
-    }
-
-    /* Золотые пылинки у окна */
-    .dust-mote {
-      position: absolute;
-      width: 4px;
-      height: 4px;
-      border-radius: 50%;
-      background: rgba(255, 245, 200, 0.85);
-      box-shadow: 0 0 6px rgba(255, 232, 160, 0.9);
-      pointer-events: none;
-      z-index: 12;
-      animation: floatDust 5.5s ease-in-out infinite;
-    }
-
-    @keyframes floatDust {
-      0%, 100% { transform: translate(0, 0); opacity: 0.25; }
-      50% { transform: translate(-14px, -18px); opacity: 0.9; }
-    }
-
-    /* Виньетка тревоги */
-    .alarm-vignette {
+    /* ==================== СЛОЙ КИНОПЕРЕХОДОВ (MP4 + JPG) ==================== */
+    #transitionLayer {
       position: absolute;
       inset: 0;
-      pointer-events: none;
-      z-index: 16;
+      z-index: 38;
+      background: #161E29;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
       opacity: 0;
-      transition: opacity 0.25s ease;
+      transition: opacity 0.24s ease;
     }
 
-    .mood-alarm .alarm-vignette,
-    .flash-error .alarm-vignette {
+    #transitionLayer.active {
+      display: flex;
       opacity: 1;
-      animation: sirenPulse 0.85s infinite;
     }
 
-    @keyframes sirenPulse {
-      0%, 100% { box-shadow: inset 0 0 0 6px rgba(224, 82, 62, 0.92), inset 0 0 65px rgba(224, 82, 62, 0.45); }
-      50% { box-shadow: inset 0 0 0 10px rgba(224, 82, 62, 0.35), inset 0 0 95px rgba(224, 82, 62, 0.72); }
+    #transitionLayer.fading-out {
+      opacity: 0;
     }
 
-    /* Невидимые кликабельные зоны с маячками */
+    /* Скрываем водяной знак PixVerse в правом верхнем углу */
+    #transitionVideo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.07);
+      transform-origin: center;
+      pointer-events: none;
+    }
+
+    #transitionKeyframe {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.0);
+      pointer-events: none;
+    }
+
+    #transitionKeyframe.kf-animate {
+      animation: kfCinemaZoom 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes kfCinemaZoom {
+      0% { transform: scale(1.22); filter: blur(4px) brightness(1.1); opacity: 0.35; }
+      30% { filter: blur(0px) brightness(1.03); opacity: 1; }
+      100% { transform: scale(1.04); filter: blur(0px) brightness(1); opacity: 1; }
+    }
+
+    .trans-caption {
+      position: absolute;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--cream-paper);
+      color: var(--ink);
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      box-shadow: 4px 4px 0 var(--ink);
+      padding: 8px 18px;
+      font-family: 'Rubik', sans-serif;
+      font-weight: 900;
+      font-size: 18px;
+      white-space: nowrap;
+      z-index: 4;
+      animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .trans-skip-hint {
+      position: absolute;
+      bottom: 18px;
+      right: 16px;
+      background: rgba(28, 43, 62, 0.72);
+      color: #FDF6E7;
+      border: 1.5px solid rgba(253, 246, 231, 0.35);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 10px;
+      font-weight: 800;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    @keyframes popIn {
+      from { transform: translateX(-50%) scale(0.7); opacity: 0; }
+      to { transform: translateX(-50%) scale(1); opacity: 1; }
+    }
+
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-5px, 3px); }
+      40% { transform: translate(5px, -3px); }
+      60% { transform: translate(-4px, -2px); }
+      80% { transform: translate(4px, 2px); }
+    }
+
+    .shake-hit {
+      animation: screenShake 0.36s ease;
+    }
+
+    /* ==================== ХОТСПОТЫ В КОМНАТЕ ==================== */
     .hotspot {
       position: absolute;
       cursor: pointer;
-      z-index: 18;
       border-radius: 16px;
-      transition: transform 0.12s ease;
+      z-index: 15;
+      transition: transform 0.14s ease;
     }
 
     .hotspot:active {
       transform: scale(0.95);
     }
 
-    .beacon {
+    .hotspot-dot {
       position: absolute;
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: #F59E0B;
+      top: 4px;
+      right: 6px;
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+      background: var(--amber);
       border: 2px solid var(--ink);
-      box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.75);
-      animation: beaconPulse 2s infinite;
+      box-shadow: 0 0 0 3px rgba(245, 166, 35, 0.35);
+      animation: pulseDot 2.1s infinite;
       pointer-events: none;
     }
 
-    @keyframes beaconPulse {
-      0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.75); }
-      70% { box-shadow: 0 0 0 11px rgba(245, 158, 11, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.25); opacity: 1; }
     }
 
     .hotspot-badge {
       position: absolute;
+      left: 50%;
+      top: -12px;
+      transform: translateX(-50%);
       background: var(--cream-paper);
       color: var(--ink);
       border: 2px solid var(--ink);
       box-shadow: 2px 2px 0 var(--ink);
       border-radius: 10px;
-      padding: 2px 7px;
-      font-size: 10px;
+      padding: 2px 8px;
+      font-size: 11px;
       font-weight: 900;
       white-space: nowrap;
       pointer-events: none;
     }
 
-    /* Облачка диалогов в комнате */
-    .room-bubble {
+    /* Облачко реплики в комнате */
+    .speech-bubble {
       position: absolute;
-      max-width: 170px;
+      max-width: 190px;
       background: #FFFDF8;
       color: var(--ink);
       border: 2.5px solid var(--ink);
-      border-radius: 14px;
-      padding: 6px 10px;
-      font-size: 11.5px;
+      border-radius: 16px;
+      padding: 7px 11px;
+      font-size: 12px;
       font-weight: 800;
       line-height: 1.25;
       box-shadow: 3px 3px 0 var(--ink);
-      z-index: 19;
+      z-index: 18;
       opacity: 0;
       transform: translateY(6px) scale(0.92);
       transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
       pointer-events: none;
     }
 
-    .room-bubble.visible {
+    .speech-bubble.visible {
       opacity: 1;
       transform: translateY(0) scale(1);
     }
 
-    /* ==================== ТЕТРАДЬ В КЛЕТКУ И ФОРЗАЦ ==================== */
-    .notebook-cover-bg {
-      background: linear-gradient(145deg, #1E6B52 0%, #16513E 100%);
-      border: 3px solid var(--ink);
-      box-shadow: 4px 4px 0 var(--ink);
+    /* Пар из кружек */
+    .steam-wisp {
+      position: absolute;
+      width: 10px;
+      height: 24px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 75%);
+      filter: blur(2px);
+      pointer-events: none;
+      z-index: 12;
+      animation: steamRise 3.2s ease-in-out infinite;
     }
 
-    .squared-paper {
-      background-color: #FFFDF7;
+    @keyframes steamRise {
+      0% { transform: translateY(6px) scaleX(0.8); opacity: 0; }
+      40% { opacity: 0.7; }
+      100% { transform: translateY(-26px) translateX(5px) scaleX(1.3); opacity: 0; }
+    }
+
+    /* ==================== ТЕТРАДЬ В КЛЕТКУ И ЧЕРНОВИК ==================== */
+    .notebook-sheet {
+      background-color: #FFFDF8;
       background-image:
-        linear-gradient(to right, rgba(99, 153, 214, 0.22) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(99, 153, 214, 0.22) 1px, transparent 1px);
+        linear-gradient(to right, rgba(66, 133, 244, 0.16) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(66, 133, 244, 0.16) 1px, transparent 1px);
       background-size: 20px 20px;
       position: relative;
+      border: 3px solid var(--ink);
+      border-radius: 18px;
+      box-shadow: 5px 5px 0 var(--ink);
     }
 
-    .squared-paper::before {
-      content: '';
+    .notebook-margin-line {
       position: absolute;
       top: 0;
       bottom: 0;
-      left: 24px;
+      left: 22px;
       width: 2px;
-      background: rgba(224, 82, 62, 0.48);
+      background: rgba(223, 75, 59, 0.55);
       pointer-events: none;
       z-index: 1;
     }
 
-    /* Белый фон скринов ФИПИ становится прозрачным на клеточках */
-    .task-real-img {
-      mix-blend-mode: multiply;
-      max-height: 185px;
-      width: auto;
-      margin: 0 auto;
-      display: block;
+    /* Клеточки Бланка Ответов №1 */
+    .blank-cells {
+      display: flex;
+      gap: 4px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      padding-bottom: 2px;
     }
 
-    /* Клеточки Бланка ответов №1 */
-    .blank-box {
-      width: 26px;
-      height: 32px;
+    .blank-cell {
+      width: 28px;
+      height: 34px;
       border: 2px solid var(--ink);
-      background: #FFFDF7;
-      border-radius: 5px;
+      border-radius: 6px;
+      background: #FFFDF8;
       display: flex;
       align-items: center;
       justify-content: center;
       font-family: 'Rubik', monospace;
       font-weight: 900;
-      font-size: 15px;
-      color: #1D3E7A;
-      box-shadow: 1.5px 1.5px 0 var(--ink);
-      transition: transform 0.1s ease, background-color 0.15s ease;
+      font-size: 16px;
+      color: #163C7A;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, background 0.15s ease;
     }
 
-    .blank-box.filled {
-      background: #FFF3D1;
-      transform: translateY(-1px);
+    .blank-cell.filled {
+      background: #EEF5FF;
+      transform: scale(1.04);
     }
 
     /* Штамп ЗАЧЁТ! */
     .stamp-badge {
       position: absolute;
-      right: 16px;
-      top: 52px;
-      border: 3.5px solid #1E6B52;
-      color: #1E6B52;
-      background: rgba(255, 253, 247, 0.92);
-      border-radius: 10px;
-      padding: 4px 12px;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-12deg) scale(1.8);
+      border: 4px solid #1E7E4E;
+      color: #1E7E4E;
+      background: rgba(253, 246, 231, 0.94);
+      padding: 8px 20px;
+      border-radius: 14px;
       font-family: 'Rubik', sans-serif;
       font-weight: 900;
-      font-size: 18px;
-      letter-spacing: 0.08em;
-      transform: rotate(-12deg) scale(2);
+      font-size: 26px;
+      letter-spacing: 0.06em;
+      z-index: 30;
       opacity: 0;
       pointer-events: none;
-      z-index: 35;
+      box-shadow: 0 6px 20px rgba(30, 126, 78, 0.25);
     }
 
     .stamp-badge.show {
-      animation: stampSlam 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: stampSlam 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     @keyframes stampSlam {
-      0% { transform: rotate(-18deg) scale(2.4); opacity: 0; }
-      70% { transform: rotate(-10deg) scale(0.92); opacity: 1; }
-      100% { transform: rotate(-12deg) scale(1); opacity: 1; }
+      0% { transform: translate(-50%, -50%) rotate(-20deg) scale(2.4); opacity: 0; }
+      70% { transform: translate(-50%, -50%) rotate(-10deg) scale(0.92); opacity: 1; }
+      100% { transform: translate(-50%, -50%) rotate(-12deg) scale(1); opacity: 1; }
     }
 
-    /* Тряска при ошибке */
-    .shake-card {
-      animation: cardShake 0.35s ease;
+    /* Анимация моли в пустом кошельке */
+    .moth-fly {
+      position: absolute;
+      font-size: 28px;
+      pointer-events: none;
+      animation: mothPath 2.4s ease-in-out infinite;
     }
 
-    @keyframes cardShake {
-      0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-7px); }
-      40% { transform: translateX(7px); }
-      60% { transform: translateX(-5px); }
-      80% { transform: translateX(4px); }
+    @keyframes mothPath {
+      0% { transform: translate(0, 0) rotate(-10deg); opacity: 0; }
+      20% { opacity: 1; }
+      50% { transform: translate(35px, -38px) rotate(12deg); }
+      80% { transform: translate(-20px, -68px) rotate(-15deg); opacity: 1; }
+      100% { transform: translate(15px, -95px) rotate(8deg); opacity: 0; }
     }
 
     /* Модалки */
     .modal-backdrop {
       position: absolute;
       inset: 0;
-      background: rgba(18, 25, 36, 0.72);
-      backdrop-filter: blur(4px);
-      z-index: 40;
+      background: rgba(18, 26, 38, 0.72);
+      backdrop-filter: blur(3px);
+      z-index: 45;
       display: none;
       align-items: center;
       justify-content: center;
@@ -431,7 +492,7 @@
 
     .modal-backdrop.open {
       display: flex;
-      animation: fadeIn 0.18s ease;
+      animation: fadeIn 0.2s ease;
     }
 
     @keyframes fadeIn {
@@ -439,648 +500,523 @@
       to { opacity: 1; }
     }
 
-    /* Частицы конфетти и монет */
-    .fx-particle {
-      position: absolute;
-      pointer-events: none;
-      z-index: 70;
-      font-weight: 900;
-      animation: particleFly 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    @keyframes particleFly {
-      0% { transform: translate(0, 0) scale(0.7) rotate(0deg); opacity: 1; }
-      100% { transform: translate(var(--dx), var(--dy)) scale(1.15) rotate(var(--rot)); opacity: 0; }
-    }
-
-    /* Скрыть полосу прокрутки для аккуратности */
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
     .nav-item.active .nav-pill {
       background: var(--amber);
       border-color: var(--ink);
     }
+
+    /* Скрытие скроллбаров для аккуратности */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
 <body>
   <div id="appFrame" class="app-frame">
 
     <!-- ==================== ВЕРХНЯЯ ШАПКА ==================== -->
-    <header class="relative z-30 flex items-center justify-between gap-1.5 px-3 py-2 bg-[#1E2D40] border-b-[2.5px] border-[#2B2118] text-[#FFF8EC]">
-      <div class="flex items-center gap-1.5 min-w-0">
-        <span class="comic-title text-base font-black tracking-wide shrink-0">КОМПАНЬОН</span>
-        <button
-          id="profilePill"
-          onclick="openOnboarding()"
-          class="truncate px-2 py-0.5 rounded-full bg-[#1E6B52] border-[1.8px] border-[#2B2118] text-[10.5px] font-black text-[#FFF8EC] shadow-[1.5px_1.5px_0_#2B2118] active:translate-y-[1px]"
-          title="Сменить экзамен и предмет"
-        >
-          ЕГЭ • Математика
+    <header class="relative z-30 flex items-center justify-between gap-1.5 px-3 py-2 bg-[#1C2B3E] border-b-[2.5px] border-[#241C15] text-[#FDF6E7]">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="comic-title text-[15px] font-black tracking-wide shrink-0">КОМПАНЬОН</span>
+        <button id="profilePillBtn" onclick="openModal('modalProfile')" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#225D49] border-[1.5px] border-[#FDF6E7]/30 text-[11px] font-black truncate active:scale-95 transition">
+          <span id="profilePillText">ЕГЭ • Математика</span>
         </button>
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <button
-          id="moodCycleBtn"
-          onclick="cycleMood()"
-          class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/25 text-[10.5px] font-extrabold text-[#FFF8EC] transition"
-          title="Переключить сцену"
-        >
+        <!-- Режим: Чилл / Токсик / Скучал -->
+        <button id="moodBtn" onclick="cycleMood()" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/25 text-[11px] font-black transition">
           Чилл
         </button>
-
-        <button
-          id="soundBtn"
-          onclick="toggleSound()"
-          class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 flex items-center justify-center transition"
-          title="Звук"
-        >
-          <svg id="soundOnIcon" class="w-3.5 h-3.5 text-[#FFF8EC]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Звук -->
+        <button id="soundBtn" onclick="toggleSound()" title="Звук" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/25 flex items-center justify-center transition">
+          <svg id="iconSoundOn" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
             <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
           </svg>
-          <svg id="soundOffIcon" class="w-3.5 h-3.5 text-[#FFF8EC] hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <svg id="iconSoundOff" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
             <line x1="23" y1="9" x2="17" y2="15"/>
             <line x1="17" y1="9" x2="23" y2="15"/>
           </svg>
         </button>
+        <!-- Настройки (Скорость переходов + ИИ) -->
+        <button onclick="openModal('modalSettings')" title="Настройки" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/25 flex items-center justify-center transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
       </div>
     </header>
 
-    <!-- ==================== ГЛАВНЫЙ ЭКРАН: КОМНАТА ==================== -->
+    <!-- ==================== ЭКРАН 1: КОМНАТА ==================== -->
     <main id="screenRoom" class="room-stage">
-
-      <!-- Параллакс-слой с фоном комнаты -->
-      <div id="roomParallax" class="room-parallax-layer">
-        <!-- Fallback-фон, если room_idle.* не найден -->
-        <div id="roomFallback" class="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-[#F2D9B1] via-[#E5BE8A] to-[#C28A56]">
-          <div class="comic-card p-5 max-w-[290px]">
-            <p class="text-3xl mb-2">🐱 🦊</p>
-            <p class="comic-title text-base font-black mb-1">Комната Компаньона</p>
-            <p class="text-xs font-bold opacity-80">Загрузи <code class="bg-[#F5E6CC] px-1 rounded">room_idle.jpeg</code> в репозиторий — она подхватится автоматически. А пока можно нажимать на тетрадь!</p>
+      <!-- Камера комнаты для 3D-зума (Tier 3 Fallback) -->
+      <div id="roomCamera" class="room-camera">
+        <!-- Иллюстрированный fallback, если room_idle.jpg не загрузился -->
+        <div id="roomFallbackBg" class="room-media flex items-center justify-center bg-gradient-to-b from-[#F4DFC0] via-[#E8C89E] to-[#C88E5B]">
+          <div class="text-center px-6 opacity-70">
+            <p class="comic-title text-lg font-black">Комната загружается...</p>
+            <p class="text-xs font-bold mt-1">Положи <code>room_idle.jpg</code> рядом с <code>index.html</code></p>
           </div>
         </div>
-        <!-- Автоподхватываемое фото комнаты -->
+
+        <!-- Основной арт комнаты -->
         <img id="roomImage" class="room-media hidden" alt="Комната Компаньона" />
+
+        <!-- Пар из кружек -->
+        <div class="steam-wisp" style="left: 36%; top: 37%;"></div>
+        <div class="steam-wisp" style="left: 56%; top: 39%; animation-delay: 1.1s;"></div>
+
+        <!-- Кликабельные зоны персонажей (для реплик) -->
+        <div onclick="tapCharacter('cat')" class="hotspot" style="left: 14%; top: 27%; width: 28%; height: 22%;" aria-label="Кот"></div>
+        <div onclick="tapCharacter('fox')" class="hotspot" style="left: 54%; top: 27%; width: 28%; height: 28%;" aria-label="Лего-лис"></div>
+
+        <!-- 1. ТЕТРАДЬ НА СТОЛЕ -->
+        <div onclick="triggerAction('notebook', 34, 55)" class="hotspot" style="left: 22%; top: 50%; width: 26%; height: 11%;" aria-label="Тетрадь">
+          <span class="hotspot-dot"></span>
+        </div>
+
+        <!-- 2. БУДИЛЬНИК -->
+        <div onclick="triggerAction('watch', 18, 84)" class="hotspot" style="left: 8%; top: 76%; width: 22%; height: 18%;" aria-label="Будильник">
+          <span id="badgeAlarmTime" class="hotspot-badge text-[#DF4B3B]">19:30</span>
+        </div>
+
+        <!-- 3. КОШЕЛЁК / КОПИЛКА -->
+        <div onclick="triggerAction('wallet', 84, 76)" class="hotspot" style="right: 4%; top: 69%; width: 20%; height: 17%;" aria-label="Кошелёк">
+          <span id="badgeWalletSum" class="hotspot-badge">640 ₽</span>
+        </div>
+
+        <!-- 4. НОУТБУК (РАЗБОР 1-НА-1) -->
+        <div onclick="openModal('modalTutor')" class="hotspot" style="left: 56%; top: 82%; width: 32%; height: 14%;" aria-label="Разбор 1-на-1">
+          <span class="hotspot-badge text-[#225D49]">Разбор 1-на-1</span>
+        </div>
       </div>
 
-      <!-- Атмосфера: гирлянда, пар из кружек, пылинки -->
-      <div class="fairy-lights">
-        <span class="fairy-dot" style="left: 8%; top: 14px; animation-delay: 0s;"></span>
-        <span class="fairy-dot" style="left: 22%; top: 22px; animation-delay: 0.4s;"></span>
-        <span class="fairy-dot" style="left: 38%; top: 18px; animation-delay: 0.8s;"></span>
-        <span class="fairy-dot" style="left: 55%; top: 12px; animation-delay: 1.2s;"></span>
-        <span class="fairy-dot" style="left: 72%; top: 20px; animation-delay: 0.6s;"></span>
-        <span class="fairy-dot" style="left: 88%; top: 15px; animation-delay: 1.5s;"></span>
-      </div>
-
-      <div class="steam-wisp" style="left: 37%; top: 36%;"></div>
-      <div class="steam-wisp" style="left: 39%; top: 35%; animation-delay: 1.4s;"></div>
-      <div class="steam-wisp" style="left: 58%; top: 38%; animation-delay: 0.7s;"></div>
-
-      <div class="dust-mote" style="right: 12%; top: 22%; animation-delay: 0s;"></div>
-      <div class="dust-mote" style="right: 20%; top: 31%; animation-delay: 1.6s;"></div>
-      <div class="dust-mote" style="right: 8%; top: 38%; animation-delay: 2.8s;"></div>
-
-      <!-- Красная виньетка тревоги -->
-      <div class="alarm-vignette"></div>
-
-      <!-- Плавающий HUD: Стрик и Прогноз -->
-      <div class="absolute top-3 left-3.5 right-3.5 z-20 flex items-center justify-between pointer-events-none">
+      <!-- ПЛАВАЮЩИЙ HUD СВЕРХУ -->
+      <div class="absolute top-3 left-3 right-3 z-20 flex items-center justify-between pointer-events-none">
         <div class="flex items-center gap-1.5">
-          <span class="text-xl drop-shadow-[0_2px_0_#2B2118]">🔥</span>
-          <span id="hudStreak" class="hud-stroke text-base">14 дней</span>
+          <svg class="w-6 h-6 drop-shadow-[0_2px_0_#241C15]" viewBox="0 0 32 32">
+            <path d="M16 3C16 3 25 10.5 25 19C25 24.5 21 29 16 29C11 29 7 24.5 7 19C7 14 10.5 10.5 11.5 9.5C11.5 12 13 13.5 13 13.5C13 13.5 13.5 7.5 16 3Z" fill="#F5A623" stroke="#241C15" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M16 14C16 14 20.5 17.5 20.5 21.5C20.5 24.2 18.5 26 16 26C13.5 26 11.5 24.2 11.5 21.5C11.5 18.5 14 16 16 14Z" fill="#DF4B3B"/>
+          </svg>
+          <span id="hudStreak" class="hud-stroke text-lg">14 дней</span>
         </div>
 
         <div class="flex items-center gap-1.5">
-          <span class="text-lg drop-shadow-[0_2px_0_#2B2118]">🎯</span>
-          <span id="hudScore" class="hud-stroke text-base">84</span>
-          <div class="w-16 h-3 bg-[#2B2118]/75 border-2 border-[#2B2118] rounded-full p-0.5 shadow-[0_2px_0_#2B2118]">
-            <div id="hudScoreBar" class="h-full rounded-full bg-gradient-to-r from-[#E0523E] via-[#F59E0B] to-[#34D399] transition-all duration-500" style="width: 84%;"></div>
+          <svg class="w-6 h-6 drop-shadow-[0_2px_0_#241C15]" viewBox="0 0 32 32">
+            <circle cx="16" cy="16" r="12" fill="#FDF6E7" stroke="#241C15" stroke-width="2.4"/>
+            <circle cx="16" cy="16" r="7.5" fill="#DF4B3B" stroke="#241C15" stroke-width="1.8"/>
+            <circle cx="16" cy="16" r="3" fill="#FDF6E7"/>
+          </svg>
+          <span id="hudScore" class="hud-stroke text-lg">84</span>
+          <div class="w-20 h-3.5 bg-[#241C15]/80 border-2 border-[#241C15] rounded-full p-0.5 shadow-[0_2px_0_#241C15]">
+            <div id="hudScoreBar" class="h-full rounded-full bg-gradient-to-r from-[#DF4B3B] via-[#F5A623] to-[#56C271] transition-all duration-500" style="width: 84%;"></div>
           </div>
         </div>
       </div>
 
-      <!-- Облачко диалога в свободной зоне стены -->
-      <div id="roomBubble" class="room-bubble" style="left: 50%; top: 14%; transform: translateX(-50%);">
-        Нажми на тетрадь — порешаем!
-      </div>
-
-      <!-- 4 ВЫРОВНЕННЫХ ХОТСПОТА -->
-      <!-- 1. Открытая тетрадь -> Форзац тетради -->
-      <div
-        onclick="openNotebookTOC()"
-        class="hotspot"
-        style="left: 18%; top: 46%; width: 34%; height: 12%;"
-        aria-label="Открыть тетрадь"
-      >
-        <span class="beacon" style="right: 8px; top: -4px;"></span>
-      </div>
-
-      <!-- 2. Красный будильник -->
-      <div
-        onclick="openModal('modalAlarm')"
-        class="hotspot"
-        style="left: 4%; top: 70%; width: 25%; height: 18%;"
-        aria-label="Злой будильник"
-      >
-        <span id="alarmBadge" class="hotspot-badge text-[#E0523E]" style="left: 50%; top: -8px; transform: translateX(-50%);">19:30</span>
-      </div>
-
-      <!-- 3. Копилка дисциплины -->
-      <div
-        onclick="openJarModal()"
-        class="hotspot"
-        style="right: 3%; top: 61%; width: 22%; height: 16%;"
-        aria-label="Копилка дисциплины"
-      >
-        <span id="jarBadge" class="hotspot-badge" style="left: 50%; top: -10px; transform: translateX(-50%);">640 ₽</span>
-      </div>
-
-      <!-- 4. Ноутбук / Календарь -> Разбор 1-на-1 -->
-      <div
-        onclick="openModal('modalTutor')"
-        class="hotspot"
-        style="right: 4%; top: 78%; width: 42%; height: 17%;"
-        aria-label="Разбор 1-на-1"
-      >
-        <span class="hotspot-badge text-[#1E6B52]" style="left: 50%; bottom: 4px; transform: translateX(-50%);">Разбор 1-на-1</span>
+      <!-- Облачко реплики в комнате -->
+      <div id="roomBubble" class="speech-bubble" style="left: 16%; top: 14%;">
+        Тыкни на тетрадку — разберём пару задач!
       </div>
     </main>
 
+    <!-- ==================== ЭКРАН 2: ПУТЬ ==================== -->
+    <section id="screenRoadmap" class="hidden flex-1 overflow-y-auto px-4 py-4 bg-[#EED9B7]">
+      <div class="comic-card p-4 mb-4">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#225D49]">Прогресс до экзамена</p>
+            <h2 class="text-xl font-black">Твой путь к 100 баллам</h2>
+          </div>
+          <div class="comic-card-alt px-3 py-1 text-center">
+            <p class="text-[10px] font-extrabold opacity-70">Прогноз</p>
+            <p id="roadmapScoreVal" class="text-lg font-black text-[#225D49]">84</p>
+          </div>
+        </div>
+        <div class="w-full h-3.5 bg-[#241C15]/15 border-2 border-[#241C15] rounded-full overflow-hidden">
+          <div id="roadmapBar" class="h-full bg-gradient-to-r from-[#DF4B3B] via-[#F5A623] to-[#225D49]" style="width: 84%;"></div>
+        </div>
+      </div>
+
+      <div id="roadmapList" class="flex flex-col gap-3 pb-4"></div>
+    </section>
+
     <!-- ==================== НИЖНЯЯ НАВИГАЦИЯ ==================== -->
-    <nav class="relative z-30 flex items-center justify-around bg-[#FFF8EC] border-t-[2.5px] border-[#2B2118] px-2 py-1.5">
-      <button id="navRoom" onclick="closeAllOverlays()" class="nav-item active flex flex-col items-center gap-0.5 px-3 py-0.5">
+    <nav class="relative z-30 flex items-center justify-around bg-[#FDF6E7] border-t-[2.5px] border-[#241C15] px-2 py-1.5">
+      <button id="navRoom" onclick="switchView('room')" class="nav-item active flex flex-col items-center gap-0.5 px-3 py-1 transition">
         <div class="nav-pill w-9 h-7 rounded-xl border-2 border-transparent flex items-center justify-center">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="#2B2118" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#241C15" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/>
           </svg>
         </div>
-        <span class="text-[10.5px] font-black">Комната</span>
+        <span class="text-[11px] font-black">Комната</span>
       </button>
 
-      <button id="navTOC" onclick="openNotebookTOC()" class="nav-item flex flex-col items-center gap-0.5 px-3 py-0.5">
+      <button id="navRoadmap" onclick="switchView('roadmap')" class="nav-item flex flex-col items-center gap-0.5 px-3 py-1 transition">
         <div class="nav-pill w-9 h-7 rounded-xl border-2 border-transparent flex items-center justify-center">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="#2B2118" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
-            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#241C15" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="6" cy="19" r="2.5"/>
+            <circle cx="18" cy="5" r="2.5"/>
+            <path d="M8.5 19H14a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h5.5"/>
           </svg>
         </div>
-        <span class="text-[10.5px] font-black">Путь</span>
+        <span class="text-[11px] font-black">Путь</span>
       </button>
 
-      <button onclick="openModal('modalAlarm')" class="nav-item flex flex-col items-center gap-0.5 px-3 py-0.5">
+      <button onclick="triggerAction('watch', 18, 84)" class="nav-item flex flex-col items-center gap-0.5 px-3 py-1 transition">
         <div class="nav-pill w-9 h-7 rounded-xl border-2 border-transparent flex items-center justify-center">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="#2B2118" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#241C15" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="13" r="8"/>
             <path d="M12 9v4l2.5 1.5"/>
+            <path d="M5 3L2 6"/><path d="M22 6l-3-3"/>
           </svg>
         </div>
-        <span class="text-[10.5px] font-black">Будильник</span>
+        <span class="text-[11px] font-black">Будильник</span>
       </button>
 
-      <button onclick="openModal('modalTutor')" class="nav-item flex flex-col items-center gap-0.5 px-3 py-0.5">
+      <button onclick="openAiChat(null)" class="nav-item flex flex-col items-center gap-0.5 px-3 py-1 transition">
         <div class="nav-pill w-9 h-7 rounded-xl border-2 border-transparent flex items-center justify-center">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="#2B2118" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="9"/>
-            <path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4"/>
-            <circle cx="12" cy="17.5" r="0.8" fill="#2B2118"/>
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#241C15" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
           </svg>
         </div>
-        <span class="text-[10.5px] font-black">Помощь</span>
+        <span class="text-[11px] font-black">Помощь</span>
       </button>
     </nav>
 
-    <!-- ==================== МОДАЛКА: ОНБОРДИНГ / ПРОФИЛЬ ==================== -->
-    <div id="modalOnboarding" class="modal-backdrop">
-      <div class="comic-card w-full p-5">
-        <div class="flex items-center justify-between mb-2">
-          <h2 class="text-lg font-black">Выбери цель подготовки</h2>
-          <button id="closeOnboardingBtn" onclick="closeModal('modalOnboarding')" class="comic-btn bg-[#F5E6CC] px-2.5 py-0.5 text-xs font-black hidden">✕</button>
-        </div>
-        <p class="text-xs font-bold opacity-80 mb-4">Подстроим задания, варианты и твоего компаньона в комнате.</p>
+    <!-- ==================== СЛОЙ КИНОПЕРЕХОДА (MP4 / JPG) ==================== -->
+    <div id="transitionLayer" onclick="skipTransition()">
+      <video id="transitionVideo" class="hidden" playsinline webkit-playsinline muted preload="auto"></video>
+      <img id="transitionKeyframe" class="hidden" alt="Переход" />
+      <div id="transitionCaption" class="trans-caption hidden">Бро, ты серьёзно?</div>
+      <span class="trans-skip-hint">Тапни, чтобы пропустить</span>
+    </div>
 
-        <p class="text-[11px] font-black uppercase opacity-70 mb-1.5">1. Экзамен</p>
-        <div class="grid grid-cols-2 gap-2.5 mb-4">
-          <button id="obExamEGE" onclick="selectObExam('ЕГЭ')" class="comic-btn py-2.5 text-sm font-black bg-[#F59E0B] text-[#2B2118]">ЕГЭ</button>
-          <button id="obExamOGE" onclick="selectObExam('ОГЭ')" class="comic-btn py-2.5 text-sm font-black bg-[#F5E6CC] text-[#2B2118]">ОГЭ</button>
-        </div>
-
-        <p class="text-[11px] font-black uppercase opacity-70 mb-1.5">2. Предмет и компаньон</p>
-        <div class="flex flex-col gap-2 mb-5">
-          <button id="obSubjMath" onclick="selectObSubject('math')" class="comic-btn px-3.5 py-2.5 text-left flex items-center justify-between bg-[#1E6B52] text-[#FFF8EC]">
-            <span class="text-xs font-black">🐱 Математика (Кот)</span>
-            <span class="text-[10px] font-bold opacity-85">Профиль / ОГЭ</span>
-          </button>
-          <button id="obSubjEng" onclick="selectObSubject('eng')" class="comic-btn px-3.5 py-2.5 text-left flex items-center justify-between bg-[#F5E6CC] text-[#2B2118]">
-            <span class="text-xs font-black">🦊 Английский (Лего-лис)</span>
-            <span class="text-[10px] font-bold opacity-85">Грамматика / Лексика</span>
-          </button>
-          <button id="obSubjBoth" onclick="selectObSubject('both')" class="comic-btn px-3.5 py-2.5 text-left flex items-center justify-between bg-[#F5E6CC] text-[#2B2118]">
-            <span class="text-xs font-black">🔥 Оба предмета</span>
-            <span class="text-[10px] font-bold opacity-85">Кот + Лего-лис</span>
-          </button>
+    <!-- ==================== МОДАЛКА 1: ФОРЗАЦ ТЕТРАДИ (ОГЛАВЛЕНИЕ) ==================== -->
+    <div id="modalCover" class="modal-backdrop" onclick="closeOnBackdrop(event, 'modalCover')">
+      <div class="w-full max-h-[88%] flex flex-col bg-[#225D49] border-[3px] border-[#241C15] rounded-[22px] shadow-[5px_5px_0_#241C15] p-4 overflow-hidden">
+        <div class="flex items-start justify-between mb-2">
+          <div>
+            <h2 class="comic-title text-xl font-black text-[#FDF6E7] tracking-wide">ТЕТРАДЬ ЗАДАНИЙ</h2>
+            <p id="tasksStatusLine" class="text-[11px] font-extrabold text-[#F5D68E]">Загрузка tasks.json...</p>
+          </div>
+          <button onclick="closeModal('modalCover')" class="comic-btn bg-[#FDF6E7] w-8 h-8 flex items-center justify-center font-black text-sm">✕</button>
         </div>
 
-        <button onclick="saveOnboarding()" class="comic-btn w-full py-3 text-sm font-black bg-[#F59E0B] text-[#2B2118]">
-          Начать подготовку →
+        <!-- Фильтр: Мой профиль / Все задачи -->
+        <div class="grid grid-cols-2 gap-1.5 bg-[#194738] p-1 rounded-xl border-2 border-[#241C15] mb-3">
+          <button id="scopeProfileBtn" onclick="setCoverScope('profile')" class="py-1.5 rounded-lg text-xs font-black bg-[#FDF6E7] text-[#241C15] transition">Мой профиль</button>
+          <button id="scopeAllBtn" onclick="setCoverScope('all')" class="py-1.5 rounded-lg text-xs font-black text-[#FDF6E7] transition">Все задачи базы</button>
+        </div>
+
+        <!-- 3 Режима -->
+        <div class="grid grid-cols-3 gap-2 mb-3">
+          <button id="tabProbnik" onclick="setCoverMode('probnik')" class="comic-btn py-2 text-xs font-black bg-[#F5A623] text-[#241C15]">Пробник</button>
+          <button id="tabByKim" onclick="setCoverMode('kim')" class="comic-btn py-2 text-xs font-black bg-[#FDF6E7] text-[#241C15]">По номерам</button>
+          <button id="tabBuilder" onclick="setCoverMode('builder')" class="comic-btn py-2 text-xs font-black bg-[#FDF6E7] text-[#241C15]">Конструктор</button>
+        </div>
+
+        <!-- Контент выбранного режима -->
+        <div id="coverBody" class="flex-1 overflow-y-auto no-scrollbar bg-[#FDF6E7] border-[2.5px] border-[#241C15] rounded-2xl p-3 mb-3"></div>
+
+        <button id="startSessionBtn" onclick="startNotebookSession()" class="comic-btn w-full py-3 text-sm font-black bg-[#F5A623] text-[#241C15]">
+          Открыть тетрадь →
         </button>
       </div>
     </div>
 
-    <!-- ==================== ФОРЗАЦ ТЕТРАДИ (ОГЛАВЛЕНИЕ РЕЖИМОВ) ==================== -->
-    <div id="modalTOC" class="modal-backdrop" onclick="closeOnBackdrop(event, 'modalTOC')">
-      <div class="notebook-cover-bg w-full max-h-[90%] rounded-2xl p-3.5 flex flex-col text-[#FFF8EC]">
-        <!-- Шапка форзаца -->
-        <div class="flex items-start justify-between gap-2 mb-2.5">
-          <div>
-            <div class="flex items-center gap-1.5">
-              <h2 class="text-lg font-black tracking-tight">ТЕТРАДЬ ЗАДАНИЙ</h2>
-            </div>
-            <p id="tocSourceBadge" class="text-[10.5px] font-extrabold text-[#FDE68A] mt-0.5">
-              Загружено задач: 9 (tasks.json)
-            </p>
+    <!-- ==================== МОДАЛКА 2: 3D ТЕТРАДЬ + ЧЕРНОВИК + БЛАНК ==================== -->
+    <div id="modalStudy" class="modal-backdrop">
+      <div class="w-full h-full max-h-[96%] flex flex-col justify-start">
+
+        <!-- ВЕРХНИЙ ДОК ПЕРСОНАЖА (ФИКСИРОВАН НАД ТЕТРАДКОЙ, НЕ ПЕРЕКРЫВАЕТ ТЕКСТ) -->
+        <div class="flex items-end gap-2.5 px-1 mb-2 shrink-0">
+          <div class="relative w-16 h-16 rounded-2xl border-[2.5px] border-[#241C15] bg-[#FDF6E7] shadow-[3px_3px_0_#241C15] overflow-hidden shrink-0">
+            <img id="studyCharImg" src="./cat_idle.png?v=6" alt="Компаньон" class="w-full h-full object-cover object-[50%_14%]" onerror="this.style.opacity='0.2'" />
           </div>
-          <button onclick="closeModal('modalTOC')" class="comic-btn bg-[#FFF8EC] text-[#2B2118] px-2.5 py-1 text-xs font-black">✕</button>
-        </div>
-
-        <!-- Быстрый фильтр: По профилю / Все задачи -->
-        <div class="flex items-center justify-between bg-black/20 rounded-xl p-1 mb-2.5 border border-white/15">
-          <button id="tocFilterProfile" onclick="setTocScope('profile')" class="flex-1 py-1 rounded-lg text-[11px] font-black bg-[#FFF8EC] text-[#2B2118] transition">
-            Мой профиль
-          </button>
-          <button id="tocFilterAll" onclick="setTocScope('all')" class="flex-1 py-1 rounded-lg text-[11px] font-black text-[#FFF8EC]/80 transition">
-            Все задачи базы
-          </button>
-        </div>
-
-        <!-- 3 Вкладки режимов -->
-        <div class="grid grid-cols-3 gap-1.5 mb-3">
-          <button id="tabExam" onclick="setTocTab('exam')" class="comic-btn py-2 text-[11px] font-black bg-[#F59E0B] text-[#2B2118]">
-            📝 Пробник
-          </button>
-          <button id="tabByKim" onclick="setTocTab('byKim')" class="comic-btn py-2 text-[11px] font-black bg-[#FFF8EC] text-[#2B2118]">
-            🎯 По номерам
-          </button>
-          <button id="tabBuilder" onclick="setTocTab('builder')" class="comic-btn py-2 text-[11px] font-black bg-[#FFF8EC] text-[#2B2118]">
-            🛠️ Конструктор
-          </button>
-        </div>
-
-        <!-- Тело форзаца (кремовый лист) -->
-        <div id="tocBody" class="comic-card text-[#2B2118] p-3.5 overflow-y-auto no-scrollbar flex-1">
-          <!-- Динамически рендерится JS -->
-        </div>
-      </div>
-    </div>
-
-    <!-- ==================== 3D-ТЕТРАДЬ РЕШЕНИЯ ЗАДАЧ ==================== -->
-    <div id="modalNotebook" class="modal-backdrop">
-      <div class="w-full h-full max-h-[96%] flex flex-col">
-
-        <!-- ФИКСИРОВАННЫЙ ДОК ПЕРСОНАЖА НАД ТЕТРАДКОЙ (НЕ НАЕЗЖАЕТ НА ТЕКСТ!) -->
-        <div class="flex items-end gap-2.5 px-1 pb-2 shrink-0">
-          <div class="w-16 h-16 rounded-2xl bg-[#FFF8EC] border-[2.5px] border-[#2B2118] shadow-[3px_3px_0_#2B2118] overflow-hidden flex items-center justify-center shrink-0 relative">
-            <img id="dockSpriteImg" class="w-full h-full object-contain hidden" alt="Компаньон" />
-            <span id="dockSpriteFallback" class="text-3xl">🐱</span>
-          </div>
-          <div class="flex-1 bg-[#FFFDF8] border-[2.5px] border-[#2B2118] rounded-2xl rounded-bl-sm px-3 py-2 shadow-[3px_3px_0_#2B2118] relative">
-            <p id="dockSpeech" class="text-xs font-extrabold leading-snug text-[#2B2118]">
-              Внимательно читай условие — я рядом!
+          <div class="flex-1 bg-[#FFFDF8] border-[2.5px] border-[#241C15] rounded-2xl shadow-[3px_3px_0_#241C15] px-3 py-2">
+            <p id="studyCharSpeech" class="text-xs font-black leading-snug text-[#241C15]">
+              Смотри внимательно на условие — я рядом!
             </p>
           </div>
         </div>
 
-        <!-- ЛИСТ ТЕТРАДИ В КЛЕТКУ -->
-        <div id="notebookSheet" class="squared-paper flex-1 rounded-2xl border-[2.5px] border-[#2B2118] shadow-[4px_4px_0_#2B2118] flex flex-col overflow-hidden relative">
+        <!-- ЛИСТ В КЛЕТКУ -->
+        <div class="notebook-sheet flex-1 flex flex-col overflow-hidden p-3.5 pl-8">
+          <div class="notebook-margin-line"></div>
 
           <!-- Штамп ЗАЧЁТ! -->
           <div id="stampBadge" class="stamp-badge">ЗАЧЁТ!</div>
 
-          <!-- Шапка листа -->
-          <div class="relative z-20 flex items-center justify-between gap-2 pl-8 pr-3 py-2.5 border-b-2 border-[#2B2118]/15 bg-[#FFFDF7]/85">
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span id="nbStepBadge" class="px-2 py-0.5 rounded-md bg-[#2B2118] text-[#FFF8EC] text-[10.5px] font-black">1 / 5</span>
-                <span id="nbComboBadge" class="hidden px-2 py-0.5 rounded-md bg-[#F59E0B] text-[#2B2118] border border-[#2B2118] text-[10.5px] font-black">🔥 x2</span>
-                <span id="nbTimerBadge" class="hidden px-2 py-0.5 rounded-md bg-[#E0523E] text-[#FFF8EC] text-[10.5px] font-black">00:00</span>
-              </div>
-              <p id="nbTopicTitle" class="text-[11px] font-black text-[#1E6B52] truncate mt-0.5">ЕГЭ • №8 • Производная</p>
+          <!-- Шапка задачи -->
+          <div class="relative z-10 flex items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span id="studyCounter" class="px-2 py-0.5 rounded-lg bg-[#241C15] text-[#FDF6E7] text-[11px] font-black">Задача 1/3</span>
+              <span id="studyTopic" class="text-[11px] font-black text-[#225D49]">ЕГЭ • №8 Производная</span>
+              <span id="studyCombo" class="hidden px-2 py-0.5 rounded-lg bg-[#F5A623] border border-[#241C15] text-[10px] font-black">🔥 x2</span>
+              <span id="studyTimer" class="hidden px-2 py-0.5 rounded-lg bg-[#F4E6CC] border border-[#241C15] text-[10px] font-black">00:00</span>
             </div>
+            <button onclick="closeStudyModal()" class="comic-btn bg-[#FDF6E7] w-7 h-7 flex items-center justify-center text-xs font-black shrink-0">✕</button>
+          </div>
 
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button
-                id="scratchToggleBtn"
-                onclick="toggleScratchpad()"
-                class="comic-btn px-2 py-1 text-[11px] font-black bg-[#FFF8EC] text-[#2B2118]"
-                title="Черновик-рисовалка"
-              >
-                ✏️ Черновик
-              </button>
-              <button onclick="exitNotebookToTOC()" class="comic-btn px-2.5 py-1 text-xs font-black bg-[#F5E6CC] text-[#2B2118]">✕</button>
+          <!-- Панель черновика -->
+          <div class="relative z-20 flex items-center justify-between gap-1.5 mb-2">
+            <button id="btnToggleScratch" onclick="toggleScratchpad()" class="comic-btn px-2.5 py-1 text-[11px] font-black bg-[#F4E6CC] text-[#241C15]">
+              ✏️ Черновик
+            </button>
+            <div id="scratchTools" class="hidden flex items-center gap-1">
+              <button onclick="setPenColor('#1A4B8C')" class="w-6 h-6 rounded-full bg-[#1A4B8C] border-2 border-[#241C15]" title="Синяя ручка"></button>
+              <button onclick="setPenColor('#DF4B3B')" class="w-6 h-6 rounded-full bg-[#DF4B3B] border-2 border-[#241C15]" title="Красный маркер"></button>
+              <button onclick="setPenEraser()" class="px-2 py-0.5 rounded-lg bg-[#FDF6E7] border-2 border-[#241C15] text-[10px] font-black">Ластик</button>
+              <button onclick="clearScratchpad()" class="px-2 py-0.5 rounded-lg bg-[#DF4B3B] text-white border-2 border-[#241C15] text-[10px] font-black">Очистить</button>
             </div>
           </div>
 
-          <!-- Панель инструментов черновика (показывается, когда черновик активен) -->
-          <div id="scratchToolbar" class="hidden relative z-30 flex items-center justify-between pl-8 pr-3 py-1.5 bg-[#FFF3D1] border-b-2 border-[#2B2118]">
-            <div class="flex items-center gap-1.5">
-              <button id="penBlueBtn" onclick="setPenTool('blue')" class="px-2 py-0.5 rounded-lg border-2 border-[#2B2118] bg-[#1D4ED8] text-white text-[10px] font-black">Синяя</button>
-              <button id="penRedBtn" onclick="setPenTool('red')" class="px-2 py-0.5 rounded-lg border-2 border-[#2B2118] bg-[#E0523E] text-white text-[10px] font-black opacity-60">Маркер</button>
-              <button id="penEraserBtn" onclick="setPenTool('eraser')" class="px-2 py-0.5 rounded-lg border-2 border-[#2B2118] bg-white text-[#2B2118] text-[10px] font-black opacity-60">Ластик</button>
-            </div>
-            <button onclick="clearScratchpad()" class="text-[10.5px] font-black text-[#E0523E] underline">Очистить</button>
+          <!-- Рабочая область задачи + Canvas черновика поверх -->
+          <div id="studyWorkArea" class="relative flex-1 overflow-y-auto no-scrollbar pr-1 mb-2.5">
+            <canvas id="scratchCanvas" class="hidden absolute inset-0 z-20 touch-none"></canvas>
+
+            <p id="studyQuestionText" class="handwriting text-[22px] leading-[1.2] font-bold text-[#14356B] mb-2.5"></p>
+
+            <!-- Контейнер для SVG-графика или скрина ФИПИ -->
+            <div id="studyVisualBox" class="hidden mb-2.5 flex justify-center"></div>
+
+            <!-- Разбор решения -->
+            <div id="studySolutionBox" class="hidden p-2.5 rounded-xl bg-[#FDF6E7] border-2 border-[#241C15] text-xs font-extrabold leading-relaxed mb-2"></div>
           </div>
 
-          <!-- Область задания + прозрачный Canvas черновика поверх -->
-          <div id="taskScrollArea" class="relative flex-1 overflow-y-auto no-scrollbar pl-8 pr-3.5 py-3">
-            <!-- Прозрачный слой рисования -->
-            <canvas id="scratchCanvas" class="hidden absolute inset-0 z-25 touch-none cursor-crosshair"></canvas>
-
-            <!-- Текст задачи -->
-            <p id="nbTaskText" class="handwritten text-[22px] leading-[1.2] text-[#1A3568] mb-3 relative z-10"></p>
-
-            <!-- Реальное изображение задачи (если задано task.image) -->
-            <div id="nbImageWrap" class="hidden mb-3 relative z-10">
-              <img id="nbTaskImage" class="task-real-img rounded-lg" alt="Чертёж к заданию" />
-            </div>
-
-            <!-- Точный SVG-график (для deriv_1 и др.) -->
-            <div id="nbSvgWrap" class="hidden mb-3 relative z-10 flex justify-center"></div>
-
-            <!-- Бланк ответов №1 -->
-            <div class="relative z-20 mt-2 mb-3">
-              <p class="text-[10px] font-black uppercase tracking-wider opacity-70 mb-1.5">Бланк ответов №1:</p>
-              <!-- Клеточки -->
-              <div id="blankBoxes" class="flex flex-wrap gap-1 mb-2.5"></div>
-
-              <!-- Поле ввода + кнопка проверки -->
-              <div class="flex gap-2">
-                <input
-                  id="answerInput"
-                  type="text"
-                  autocomplete="off"
-                  placeholder="Впиши ответ..."
-                  oninput="syncBlankBoxes()"
-                  onkeydown="if(event.key==='Enter') checkCurrentAnswer()"
-                  class="flex-1 min-w-0 bg-[#FFF8EC] border-[2.5px] border-[#2B2118] rounded-xl px-3 py-2 text-sm font-black text-[#2B2118] outline-none shadow-[2px_2px_0_#2B2118]"
-                />
-                <button id="checkBtn" onclick="checkCurrentAnswer()" class="comic-btn px-4 py-2 text-xs font-black bg-[#1E6B52] text-[#FFF8EC] shrink-0">
-                  Проверить
+          <!-- БЛАНК ОТВЕТОВ №1 -->
+          <div class="relative z-10 border-t-2 border-dashed border-[#241C15]/30 pt-2">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[10px] font-black uppercase tracking-wider opacity-75">Бланк ответов №1</span>
+              <div class="flex items-center gap-1.5">
+                <button onclick="showLocalHint()" class="text-[11px] font-black text-[#29528F] underline">Подсказка</button>
+                <button onclick="openAiChat(currentTask())" class="px-2 py-0.5 rounded-lg bg-[#225D49] text-[#FDF6E7] border border-[#241C15] text-[10px] font-black">
+                  Спросить ИИ
                 </button>
               </div>
             </div>
 
-            <!-- Результат проверки / кнопка «Дальше» -->
-            <div id="nbResultBox" class="hidden relative z-20 p-2.5 rounded-xl border-2 border-[#2B2118] text-xs font-extrabold mb-3"></div>
+            <!-- Клеточки бланка -->
+            <div id="blankCellsRow" class="blank-cells mb-2" onclick="document.getElementById('answerInput').focus()"></div>
 
-            <button id="nbNextBtn" onclick="goNextTask()" class="hidden relative z-20 comic-btn w-full py-2.5 text-sm font-black bg-[#F59E0B] text-[#2B2118] mb-3">
-              Следующая задача →
-            </button>
-
-            <!-- Помощник репетитора (скрыт в режиме Пробника) -->
-            <div id="tutorHelperWrap" class="relative z-20 border-t-2 border-dashed border-[#2B2118]/20 pt-2.5">
-              <button onclick="toggleTutorDrawer()" class="text-xs font-black text-[#1E6B52] flex items-center gap-1.5">
-                <span>💬 Спросить репетитора</span>
-                <span id="tutorArrow" class="text-[10px]">▼</span>
+            <div class="flex gap-2">
+              <input
+                id="answerInput"
+                type="text"
+                autocomplete="off"
+                placeholder="Впиши ответ..."
+                oninput="syncBlankCells()"
+                onkeydown="if(event.key==='Enter') checkStudyAnswer()"
+                class="flex-1 bg-[#FDF6E7] border-[2.5px] border-[#241C15] rounded-xl px-3 py-2 text-sm font-black outline-none"
+              />
+              <button id="btnCheckAnswer" onclick="checkStudyAnswer()" class="comic-btn px-4 py-2 text-xs font-black bg-[#225D49] text-[#FDF6E7]">
+                Проверить
               </button>
-
-              <div id="tutorDrawer" class="hidden mt-2">
-                <div class="flex flex-wrap gap-1.5 mb-2">
-                  <button onclick="askTutor('hint')" class="comic-btn px-2.5 py-1 text-[10.5px] font-black bg-[#FFF8EC]">💡 Дай подсказку</button>
-                  <button onclick="askTutor('graph')" class="comic-btn px-2.5 py-1 text-[10.5px] font-black bg-[#FFF8EC]">📐 Почему именно так?</button>
-                  <button onclick="askTutor('solution')" class="comic-btn px-2.5 py-1 text-[10.5px] font-black bg-[#F5E6CC]">✅ Покажи решение</button>
-                </div>
-                <div id="tutorReplyBox" class="hidden p-2.5 rounded-xl bg-[#FFF8EC] border-2 border-[#2B2118] text-xs font-bold leading-relaxed"></div>
-              </div>
+              <button id="btnNextTask" onclick="nextStudyTask()" class="hidden comic-btn px-4 py-2 text-xs font-black bg-[#F5A623] text-[#241C15]">
+                Дальше →
+              </button>
             </div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- ==================== РЕЗУЛЬТАТЫ ПРОБНИКА / СЕТА ==================== -->
-    <div id="modalResults" class="modal-backdrop">
-      <div class="comic-card w-full max-h-[88%] p-4 flex flex-col">
-        <div class="flex items-center justify-between mb-2">
-          <h2 id="resTitle" class="text-lg font-black">Итоги пробника</h2>
-          <button onclick="closeModal('modalResults')" class="comic-btn bg-[#F5E6CC] px-2.5 py-1 text-xs font-black">✕</button>
+    <!-- ==================== МОДАЛКА 3: КОШЕЛЁК ==================== -->
+    <div id="modalWallet" class="modal-backdrop" onclick="closeOnBackdrop(event, 'modalWallet')">
+      <div class="comic-card w-full p-4 relative overflow-hidden">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-lg font-black">Кошелёк дисциплины</h3>
+          <button onclick="closeModal('modalWallet')" class="comic-btn bg-[#F4E6CC] w-8 h-8 flex items-center justify-center text-xs font-black">✕</button>
         </div>
 
-        <div class="grid grid-cols-3 gap-2 mb-3 text-center">
-          <div class="comic-card-alt p-2">
-            <p class="text-[10px] font-extrabold opacity-70">Верно</p>
-            <p id="resCorrect" class="text-base font-black text-[#1E6B52]">4 / 5</p>
+        <!-- Визуал кошелька (Золотой свет или Пустой с молью) -->
+        <div id="walletVisualCard" class="relative comic-card-alt p-4 mb-3 flex items-center justify-between overflow-hidden">
+          <div>
+            <p class="text-[11px] font-extrabold uppercase opacity-75">Накоплено</p>
+            <p id="walletBalanceDisplay" class="text-3xl font-black text-[#241C15]">640 ₽</p>
+            <p id="walletStatusHint" class="text-[11px] font-bold text-[#225D49] mt-0.5">Свет бьёт из кошелька! +20 ₽ за задачу</p>
           </div>
-          <div class="comic-card-alt p-2">
-            <p class="text-[10px] font-extrabold opacity-70">Балл</p>
-            <p id="resScore" class="text-base font-black text-[#2E5A9B]">80</p>
+          <div id="walletMothBox" class="hidden moth-fly" style="right: 28px; bottom: 10px;">🦋</div>
+          <div id="walletGlowIcon" class="w-12 h-12 rounded-2xl bg-[#F5A623] border-2 border-[#241C15] flex items-center justify-center text-xl font-black shadow-[0_0_20px_#F5A623]">₽</div>
+        </div>
+
+        <!-- Награды -->
+        <div class="flex flex-col gap-2 mb-3">
+          <div class="comic-card-alt p-2.5 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-black">Заморозка стрика (1 день)</p>
+              <p class="text-[11px] font-bold opacity-75">Спасёт серию при пропуске</p>
+            </div>
+            <button onclick="buyStreakFreeze()" class="comic-btn px-2.5 py-1 text-[11px] font-black bg-[#F5A623]">200 ₽</button>
           </div>
-          <div class="comic-card-alt p-2">
-            <p class="text-[10px] font-extrabold opacity-70">Копилка</p>
-            <p id="resCoins" class="text-base font-black text-[#B45309]">+80 ₽</p>
+          <div class="comic-card-alt p-2.5 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-black">Бесплатный разбор 1-на-1</p>
+              <p class="text-[11px] font-bold opacity-75">Цель: 1 500 ₽</p>
+            </div>
+            <span id="walletProgress1500" class="px-2 py-1 rounded-lg border-2 border-[#241C15] text-[11px] font-black bg-[#FDF6E7]">43%</span>
           </div>
         </div>
 
-        <div id="resBreakdown" class="flex flex-col gap-2 overflow-y-auto no-scrollbar flex-1 mb-3"></div>
-
-        <button onclick="closeModal('modalResults'); openNotebookTOC();" class="comic-btn w-full py-2.5 text-sm font-black bg-[#F59E0B] text-[#2B2118]">
-          Вернуться к тетради
+        <!-- Кнопка теста для съёмки роликов TikTok/Reels -->
+        <button onclick="toggleTestWalletBalance()" class="comic-btn w-full py-2.5 text-xs font-black bg-[#1C2B3E] text-[#FDF6E7]">
+          🎬 Тест для TikTok: переключить 0 ₽ / 640 ₽
         </button>
       </div>
     </div>
 
-    <!-- ==================== МОДАЛКА: БУДИЛЬНИК ==================== -->
+    <!-- ==================== МОДАЛКА 4: БУДИЛЬНИК ==================== -->
     <div id="modalAlarm" class="modal-backdrop" onclick="closeOnBackdrop(event, 'modalAlarm')">
       <div class="comic-card w-full p-4">
-        <div class="flex items-center justify-between mb-2">
-          <h3 class="text-lg font-black text-[#E0523E]">⏰ Злой будильник</h3>
-          <button onclick="closeModal('modalAlarm')" class="comic-btn bg-[#F5E6CC] px-2.5 py-1 text-xs font-black">✕</button>
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-lg font-black text-[#DF4B3B]">Злой будильник</h3>
+          <button onclick="closeModal('modalAlarm')" class="comic-btn bg-[#F4E6CC] w-8 h-8 flex items-center justify-center text-xs font-black">✕</button>
         </div>
-        <p class="text-xs font-bold opacity-85 mb-3">Напоминает о ежедневном блоке, чтобы не сгорел стрик.</p>
+
+        <!-- Стилизованный аналоговый + цифровой циферблат -->
+        <div class="comic-card-alt p-4 mb-3 flex items-center justify-center gap-5">
+          <svg class="w-20 h-20 shrink-0" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="44" fill="#FDF6E7" stroke="#241C15" stroke-width="5"/>
+            <circle cx="50" cy="50" r="4" fill="#DF4B3B"/>
+            <line id="clockHourHand" x1="50" y1="50" x2="50" y2="26" stroke="#241C15" stroke-width="4.5" stroke-linecap="round"/>
+            <line id="clockMinHand" x1="50" y1="50" x2="72" y2="50" stroke="#DF4B3B" stroke-width="3.5" stroke-linecap="round"/>
+          </svg>
+          <div>
+            <p class="text-[11px] font-extrabold uppercase opacity-75">Время занятия</p>
+            <input id="alarmTimeInput" type="time" value="19:30" onchange="saveAlarmTime()" class="mt-1 bg-[#FDF6E7] border-2 border-[#241C15] rounded-xl px-3 py-1.5 text-lg font-black outline-none" />
+          </div>
+        </div>
 
         <div class="comic-card-alt p-3 mb-3 flex items-center justify-between">
-          <span class="text-xs font-black">Время напоминания</span>
-          <input id="alarmTimeInput" type="time" value="19:30" onchange="saveAlarmTime()" class="bg-[#FFF8EC] border-2 border-[#2B2118] rounded-lg px-2 py-1 text-sm font-black outline-none" />
+          <div>
+            <p class="text-xs font-black">Ежедневное напоминание</p>
+            <p class="text-[11px] font-bold opacity-75">Кот проверит часы и позовёт</p>
+          </div>
+          <button id="alarmToggleBtn" onclick="toggleAlarmEnabled()" class="comic-btn px-3 py-1.5 text-xs font-black bg-[#225D49] text-[#FDF6E7]">ВКЛ</button>
         </div>
-
-        <button onclick="closeModal('modalAlarm'); setMood('alarm'); showToast('Режим тревоги включён!');" class="comic-btn w-full py-2.5 text-xs font-black bg-[#E0523E] text-[#FFF8EC]">
-          Проверить тревогу в комнате
-        </button>
       </div>
     </div>
 
-    <!-- ==================== МОДАЛКА: КОПИЛКА ДИСЦИПЛИНЫ ==================== -->
-    <div id="modalJar" class="modal-backdrop" onclick="closeOnBackdrop(event, 'modalJar')">
+    <!-- ==================== МОДАЛКА 5: ИИ-РЕПЕТИТОР ==================== -->
+    <div id="modalAi" class="modal-backdrop" onclick="closeOnBackdrop(event, 'modalAi')">
+      <div class="comic-card w-full max-h-[86%] flex flex-col p-4">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-2">
+            <img id="aiAvatarImg" src="./cat_idle.png?v=6" class="char-avatar" alt="Репетитор" onerror="this.style.display='none'" />
+            <div>
+              <h3 class="text-sm font-black leading-tight">ИИ-репетитор</h3>
+              <p id="aiProviderBadge" class="text-[10px] font-bold opacity-70">Локальные подсказки</p>
+            </div>
+          </div>
+          <button onclick="closeModal('modalAi')" class="comic-btn bg-[#F4E6CC] w-7 h-7 flex items-center justify-center text-xs font-black">✕</button>
+        </div>
+
+        <div id="aiMessages" class="flex-1 overflow-y-auto no-scrollbar bg-[#F4E6CC] border-2 border-[#241C15] rounded-xl p-2.5 flex flex-col gap-2 mb-2.5 min-h-[200px] max-h-[320px]"></div>
+
+        <div class="flex gap-1.5 mb-2 overflow-x-auto no-scrollbar">
+          <button onclick="askAiQuick('Объясни решение с нуля простыми словами')" class="shrink-0 px-2.5 py-1 rounded-lg bg-[#FDF6E7] border border-[#241C15] text-[10px] font-black">Объясни с нуля</button>
+          <button onclick="askAiQuick('Дай наводящую подсказку без ответа')" class="shrink-0 px-2.5 py-1 rounded-lg bg-[#FDF6E7] border border-[#241C15] text-[10px] font-black">Подсказка</button>
+          <button onclick="askAiQuick('Где тут чаще всего ошибаются?')" class="shrink-0 px-2.5 py-1 rounded-lg bg-[#FDF6E7] border border-[#241C15] text-[10px] font-black">Ловушки</button>
+        </div>
+
+        <div class="flex gap-2">
+          <input id="aiInput" type="text" placeholder="Спроси, почему именно так..." onkeydown="if(event.key==='Enter') sendAiMessage()" class="flex-1 bg-[#FDF6E7] border-2 border-[#241C15] rounded-xl px-3 py-2 text-xs font-bold outline-none" />
+          <button onclick="sendAiMessage()" class="comic-btn px-3.5 py-2 text-xs font-black bg-[#225D49] text-[#FDF6E7]">→</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== МОДАЛКА 6: ПРОФИЛЬ ==================== -->
+    <div id="modalProfile" class="modal-backdrop" onclick="closeOnBackdrop(event, 'modalProfile')">
       <div class="comic-card w-full p-4">
         <div class="flex items-center justify-between mb-3">
-          <h3 class="text-lg font-black">🪙 Копилка дисциплины</h3>
-          <button onclick="closeModal('modalJar')" class="comic-btn bg-[#F5E6CC] px-2.5 py-1 text-xs font-black">✕</button>
+          <h3 class="text-lg font-black">Выбор экзамена</h3>
+          <button onclick="closeModal('modalProfile')" class="comic-btn bg-[#F4E6CC] w-8 h-8 flex items-center justify-center text-xs font-black">✕</button>
         </div>
 
-        <div class="comic-card-alt p-3.5 mb-3 flex items-center gap-3">
-          <div class="w-12 h-16 rounded-xl border-2 border-[#2B2118] bg-[#E8F6FA] relative overflow-hidden shrink-0">
-            <div id="jarFillBar" class="absolute bottom-0 left-0 right-0 bg-[#F59E0B] border-t-2 border-[#2B2118] transition-all duration-500" style="height: 43%;"></div>
-          </div>
-          <div>
-            <p class="text-[10.5px] font-extrabold uppercase opacity-70">Накоплено</p>
-            <p id="jarBalanceVal" class="text-2xl font-black">640 ₽</p>
-            <p class="text-[11px] font-bold opacity-80">+20 ₽ за задачу • комбо x2 / x3</p>
-          </div>
+        <p class="text-[11px] font-black uppercase opacity-70 mb-1.5">Экзамен</p>
+        <div class="grid grid-cols-2 gap-2 mb-3">
+          <button id="profEge" onclick="setProfileExam('ЕГЭ')" class="comic-btn py-2 text-xs font-black bg-[#F5A623]">ЕГЭ</button>
+          <button id="profOge" onclick="setProfileExam('ОГЭ')" class="comic-btn py-2 text-xs font-black bg-[#F4E6CC]">ОГЭ</button>
         </div>
 
-        <div class="flex flex-col gap-2 text-xs font-bold">
-          <div class="comic-card-alt p-2.5 flex justify-between items-center">
-            <span>−50% на месяц подготовки</span>
-            <span class="font-black text-[#1E6B52]">1 000 ₽</span>
-          </div>
-          <div class="comic-card-alt p-2.5 flex justify-between items-center">
-            <span>Бесплатный разбор 1-на-1</span>
-            <span class="font-black text-[#1E6B52]">1 500 ₽</span>
-          </div>
+        <p class="text-[11px] font-black uppercase opacity-70 mb-1.5">Предмет и компаньон</p>
+        <div class="flex flex-col gap-2 mb-3">
+          <button id="profMath" onclick="setProfileSubject('math')" class="comic-btn px-3 py-2.5 text-xs font-black bg-[#225D49] text-[#FDF6E7] flex items-center gap-2">
+            <img src="./cat_idle.png?v=6" class="char-avatar" alt="Кот" onerror="this.style.display='none'" />
+            <span>Математика (Кот)</span>
+          </button>
+          <button id="profEng" onclick="setProfileSubject('eng')" class="comic-btn px-3 py-2.5 text-xs font-black bg-[#F4E6CC] text-[#241C15] flex items-center gap-2">
+            <img src="./fox_idle.png?v=6" class="char-avatar" alt="Лис" onerror="this.style.display='none'" />
+            <span>Английский (Лего-лис)</span>
+          </button>
+          <button id="profBoth" onclick="setProfileSubject('both')" class="comic-btn px-3 py-2.5 text-xs font-black bg-[#F4E6CC] text-[#241C15] text-left">
+            Оба предмета
+          </button>
+        </div>
+
+        <button onclick="closeModal('modalProfile')" class="comic-btn w-full py-2.5 text-xs font-black bg-[#F5A623]">Готово</button>
+      </div>
+    </div>
+
+    <!-- ==================== МОДАЛКА 7: НАСТРОЙКИ (СКОРОСТЬ + ИИ) ==================== -->
+    <div id="modalSettings" class="modal-backdrop" onclick="closeOnBackdrop(event, 'modalSettings')">
+      <div class="comic-card w-full p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-lg font-black">Настройки</h3>
+          <button onclick="closeModal('modalSettings')" class="comic-btn bg-[#F4E6CC] w-8 h-8 flex items-center justify-center text-xs font-black">✕</button>
+        </div>
+
+        <p class="text-[11px] font-black uppercase opacity-70 mb-1.5">Скорость видео-переходов</p>
+        <div class="grid grid-cols-2 gap-2 mb-4">
+          <button id="speedFastBtn" onclick="setTransSpeed(2.1)" class="comic-btn py-2 text-xs font-black bg-[#F5A623]">2.1x Быстро</button>
+          <button id="speedTiktokBtn" onclick="setTransSpeed(1.0)" class="comic-btn py-2 text-xs font-black bg-[#F4E6CC]">1.0x Для TikTok</button>
+        </div>
+
+        <p class="text-[11px] font-black uppercase opacity-70 mb-1.5">ИИ-репетитор (опционально)</p>
+        <select id="aiProviderSelect" onchange="saveAiConfig()" class="w-full bg-[#F4E6CC] border-2 border-[#241C15] rounded-xl px-3 py-2 text-xs font-black mb-2 outline-none">
+          <option value="local">Локальные подсказки (без ключа)</option>
+          <option value="openrouter">OpenRouter (без VPN/Cloudflare)</option>
+          <option value="gemini">Google Gemini API</option>
+          <option value="proxy">Свой Proxy URL</option>
+        </select>
+        <input id="aiKeyInput" type="password" placeholder="API-ключ или Proxy URL..." onchange="saveAiConfig()" class="w-full bg-[#FDF6E7] border-2 border-[#241C15] rounded-xl px-3 py-2 text-xs font-bold mb-3 outline-none" />
+
+        <div id="videoProbeStatus" class="text-[10px] font-bold opacity-75 bg-[#F4E6CC] border border-[#241C15] rounded-xl p-2">
+          Проверка видео-переходов...
         </div>
       </div>
     </div>
 
-    <!-- ==================== МОДАЛКА: РАЗБОР 1-НА-1 ==================== -->
+    <!-- ==================== МОДАЛКА 8: РАЗБОР 1-НА-1 ==================== -->
     <div id="modalTutor" class="modal-backdrop" onclick="closeOnBackdrop(event, 'modalTutor')">
       <div class="comic-card w-full p-4">
         <div class="flex items-center justify-between mb-2">
-          <h3 class="text-lg font-black">👨‍🏫 Разбор 1-на-1</h3>
-          <button onclick="closeModal('modalTutor')" class="comic-btn bg-[#F5E6CC] px-2.5 py-1 text-xs font-black">✕</button>
+          <h3 class="text-lg font-black">Разбор 1-на-1</h3>
+          <button onclick="closeModal('modalTutor')" class="comic-btn bg-[#F4E6CC] w-8 h-8 flex items-center justify-center text-xs font-black">✕</button>
         </div>
         <p class="text-xs font-bold opacity-85 mb-3">
-          Застрял на сложной теме? За 20 минут разберём пробелы и соберём личный план до экзамена.
+          Застрял на теме? За 20 минут бесплатно разберём слабые номера и соберём план до экзамена.
         </p>
-        <button onclick="bookTutor()" class="comic-btn w-full py-3 text-sm font-black bg-[#1E6B52] text-[#FFF8EC]">
+        <button onclick="bookTutor()" class="comic-btn w-full py-3 text-sm font-black bg-[#225D49] text-[#FDF6E7]">
           Записаться в Telegram
         </button>
       </div>
     </div>
 
-    <!-- ==================== ТОСТ ==================== -->
-    <div id="toast" class="hidden absolute top-14 left-1/2 -translate-x-1/2 z-[80] bg-[#FFF8EC] border-2 border-[#2B2118] shadow-[3px_3px_0_#2B2118] rounded-xl px-4 py-2 text-xs font-black whitespace-nowrap"></div>
+    <!-- ТОСТ -->
+    <div id="toast" class="hidden absolute top-14 left-1/2 -translate-x-1/2 z-[60] bg-[#FDF6E7] border-2 border-[#241C15] shadow-[3px_3px_0_#241C15] rounded-xl px-3.5 py-1.5 text-xs font-black whitespace-nowrap"></div>
   </div>
 
   <script>
-    // ==================== 1. ВСТРОЕННАЯ СТАРТОВАЯ БАЗА (FALLBACK) ====================
-    const FALLBACK_TASKS = [
-      {
-        id: "math_ege_1_1",
-        exam: "ЕГЭ",
-        subject: "math",
-        kim: 1,
-        topic: "Планиметрия",
-        text: "В треугольнике ABC угол C равен 90°, AB = 10, sin A = 0,6. Найдите длину катета BC.",
-        image: "",
-        answer: ["6"],
-        hint: "Вспомни определение синуса острого угла в прямоугольном треугольнике: это отношение противолежащего катета к гипотенузе.",
-        solution: "sin A = BC / AB ⇒ BC = AB · sin A = 10 · 0,6 = 6."
-      },
-      {
-        id: "math_ege_4_1",
-        exam: "ЕГЭ",
-        subject: "math",
-        kim: 4,
-        topic: "Теория вероятностей",
-        text: "В сборнике билетов по математике всего 25 билетов, в 10 из них встречается вопрос по тригонометрии. Найдите вероятность того, что в случайно выбранном билете попадётся вопрос по тригонометрии.",
-        image: "",
-        answer: ["0.4", "0,4"],
-        hint: "Раздели число благоприятных исходов (билетов с тригонометрией) на общее число билетов.",
-        solution: "P = 10 / 25 = 2 / 5 = 0,4."
-      },
-      {
-        id: "math_ege_6_1",
-        exam: "ЕГЭ",
-        subject: "math",
-        kim: 6,
-        topic: "Уравнения",
-        text: "Найдите корень уравнения: log₂(4 − x) = 5.",
-        image: "",
-        answer: ["-28"],
-        hint: "По определению логарифма выражение под знаком логарифма равно основанию в степени правой части: 4 − x = 2⁵.",
-        solution: "4 − x = 2⁵ ⇒ 4 − x = 32 ⇒ x = 4 − 32 = −28."
-      },
-      {
-        id: "math_ege_7_1",
-        exam: "ЕГЭ",
-        subject: "math",
-        kim: 7,
-        topic: "Выражения",
-        text: "Найдите значение выражения: (5⁶ · 5⁻²) / 5².",
-        image: "",
-        answer: ["25"],
-        hint: "При умножении степеней с одинаковым основанием показатели складываются, при делении — вычитаются.",
-        solution: "5^(6 + (−2) − 2) = 5² = 25."
-      },
-      {
-        id: "math_ege_8_1",
-        exam: "ЕГЭ",
-        subject: "math",
-        kim: 8,
-        topic: "Производная по графику",
-        text: "На рисунке изображён график функции y = f(x) и касательная к нему в точке x₀. Найдите значение производной f'(x₀).",
-        svg: "deriv_1",
-        image: "",
-        answer: ["2"],
-        hint: "Значение производной равно угловому коэффициенту касательной: дострой прямоугольный треугольник по целым точкам и найди Δy / Δx.",
-        solution: "Касательная возрастает, проходит через целые точки с перепадом Δy = 4 и Δx = 2. Значит, f'(x₀) = 4 / 2 = 2."
-      },
-      {
-        id: "math_oge_6_1",
-        exam: "ОГЭ",
-        subject: "math",
-        kim: 6,
-        topic: "Числа и вычисления",
-        text: "Найдите значение выражения: 1/5 + 3/4. Ответ запишите в виде десятичной дроби.",
-        image: "",
-        answer: ["0.95", "0,95"],
-        hint: "Переведи обе дроби в десятичные: 1/5 = 0,2 и 3/4 = 0,75.",
-        solution: "0,2 + 0,75 = 0,95."
-      },
-      {
-        id: "math_oge_9_1",
-        exam: "ОГЭ",
-        subject: "math",
-        kim: 9,
-        topic: "Уравнения",
-        text: "Решите уравнение x² − 5x + 6 = 0. Если уравнение имеет более одного корня, в ответ запишите меньший из корней.",
-        image: "",
-        answer: ["2"],
-        hint: "По теореме Виета сумма корней равна 5, а произведение равно 6.",
-        solution: "Корни уравнения: x₁ = 2, x₂ = 3. Меньший корень — 2."
-      },
-      {
-        id: "eng_ege_19_1",
-        exam: "ЕГЭ",
-        subject: "eng",
-        kim: 19,
-        topic: "Грамматика",
-        text: "When I arrived at the station, the train ___ (ALREADY / LEAVE).",
-        image: "",
-        answer: ["had already left", "hadalreadyleft"],
-        hint: "Действие произошло раньше другого действия в прошлом (arrived) — нужен Past Perfect.",
-        solution: "Past Perfect образуется через had + V3: had already left (в бланк ЕГЭ пишется слитно: HADALREADYLEFT)."
-      },
-      {
-        id: "eng_ege_25_1",
-        exam: "ЕГЭ",
-        subject: "eng",
-        kim: 25,
-        topic: "Словообразование",
-        text: "The new exhibition was really ___ (IMPRESS) and attracted thousands of visitors.",
-        image: "",
-        answer: ["impressive"],
-        hint: "После наречия really нужно прилагательное с суффиксом -ive.",
-        solution: "От глагола impress образуем прилагательное impressive (впечатляющая)."
-      }
-    ];
-
-    // ==================== 2. СОСТОЯНИЕ И TELEGRAM SDK ====================
+    // ==================== 1. TELEGRAM SDK & СОСТОЯНИЕ ====================
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) {
-      try { tg.ready(); tg.expand(); } catch (e) {}
+      tg.ready();
+      tg.expand();
     }
 
     function haptic(type = "light") {
@@ -1092,36 +1028,35 @@
     }
 
     const DEFAULT_STATE = {
-      onboarded: false,
       exam: "ЕГЭ",
-      subject: "math", // 'math' | 'eng' | 'both'
+      subject: "math", // math | eng | both
+      mood: "chill",   // chill | toxic | sad
       streak: 14,
       score: 84,
-      jarRub: 640,
+      walletRub: 640,
       alarmTime: "19:30",
-      mood: "chill" // 'chill' | 'missed' | 'alarm' | 'win'
+      alarmEnabled: true,
+      transSpeed: 2.1,
+      aiProvider: "local",
+      aiKey: ""
     };
 
     let state = { ...DEFAULT_STATE };
-    let allTasks = [...FALLBACK_TASKS];
-    let tasksSourceLabel = "встроенная база";
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem("companion_state_v2");
-        if (raw) state = { ...DEFAULT_STATE, ...JSON.parse(raw) };
-      } catch (e) {}
-    }
+    try {
+      const saved = localStorage.getItem("companion_v3");
+      if (saved) state = { ...DEFAULT_STATE, ...JSON.parse(saved) };
+    } catch (e) {}
 
     function saveState() {
-      try { localStorage.setItem("companion_state_v2", JSON.stringify(state)); } catch (e) {}
+      try { localStorage.setItem("companion_v3", JSON.stringify(state)); } catch (e) {}
     }
 
-    // ==================== 3. WEB AUDIO СИНТЕЗАТОР ====================
+    // ==================== 2. WEB AUDIO FOLEY & ASMR ДВИЖОК (0 КБ) ====================
     let soundOn = true;
     let audioCtx = null;
 
     function getAudio() {
+      if (!soundOn) return null;
       if (!audioCtx) {
         const Ctx = window.AudioContext || window.webkitAudioContext;
         if (Ctx) audioCtx = new Ctx();
@@ -1130,116 +1065,1057 @@
       return audioCtx;
     }
 
-    function playTone(freq, dur = 0.14, type = "triangle", vol = 0.06, delay = 0) {
-      if (!soundOn) return;
+    function playNoiseBurst(dur, filterFreq, vol = 0.08, delay = 0) {
+      const ctx = getAudio();
+      if (!ctx) return;
+      const bufSize = Math.floor(ctx.sampleRate * dur);
+      const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const filter = ctx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.value = filterFreq;
+      const gain = ctx.createGain();
+      const t = ctx.currentTime + delay;
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.exponentialRampToValueAtTime(vol, t + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      src.start(t);
+    }
+
+    function playTone(freq, dur = 0.15, type = "triangle", vol = 0.07, delay = 0, freqEnd = null) {
       const ctx = getAudio();
       if (!ctx) return;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
+      const t = ctx.currentTime + delay;
       osc.type = type;
-      osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
-      gain.gain.setValueAtTime(0.0001, ctx.currentTime + delay);
-      gain.gain.exponentialRampToValueAtTime(vol, ctx.currentTime + delay + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + delay + dur);
+      osc.frequency.setValueAtTime(freq, t);
+      if (freqEnd) osc.frequency.exponentialRampToValueAtTime(freqEnd, t + dur);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
       osc.connect(gain);
       gain.connect(ctx.destination);
-      osc.start(ctx.currentTime + delay);
-      osc.stop(ctx.currentTime + delay + dur + 0.02);
+      osc.start(t);
+      osc.stop(t + dur + 0.02);
     }
 
-    const sfx = {
-      click: () => playTone(520, 0.05, "sine", 0.04),
-      page: () => { playTone(320, 0.08, "triangle", 0.05, 0); playTone(440, 0.09, "triangle", 0.04, 0.05); },
-      success: () => { playTone(523.25, 0.12, "sine", 0.07, 0); playTone(659.25, 0.14, "sine", 0.07, 0.08); playTone(783.99, 0.22, "sine", 0.08, 0.16); },
-      coin: () => { playTone(987, 0.1, "triangle", 0.06, 0); playTone(1318, 0.18, "triangle", 0.07, 0.08); },
-      error: () => { playTone(190, 0.16, "sawtooth", 0.05, 0); playTone(145, 0.2, "sawtooth", 0.045, 0.09); }
+    const SFX = {
+      paperFlip() {
+        playNoiseBurst(0.18, 1600, 0.09, 0);
+        playNoiseBurst(0.14, 2400, 0.06, 0.12);
+      },
+      walletRich() {
+        playNoiseBurst(0.12, 900, 0.06, 0);
+        playTone(1318, 0.14, "sine", 0.07, 0.08);
+        playTone(1760, 0.18, "sine", 0.07, 0.16);
+        playTone(2349, 0.25, "triangle", 0.06, 0.24);
+      },
+      walletEmpty() {
+        // Грустный тромбон + взмах моли
+        playTone(293, 0.22, "sawtooth", 0.04, 0, 277);
+        playTone(261, 0.22, "sawtooth", 0.04, 0.22, 246);
+        playTone(233, 0.45, "sawtooth", 0.04, 0.44, 196);
+        playNoiseBurst(0.12, 3200, 0.03, 0.35);
+      },
+      watchTick() {
+        playTone(1200, 0.03, "square", 0.03, 0);
+        playTone(900, 0.03, "square", 0.03, 0.18);
+        playTone(1200, 0.03, "square", 0.03, 0.36);
+        playTone(1568, 0.22, "sine", 0.05, 0.48);
+      },
+      vineBoom() {
+        // Глубокий мемный бас Vine Boom
+        playTone(115, 0.65, "sine", 0.22, 0, 34);
+        playTone(70, 0.55, "triangle", 0.16, 0.02, 28);
+        playNoiseBurst(0.08, 220, 0.09, 0);
+      },
+      penClick() {
+        playTone(950, 0.03, "triangle", 0.04, 0);
+      },
+      correct() {
+        playTone(523.25, 0.12, "triangle", 0.08, 0);
+        playTone(659.25, 0.14, "triangle", 0.08, 0.08);
+        playTone(783.99, 0.25, "triangle", 0.08, 0.16);
+      },
+      stamp() {
+        playTone(130, 0.12, "sine", 0.14, 0, 55);
+        playNoiseBurst(0.07, 600, 0.08, 0);
+      }
     };
 
     function toggleSound() {
       soundOn = !soundOn;
-      document.getElementById("soundOnIcon").classList.toggle("hidden", !soundOn);
-      document.getElementById("soundOffIcon").classList.toggle("hidden", soundOn);
-      if (soundOn) sfx.click();
+      document.getElementById("iconSoundOn").classList.toggle("hidden", !soundOn);
+      document.getElementById("iconSoundOff").classList.toggle("hidden", soundOn);
+      if (soundOn) SFX.penClick();
     }
 
-    // ==================== 4. АВТОЗАГРУЗКА ФОНА КОМНАТЫ И TASKS.JSON ====================
-    function loadRoomBackground() {
-      const candidates = ["room_idle.jpeg", "room_idle.jpg", "room_idle.png", "room_idle.webp"];
-      const img = document.getElementById("roomImage");
-      let idx = 0;
-
-      function tryNext() {
-        if (idx >= candidates.length) return;
-        const probe = new Image();
-        probe.onload = () => {
-          img.src = probe.src;
-          img.classList.remove("hidden");
-          document.getElementById("roomFallback").classList.add("hidden");
-        };
-        probe.onerror = () => { idx++; tryNext(); };
-        probe.src = `./${candidates[idx]}?v=5`;
+    // ==================== 3. БЕСШОВНЫЙ ДВИЖОК ВИДЕО-ПЕРЕХОДОВ (3 УРОВНЯ) ====================
+    // Карта файлов (MP4 -> Keyframe JPG -> CSS 3D Zoom)
+    const TRANS_MEDIA = {
+      notebook: {
+        mp4: { cat: "./trans_notebook.mp4", fox: "./fox_trans_notebook.mp4" },
+        jpg: { cat: "./cat_notebook.jpg", fox: "./cat_notebook.jpg" },
+        sfx: () => SFX.paperFlip()
+      },
+      wallet_rich: {
+        mp4: { cat: "./trans_wallet_rich.mp4", fox: "./fox_trans_wallet_rich.mp4" },
+        jpg: { cat: "./cat_wallet_rich.jpg", fox: "./fox_wallet_rich.jpg" },
+        sfx: () => SFX.walletRich()
+      },
+      wallet_empty: {
+        mp4: { cat: "./trans_wallet_empty.mp4", fox: "./fox_trans_wallet_empty.mp4" },
+        jpg: { cat: "./cat_wallet_empty.jpg", fox: "./cat_wallet_empty.jpg" },
+        sfx: () => SFX.walletEmpty()
+      },
+      watch: {
+        mp4: { cat: "./trans_watch.mp4", fox: "./fox_trans_watch.mp4" },
+        jpg: { cat: "./cat_watch.jpg", fox: "./cat_watch.jpg" },
+        sfx: () => SFX.watchTick()
+      },
+      bruh: {
+        mp4: { cat: "./trans_bruh.mp4", fox: "./fox_trans_bruh.mp4" },
+        jpg: { cat: "./cat_bruh.jpg", fox: "./cat_bruh.jpg" },
+        sfx: () => SFX.vineBoom()
       }
-      tryNext();
+    };
+
+    const probedMp4 = {};
+    const probedJpg = {};
+    let activeTransCancel = null;
+
+    function activeCharKey() {
+      return state.subject === "eng" ? "fox" : "cat";
     }
 
-    async function fetchTasksJson() {
-      try {
-        const res = await fetch(`./tasks.json?v=${Date.now()}`);
-        if (!res.ok) throw new Error("not found");
-        const data = await res.json();
-        if (data && Array.isArray(data.tasks) && data.tasks.length > 0) {
-          allTasks = data.tasks;
-          tasksSourceLabel = "tasks.json";
+    // Тихо проверяем наличие .mp4 и .jpg в корне репозитория
+    async function probeAssets() {
+      const mp4List = [];
+      const checkUrl = async (url) => {
+        try {
+          const res = await fetch(url, { method: "HEAD" });
+          return res.ok;
+        } catch (e) {
+          return false;
         }
-      } catch (e) {
-        allTasks = [...FALLBACK_TASKS];
-        tasksSourceLabel = "встроенная база";
+      };
+
+      const promises = [];
+      Object.entries(TRANS_MEDIA).forEach(([key, cfg]) => {
+        ["cat", "fox"].forEach((ch) => {
+          const mUrl = cfg.mp4[ch];
+          promises.push(checkUrl(mUrl).then((ok) => {
+            probedMp4[`${key}_${ch}`] = ok;
+            if (ok) mp4List.push(mUrl.replace("./", ""));
+          }));
+          const jUrl = cfg.jpg[ch];
+          promises.push(checkUrl(jUrl).then((ok) => {
+            probedJpg[`${key}_${ch}`] = ok;
+          }));
+        });
+      });
+
+      await Promise.all(promises);
+      const statusEl = document.getElementById("videoProbeStatus");
+      if (statusEl) {
+        statusEl.textContent = mp4List.length
+          ? `Найдено MP4-переходов: ${mp4List.length} (${mp4List.join(", ")})`
+          : "MP4-переходы пока не загружены — работают запасные 3D/JPG-переходы.";
       }
-      updateTocSourceBadge();
     }
 
-    function updateTocSourceBadge() {
-      const el = document.getElementById("tocSourceBadge");
-      if (el) el.textContent = `Загружено задач: ${allTasks.length} (${tasksSourceLabel})`;
+    function resolveMedia(type) {
+      const ch = activeCharKey();
+      const cfg = TRANS_MEDIA[type];
+      if (!cfg) return { tier: 3 };
+
+      // Tier 1: MP4 (сначала персонаж, потом базовый cat)
+      if (probedMp4[`${type}_${ch}`]) return { tier: 1, url: cfg.mp4[ch] };
+      if (probedMp4[`${type}_cat`]) return { tier: 1, url: cfg.mp4.cat };
+
+      // Tier 2: Keyframe JPG
+      if (probedJpg[`${type}_${ch}`]) return { tier: 2, url: cfg.jpg[ch] };
+      if (probedJpg[`${type}_cat`]) return { tier: 2, url: cfg.jpg.cat };
+
+      // Tier 3: CSS 3D Camera Zoom
+      return { tier: 3 };
     }
 
-    // ==================== 5. HUD, НАСТРОЕНИЕ И ПАРАЛЛАКС ====================
-    const MOODS = [
-      { id: "chill", label: "Чилл", bubble: "Нажми на тетрадь — порешаем!" },
-      { id: "missed", label: "Скучал", bubble: "Давно не заходил... Решим хоть 1 задачку?" },
-      { id: "alarm", label: "Тревога", bubble: "Стрик под угрозой! Открывай тетрадь!" },
-      { id: "win", label: "Победа", bubble: "Красава! +монеты в копилку!" }
+    function playCinemaTransition(type, originX, originY, onDone, captionText = "") {
+      if (activeTransCancel) activeTransCancel();
+      const cfg = TRANS_MEDIA[type];
+      if (cfg && cfg.sfx) cfg.sfx();
+      haptic("medium");
+
+      const resolved = resolveMedia(type);
+      const layer = document.getElementById("transitionLayer");
+      const vid = document.getElementById("transitionVideo");
+      const img = document.getElementById("transitionKeyframe");
+      const cap = document.getElementById("transitionCaption");
+
+      if (captionText) {
+        cap.textContent = captionText;
+        cap.classList.remove("hidden");
+      } else {
+        cap.classList.add("hidden");
+      }
+
+      let finished = false;
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+        activeTransCancel = null;
+        layer.classList.add("fading-out");
+        onDone();
+        setTimeout(() => {
+          layer.classList.remove("active", "fading-out");
+          vid.pause();
+          vid.classList.add("hidden");
+          img.classList.add("hidden");
+          img.classList.remove("kf-animate");
+          cap.classList.add("hidden");
+        }, 250);
+      };
+
+      activeTransCancel = finish;
+
+      // TIER 1: MP4 VIDEO
+      if (resolved.tier === 1) {
+        img.classList.add("hidden");
+        vid.classList.remove("hidden");
+        vid.src = resolved.url;
+        vid.currentTime = 0;
+        vid.playbackRate = state.transSpeed || 2.1;
+        layer.classList.add("active");
+
+        let crossfadeStarted = false;
+        vid.ontimeupdate = () => {
+          if (!crossfadeStarted && vid.duration && vid.currentTime >= vid.duration - 0.25) {
+            crossfadeStarted = true;
+            finish();
+          }
+        };
+        vid.onended = finish;
+        vid.onerror = finish;
+        vid.play().catch(finish);
+        return;
+      }
+
+      // TIER 2: KEYFRAME JPG CUT-SCENE (750ms)
+      if (resolved.tier === 2) {
+        vid.classList.add("hidden");
+        img.src = resolved.url;
+        img.classList.remove("hidden", "kf-animate");
+        void img.offsetWidth;
+        img.classList.add("kf-animate");
+        layer.classList.add("active");
+        const timer = setTimeout(finish, captionText ? 1150 : 750);
+        activeTransCancel = () => { clearTimeout(timer); finish(); };
+        return;
+      }
+
+      // TIER 3: CSS 3D CAMERA ZOOM (420ms)
+      const cam = document.getElementById("roomCamera");
+      cam.style.transformOrigin = `${originX}% ${originY}%`;
+      cam.classList.add("zooming");
+      cam.style.transform = "scale(2.15)";
+      const timer = setTimeout(() => {
+        onDone();
+        setTimeout(() => {
+          cam.classList.remove("zooming");
+          cam.style.transform = "scale(1)";
+        }, 120);
+      }, 420);
+      activeTransCancel = () => {
+        clearTimeout(timer);
+        cam.classList.remove("zooming");
+        cam.style.transform = "scale(1)";
+        onDone();
+      };
+    }
+
+    function skipTransition() {
+      if (activeTransCancel) activeTransCancel();
+    }
+
+    function triggerAction(action, ox = 50, oy = 50) {
+      if (action === "notebook") {
+        playCinemaTransition("notebook", ox, oy, () => {
+          renderCover();
+          openModal("modalCover");
+        });
+      } else if (action === "wallet") {
+        const wType = state.walletRub > 0 ? "wallet_rich" : "wallet_empty";
+        playCinemaTransition(wType, ox, oy, () => {
+          renderWallet();
+          openModal("modalWallet");
+        });
+      } else if (action === "watch") {
+        playCinemaTransition("watch", ox, oy, () => {
+          renderAlarm();
+          openModal("modalAlarm");
+        });
+      }
+    }
+
+    // ==================== 4. БАЗА ЗАДАНИЙ (tasks.json + FALLBACK) ====================
+    const FALLBACK_TASKS = [
+      {
+        id: "math_ege_8_1", exam: "ЕГЭ", subject: "math", kim: 8, topic: "Производная по графику",
+        text: "На рисунке изображён график функции y = f(x) и касательная к нему в точке x₀. Найдите значение производной f'(x₀).",
+        svg: "deriv_1", image: "", answer: ["2"],
+        hint: "Дострой прямоугольный треугольник по целым точкам касательной: Δy = 4, Δx = 2.",
+        solution: "Угловой коэффициент касательной k = Δy / Δx = 4 / 2 = 2. Значит, f'(x₀) = 2."
+      },
+      {
+        id: "math_ege_1_1", exam: "ЕГЭ", subject: "math", kim: 1, topic: "Планиметрия",
+        text: "В треугольнике ABC угол C равен 90°, AB = 10, sin A = 0,6. Найдите длину катета BC.",
+        image: "", answer: ["6"],
+        hint: "Синус острого угла равен отношению противолежащего катета BC к гипотенузе AB.",
+        solution: "BC = AB · sin A = 10 · 0,6 = 6."
+      },
+      {
+        id: "math_ege_6_1", exam: "ЕГЭ", subject: "math", kim: 6, topic: "Уравнения",
+        text: "Найдите корень уравнения: log₂(4 − x) = 5.",
+        image: "", answer: ["-28"],
+        hint: "По определению логарифма: 4 − x = 2⁵.",
+        solution: "4 − x = 32 ⇒ x = 4 − 32 = −28."
+      },
+      {
+        id: "math_oge_9_1", exam: "ОГЭ", subject: "math", kim: 9, topic: "Уравнения",
+        text: "Решите уравнение x² − 5x + 6 = 0. В ответ запишите меньший из корней.",
+        image: "", answer: ["2"],
+        hint: "По теореме Виета сумма корней равна 5, а произведение 6.",
+        solution: "Корни: 2 и 3. Меньший корень — 2."
+      },
+      {
+        id: "eng_ege_19_1", exam: "ЕГЭ", subject: "eng", kim: 19, topic: "Грамматика",
+        text: "When I arrived at the station, the train ___ (ALREADY / LEAVE).",
+        image: "", answer: ["had already left", "hadalreadyleft"],
+        hint: "Действие произошло раньше другого действия в прошлом — нужен Past Perfect.",
+        solution: "Past Perfect: had already left (в бланке ЕГЭ пишется слитно: HADALREADYLEFT)."
+      },
+      {
+        id: "eng_ege_25_1", exam: "ЕГЭ", subject: "eng", kim: 25, topic: "Словообразование",
+        text: "The new exhibition was really ___ (IMPRESS) and attracted thousands of visitors.",
+        image: "", answer: ["impressive"],
+        hint: "После наречия really требуется прилагательное от глагола impress.",
+        solution: "Прилагательное с суффиксом -ive: impressive."
+      }
     ];
 
+    let allTasks = [...FALLBACK_TASKS];
+    let tasksSourceLabel = "встроенная база";
+
+    async function loadTasksJson() {
+      try {
+        const res = await fetch("./tasks.json?v=" + Date.now());
+        if (res.ok) {
+          const data = await res.json();
+          if (data && Array.isArray(data.tasks) && data.tasks.length > 0) {
+            allTasks = data.tasks;
+            tasksSourceLabel = "tasks.json";
+          }
+        }
+      } catch (e) {}
+      const status = document.getElementById("tasksStatusLine");
+      if (status) status.textContent = `Загружено задач: ${allTasks.length} (${tasksSourceLabel})`;
+    }
+
+    // ==================== 5. ФОРЗАЦ ТЕТРАДИ (ПРОБНИК / ПО НОМЕРАМ / КОНСТРУКТОР) ====================
+    let coverScope = "profile";
+    let coverMode = "probnik";
+    let selectedKims = new Set();
+    let builderCounts = {};
+
+    function getFilteredTasks() {
+      if (coverScope === "all") return allTasks;
+      return allTasks.filter((t) => {
+        const examOk = !t.exam || t.exam.toUpperCase() === state.exam.toUpperCase();
+        const subjOk = state.subject === "both" || t.subject === state.subject;
+        return examOk && subjOk;
+      });
+    }
+
+    function setCoverScope(scope) {
+      coverScope = scope;
+      document.getElementById("scopeProfileBtn").className = scope === "profile"
+        ? "py-1.5 rounded-lg text-xs font-black bg-[#FDF6E7] text-[#241C15] transition"
+        : "py-1.5 rounded-lg text-xs font-black text-[#FDF6E7] transition";
+      document.getElementById("scopeAllBtn").className = scope === "all"
+        ? "py-1.5 rounded-lg text-xs font-black bg-[#FDF6E7] text-[#241C15] transition"
+        : "py-1.5 rounded-lg text-xs font-black text-[#FDF6E7] transition";
+      renderCover();
+    }
+
+    function setCoverMode(mode) {
+      coverMode = mode;
+      ["tabProbnik", "tabByKim", "tabBuilder"].forEach((id) => {
+        document.getElementById(id).className = "comic-btn py-2 text-xs font-black bg-[#FDF6E7] text-[#241C15]";
+      });
+      const activeId = mode === "probnik" ? "tabProbnik" : (mode === "kim" ? "tabByKim" : "tabBuilder");
+      document.getElementById(activeId).className = "comic-btn py-2 text-xs font-black bg-[#F5A623] text-[#241C15]";
+      renderCover();
+    }
+
+    function renderCover() {
+      const body = document.getElementById("coverBody");
+      const list = getFilteredTasks();
+      document.getElementById("tasksStatusLine").textContent = `Загружено задач: ${allTasks.length} (${tasksSourceLabel})`;
+
+      if (list.length === 0) {
+        body.innerHTML = `<p class="text-xs font-bold text-center py-6 opacity-75">Для этого профиля пока нет задач. Переключись на «Все задачи базы».</p>`;
+        return;
+      }
+
+      // Группировка по КИМ
+      const groups = {};
+      list.forEach((t) => {
+        const key = `${t.subject}_${t.kim}_${t.topic}`;
+        if (!groups[key]) groups[key] = { kim: t.kim, topic: t.topic, subject: t.subject, items: [] };
+        groups[key].items.push(t);
+      });
+      const groupArr = Object.entries(groups).sort((a, b) => a[1].kim - b[1].kim);
+
+      if (coverMode === "probnik") {
+        body.innerHTML = `
+          <div class="comic-card-alt p-3 mb-2">
+            <p class="text-sm font-black mb-1">Полный пробный вариант</p>
+            <p class="text-xs font-bold opacity-80 leading-relaxed">
+              Соберём по 1 задаче каждого доступного номера КИМ (${groupArr.length} шт.), включим таймер и посчитаем итог.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            ${groupArr.map(([, g]) => `<span class="px-2 py-1 rounded-lg bg-[#F4E6CC] border border-[#241C15] text-[11px] font-black">№${g.kim} ${g.topic}</span>`).join("")}
+          </div>
+        `;
+      } else if (coverMode === "kim") {
+        body.innerHTML = `
+          <p class="text-xs font-bold opacity-80 mb-2">Выбери один или несколько номеров КИМ:</p>
+          <div class="grid grid-cols-2 gap-2">
+            ${groupArr.map(([key, g]) => {
+              const sel = selectedKims.has(key);
+              const av = g.subject === "eng" ? "./fox_idle.png?v=6" : "./cat_idle.png?v=6";
+              return `
+                <button onclick="toggleKimSelect('${key}')" class="comic-btn p-2.5 text-left ${sel ? "bg-[#F5A623]" : "bg-[#F4E6CC]"}">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="text-sm font-black">№${g.kim}</span>
+                    <div class="flex items-center gap-1">
+                      <img src="${av}" class="char-avatar !w-5 !h-5" alt="" onerror="this.style.display='none'" />
+                      <span class="text-[10px] font-black">${g.items.length} шт.</span>
+                    </div>
+                  </div>
+                  <p class="text-[11px] font-extrabold leading-tight truncate">${g.topic}</p>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        `;
+      } else {
+        body.innerHTML = `
+          <p class="text-xs font-bold opacity-80 mb-2">Собери свой вариант через − / +:</p>
+          <div class="flex flex-col gap-2">
+            ${groupArr.map(([key, g]) => {
+              const cnt = builderCounts[key] || 0;
+              return `
+                <div class="comic-card-alt px-3 py-2 flex items-center justify-between">
+                  <div class="min-w-0 pr-2">
+                    <p class="text-xs font-black">№${g.kim} • ${g.topic}</p>
+                    <p class="text-[10px] font-bold opacity-70">В базе: ${g.items.length} шт.</p>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <button onclick="changeBuilderCount('${key}', -1, ${g.items.length})" class="w-7 h-7 rounded-lg bg-[#FDF6E7] border-2 border-[#241C15] font-black">−</button>
+                    <span class="text-xs font-black w-4 text-center">${cnt}</span>
+                    <button onclick="changeBuilderCount('${key}', 1, ${g.items.length})" class="w-7 h-7 rounded-lg bg-[#F5A623] border-2 border-[#241C15] font-black">+</button>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+      }
+    }
+
+    function toggleKimSelect(key) {
+      SFX.penClick();
+      if (selectedKims.has(key)) selectedKims.delete(key);
+      else selectedKims.add(key);
+      renderCover();
+    }
+
+    function changeBuilderCount(key, delta, max) {
+      SFX.penClick();
+      const next = Math.max(0, Math.min(max, (builderCounts[key] || 0) + delta));
+      builderCounts[key] = next;
+      renderCover();
+    }
+
+    // ==================== 6. СЕССИЯ В 3D-ТЕТРАДИ + ЧЕРНОВИК + БЛАНК ====================
+    let sessionTasks = [];
+    let sessionIdx = 0;
+    let sessionCombo = 0;
+    let sessionWrongCount = 0;
+    let sessionCorrectTotal = 0;
+    let sessionTimerSec = 0;
+    let sessionTimerInterval = null;
+    let currentTaskAnswered = false;
+    let highlightDerivTriangle = false;
+
+    function currentTask() {
+      return sessionTasks[sessionIdx] || null;
+    }
+
+    function startNotebookSession() {
+      const list = getFilteredTasks();
+      const groups = {};
+      list.forEach((t) => {
+        const key = `${t.subject}_${t.kim}_${t.topic}`;
+        if (!groups[key]) groups[key] = [];
+        groups[key].push(t);
+      });
+
+      let picked = [];
+      if (coverMode === "probnik") {
+        Object.values(groups).forEach((arr) => picked.push(arr[Math.floor(Math.random() * arr.length)]));
+      } else if (coverMode === "kim") {
+        if (selectedKims.size === 0) {
+          showToast("Выбери хотя бы один номер КИМ!");
+          return;
+        }
+        selectedKims.forEach((k) => { if (groups[k]) picked.push(...groups[k]); });
+      } else {
+        Object.entries(builderCounts).forEach(([k, cnt]) => {
+          if (cnt > 0 && groups[k]) picked.push(...groups[k].slice(0, cnt));
+        });
+        if (picked.length === 0) {
+          showToast("Добавь хотя бы 1 задачу через +");
+          return;
+        }
+      }
+
+      sessionTasks = picked;
+      sessionIdx = 0;
+      sessionCombo = 0;
+      sessionCorrectTotal = 0;
+      sessionTimerSec = 0;
+      clearInterval(sessionTimerInterval);
+
+      const timerEl = document.getElementById("studyTimer");
+      if (coverMode === "probnik") {
+        timerEl.classList.remove("hidden");
+        sessionTimerInterval = setInterval(() => {
+          sessionTimerSec++;
+          const m = String(Math.floor(sessionTimerSec / 60)).padStart(2, "0");
+          const s = String(sessionTimerSec % 60).padStart(2, "0");
+          timerEl.textContent = `${m}:${s}`;
+        }, 1000);
+      } else {
+        timerEl.classList.add("hidden");
+      }
+
+      closeModal("modalCover");
+      openModal("modalStudy");
+      renderStudyTask();
+    }
+
+    function setStudyEmotion(emo, speech) {
+      const t = currentTask();
+      const ch = t && t.subject === "eng" ? "fox" : "cat";
+      document.getElementById("studyCharImg").src = `./${ch}_${emo}.png?v=6`;
+      document.getElementById("studyCharSpeech").textContent = speech;
+    }
+
+    function renderStudyTask() {
+      const t = currentTask();
+      if (!t) return;
+      currentTaskAnswered = false;
+      sessionWrongCount = 0;
+      highlightDerivTriangle = false;
+
+      document.getElementById("studyCounter").textContent = `Задача ${sessionIdx + 1}/${sessionTasks.length}`;
+      document.getElementById("studyTopic").textContent = `${t.exam || state.exam} • №${t.kim} ${t.topic}`;
+
+      const comboEl = document.getElementById("studyCombo");
+      if (sessionCombo >= 2) {
+        comboEl.textContent = `🔥 x${Math.min(3, sessionCombo)}`;
+        comboEl.classList.remove("hidden");
+      } else {
+        comboEl.classList.add("hidden");
+      }
+
+      setStudyEmotion("idle", state.mood === "toxic"
+        ? "Ну давай, покажи, что ты там нарешал..."
+        : "Смотри внимательно на условие — я рядом!");
+
+      // Анимированное появление текста задачи
+      const qEl = document.getElementById("studyQuestionText");
+      qEl.textContent = "";
+      let i = 0;
+      clearInterval(window._typeTimer);
+      window._typeTimer = setInterval(() => {
+        qEl.textContent += t.text.slice(i, i + 3);
+        i += 3;
+        if (i >= t.text.length) clearInterval(window._typeTimer);
+      }, 16);
+
+      renderTaskVisual(t);
+
+      document.getElementById("studySolutionBox").classList.add("hidden");
+      document.getElementById("stampBadge").classList.remove("show");
+      document.getElementById("answerInput").value = "";
+      document.getElementById("btnCheckAnswer").classList.remove("hidden");
+      document.getElementById("btnNextTask").classList.add("hidden");
+      syncBlankCells();
+      clearScratchpad();
+    }
+
+    function renderTaskVisual(t) {
+      const box = document.getElementById("studyVisualBox");
+      box.innerHTML = "";
+      if (t.image) {
+        box.classList.remove("hidden");
+        box.innerHTML = `<img src="${t.image}" alt="Чертёж" class="max-h-44 rounded-lg" style="mix-blend-mode: multiply;" />`;
+      } else if (t.svg === "deriv_1") {
+        box.classList.remove("hidden");
+        // Математически точный график: касательная y = 2x - 1, точки (1,1) и (3,5)
+        box.innerHTML = `
+          <svg viewBox="0 0 260 170" class="w-full max-w-[260px] rounded-xl border-2 border-[#241C15] bg-[#FFFDF8]">
+            <defs>
+              <pattern id="g20" width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#B7D1F5" stroke-width="1"/>
+              </pattern>
+            </defs>
+            <rect width="260" height="170" fill="url(#g20)"/>
+            <!-- Оси -->
+            <line x1="20" y1="130" x2="245" y2="130" stroke="#241C15" stroke-width="2"/>
+            <line x1="80" y1="155" x2="80" y2="15" stroke="#241C15" stroke-width="2"/>
+            <text x="238" y="144" font-size="11" font-weight="800" fill="#241C15">x</text>
+            <text x="68" y="24" font-size="11" font-weight="800" fill="#241C15">y</text>
+            <!-- Кривая f(x), касающаяся прямой в (120, 70) -->
+            <path d="M 35 148 Q 95 115 120 70 T 215 35" fill="none" stroke="#1A4B8C" stroke-width="2.6"/>
+            <!-- Подсветка треугольника Δy/Δx -->
+            <polygon id="derivTri" points="100,110 140,110 140,30" fill="rgba(245,166,35,0.32)" stroke="#DF4B3B" stroke-width="2" stroke-dasharray="4 3" class="${highlightDerivTriangle ? "" : "hidden"}"/>
+            <!-- Касательная через (100,110) и (140,30) -->
+            <line x1="85" y1="140" x2="150" y2="10" stroke="#DF4B3B" stroke-width="2.2"/>
+            <!-- Целые точки -->
+            <circle cx="100" cy="110" r="4.5" fill="#DF4B3B" stroke="#241C15" stroke-width="1.5"/>
+            <circle cx="140" cy="30" r="4.5" fill="#DF4B3B" stroke="#241C15" stroke-width="1.5"/>
+            <circle cx="120" cy="70" r="4" fill="#225D49" stroke="#241C15" stroke-width="1.5"/>
+            <text x="126" y="74" font-size="10" font-weight="900" fill="#225D49">x₀</text>
+          </svg>
+        `;
+      } else {
+        box.classList.add("hidden");
+      }
+    }
+
+    function syncBlankCells() {
+      const val = (document.getElementById("answerInput").value || "").toUpperCase();
+      const row = document.getElementById("blankCellsRow");
+      const count = Math.max(8, val.length + 1);
+      row.innerHTML = "";
+      for (let i = 0; i < count; i++) {
+        const ch = val[i] || "";
+        const cell = document.createElement("div");
+        cell.className = `blank-cell ${ch ? "filled" : ""}`;
+        cell.textContent = ch;
+        row.appendChild(cell);
+      }
+    }
+
+    function showLocalHint() {
+      const t = currentTask();
+      if (!t) return;
+      SFX.penClick();
+      if (t.svg === "deriv_1") {
+        highlightDerivTriangle = true;
+        renderTaskVisual(t);
+      }
+      setStudyEmotion("idle", t.hint || "Внимательно проверь формулу и знаки!");
+    }
+
+    function checkStudyAnswer() {
+      if (currentTaskAnswered) return;
+      const t = currentTask();
+      const raw = (document.getElementById("answerInput").value || "").trim().toLowerCase().replace(",", ".");
+      if (!raw) {
+        showToast("Впиши ответ в бланк!");
+        return;
+      }
+
+      const valid = t.answer.some((a) => a.toLowerCase().replace(",", ".") === raw);
+
+      if (valid) {
+        currentTaskAnswered = true;
+        sessionCombo++;
+        sessionCorrectTotal++;
+        const mult = Math.min(3, Math.max(1, sessionCombo));
+        const reward = 20 * mult;
+        state.walletRub += reward;
+        state.score = Math.min(100, state.score + 1);
+        saveState();
+        renderHUD();
+
+        SFX.correct();
+        setTimeout(() => SFX.stamp(), 180);
+        haptic("success");
+
+        setStudyEmotion("happy", `Красавчик! +${reward} ₽ в кошелёк${mult > 1 ? ` (комбо x${mult})` : ""}!`);
+        document.getElementById("stampBadge").classList.add("show");
+
+        const sol = document.getElementById("studySolutionBox");
+        sol.textContent = `Разбор: ${t.solution}`;
+        sol.classList.remove("hidden");
+
+        document.getElementById("btnCheckAnswer").classList.add("hidden");
+        document.getElementById("btnNextTask").classList.remove("hidden");
+      } else {
+        sessionWrongCount++;
+        sessionCombo = 0;
+        haptic("error");
+
+        const frame = document.getElementById("appFrame");
+        frame.classList.remove("shake-hit");
+        void frame.offsetWidth;
+        frame.classList.add("shake-hit");
+
+        // На 2-ю ошибку или в режиме "Токсик" запускаем мемную кат-сцену "Бро, ты серьёзно?"
+        if (sessionWrongCount >= 2 || state.mood === "toxic") {
+          playCinemaTransition("bruh", 50, 35, () => {
+            setStudyEmotion("upset", "Бро, ты серьёзно? Жми «Подсказка» или спроси ИИ!");
+          }, "Бро, ты серьёзно?");
+        } else {
+          SFX.vineBoom();
+          setStudyEmotion("upset", "Мимо! Подумай ещё раз или открой черновик.");
+        }
+      }
+    }
+
+    function nextStudyTask() {
+      SFX.paperFlip();
+      if (sessionIdx < sessionTasks.length - 1) {
+        sessionIdx++;
+        renderStudyTask();
+      } else {
+        closeStudyModal();
+        showToast(`Сессия завершена: ${sessionCorrectTotal} из ${sessionTasks.length}!`);
+      }
+    }
+
+    function closeStudyModal() {
+      clearInterval(sessionTimerInterval);
+      closeModal("modalStudy");
+    }
+
+    // ==================== 7. ЧЕРНОВИК-РИСОВАЛКА (CANVAS) ====================
+    let scratchOn = false;
+    let drawing = false;
+    let penColor = "#1A4B8C";
+    let penWidth = 2.6;
+    let eraserMode = false;
+
+    function toggleScratchpad() {
+      scratchOn = !scratchOn;
+      const canvas = document.getElementById("scratchCanvas");
+      const tools = document.getElementById("scratchTools");
+      const btn = document.getElementById("btnToggleScratch");
+
+      canvas.classList.toggle("hidden", !scratchOn);
+      tools.classList.toggle("hidden", !scratchOn);
+      btn.className = scratchOn
+        ? "comic-btn px-2.5 py-1 text-[11px] font-black bg-[#F5A623] text-[#241C15]"
+        : "comic-btn px-2.5 py-1 text-[11px] font-black bg-[#F4E6CC] text-[#241C15]";
+
+      if (scratchOn) resizeScratchpad();
+    }
+
+    function resizeScratchpad() {
+      const area = document.getElementById("studyWorkArea");
+      const canvas = document.getElementById("scratchCanvas");
+      canvas.width = area.clientWidth;
+      canvas.height = Math.max(area.clientHeight, area.scrollHeight);
+    }
+
+    function setPenColor(c) { eraserMode = false; penColor = c; penWidth = 2.6; }
+    function setPenEraser() { eraserMode = true; penWidth = 16; }
+    function clearScratchpad() {
+      const c = document.getElementById("scratchCanvas");
+      const ctx = c.getContext("2d");
+      if (ctx) ctx.clearRect(0, 0, c.width, c.height);
+    }
+
+    function initScratchEvents() {
+      const c = document.getElementById("scratchCanvas");
+      const ctx = c.getContext("2d");
+
+      const getPos = (e) => {
+        const r = c.getBoundingClientRect();
+        const pt = e.touches ? e.touches[0] : e;
+        return { x: pt.clientX - r.left, y: pt.clientY - r.top };
+      };
+
+      const start = (e) => {
+        if (!scratchOn) return;
+        drawing = true;
+        const p = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+      };
+
+      const move = (e) => {
+        if (!drawing) return;
+        e.preventDefault();
+        const p = getPos(e);
+        ctx.lineCap = "round";
+        ctx.lineWidth = penWidth;
+        if (eraserMode) {
+          ctx.globalCompositeOperation = "destination-out";
+        } else {
+          ctx.globalCompositeOperation = "source-over";
+          ctx.strokeStyle = penColor;
+        }
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      };
+
+      const end = () => { drawing = false; };
+
+      c.addEventListener("mousedown", start);
+      c.addEventListener("mousemove", move);
+      window.addEventListener("mouseup", end);
+      c.addEventListener("touchstart", start, { passive: false });
+      c.addEventListener("touchmove", move, { passive: false });
+      c.addEventListener("touchend", end);
+    }
+
+    // ==================== 8. КОШЕЛЁК, БУДИЛЬНИК И ИИ-РЕПЕТИТОР ====================
+    function renderWallet() {
+      const bal = state.walletRub;
+      document.getElementById("walletBalanceDisplay").textContent = `${bal} ₽`;
+      document.getElementById("walletProgress1500").textContent = `${Math.min(100, Math.round((bal / 1500) * 100))}%`;
+
+      const hint = document.getElementById("walletStatusHint");
+      const moth = document.getElementById("walletMothBox");
+      const glow = document.getElementById("walletGlowIcon");
+
+      if (bal > 0) {
+        hint.textContent = "Золотой свет! +20 ₽ за каждую верную задачу";
+        hint.className = "text-[11px] font-bold text-[#225D49] mt-0.5";
+        moth.classList.add("hidden");
+        glow.classList.remove("hidden");
+      } else {
+        hint.textContent = "Пусто... Даже моль вылетела! Реши задачу.";
+        hint.className = "text-[11px] font-bold text-[#DF4B3B] mt-0.5";
+        moth.classList.remove("hidden");
+        glow.classList.add("hidden");
+      }
+    }
+
+    function toggleTestWalletBalance() {
+      state.walletRub = state.walletRub > 0 ? 0 : 640;
+      saveState();
+      renderHUD();
+      renderWallet();
+      if (state.walletRub > 0) SFX.walletRich();
+      else SFX.walletEmpty();
+      showToast(state.walletRub > 0 ? "Баланс: 640 ₽ (золотой свет)" : "Баланс: 0 ₽ (моль!)");
+    }
+
+    function buyStreakFreeze() {
+      if (state.walletRub < 200) {
+        showToast("Недостаточно монет в кошельке!");
+        return;
+      }
+      state.walletRub -= 200;
+      saveState();
+      renderHUD();
+      renderWallet();
+      SFX.correct();
+      showToast("Заморозка стрика активирована!");
+    }
+
+    function renderAlarm() {
+      document.getElementById("alarmTimeInput").value = state.alarmTime;
+      const [hh, mm] = state.alarmTime.split(":").map(Number);
+      const hAng = ((hh % 12) + mm / 60) * 30;
+      const mAng = mm * 6;
+      document.getElementById("clockHourHand").setAttribute("transform", `rotate(${hAng} 50 50)`);
+      document.getElementById("clockMinHand").setAttribute("transform", `rotate(${mAng} 50 50)`);
+
+      const btn = document.getElementById("alarmToggleBtn");
+      btn.textContent = state.alarmEnabled ? "ВКЛ" : "ВЫКЛ";
+      btn.className = state.alarmEnabled
+        ? "comic-btn px-3 py-1.5 text-xs font-black bg-[#225D49] text-[#FDF6E7]"
+        : "comic-btn px-3 py-1.5 text-xs font-black bg-[#F4E6CC] text-[#241C15]";
+    }
+
+    function saveAlarmTime() {
+      state.alarmTime = document.getElementById("alarmTimeInput").value || "19:30";
+      saveState();
+      renderHUD();
+      renderAlarm();
+      SFX.watchTick();
+    }
+
+    function toggleAlarmEnabled() {
+      state.alarmEnabled = !state.alarmEnabled;
+      saveState();
+      renderAlarm();
+      SFX.penClick();
+    }
+
+    // ИИ-репетитор
+    let aiContextTask = null;
+
+    function openAiChat(task) {
+      aiContextTask = task;
+      const ch = activeCharKey();
+      document.getElementById("aiAvatarImg").src = `./${ch}_idle.png?v=6`;
+      const provLabels = {
+        local: "Локальные подсказки",
+        openrouter: "OpenRouter AI",
+        gemini: "Google Gemini",
+        proxy: "Custom Proxy AI"
+      };
+      document.getElementById("aiProviderBadge").textContent = provLabels[state.aiProvider] || "Локальные подсказки";
+
+      const box = document.getElementById("aiMessages");
+      box.innerHTML = "";
+      appendAiMsg("bot", task
+        ? `Разбираем №${task.kim} (${task.topic}). Что именно непонятно?`
+        : "Привет! Спроси любую тему по ОГЭ или ЕГЭ — объясню просто.");
+      openModal("modalAi");
+    }
+
+    function appendAiMsg(role, text) {
+      const box = document.getElementById("aiMessages");
+      const div = document.createElement("div");
+      div.className = role === "user"
+        ? "self-end max-w-[85%] bg-[#225D49] text-[#FDF6E7] border-2 border-[#241C15] rounded-xl px-3 py-2 text-xs font-bold"
+        : "self-start max-w-[88%] bg-[#FDF6E7] text-[#241C15] border-2 border-[#241C15] rounded-xl px-3 py-2 text-xs font-bold leading-relaxed";
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function askAiQuick(text) {
+      document.getElementById("aiInput").value = text;
+      sendAiMessage();
+    }
+
+    async function sendAiMessage() {
+      const inp = document.getElementById("aiInput");
+      const q = inp.value.trim();
+      if (!q) return;
+      inp.value = "";
+      appendAiMsg("user", q);
+
+      const sysPrompt = `Ты — дружелюбный репетитор (${activeCharKey() === "fox" ? "лего-лис по английскому" : "рыжий кот по математике"}) для подготовки к ${state.exam}. Объясняй коротко (2-4 предложения), без воды. ${aiContextTask ? `Текущая задача: "${aiContextTask.text}". Подсказка: "${aiContextTask.hint}".` : ""}`;
+
+      if (state.aiProvider === "local" || !state.aiKey) {
+        setTimeout(() => {
+          if (aiContextTask) {
+            appendAiMsg("bot", `${aiContextTask.hint} ${q.toLowerCase().includes("нуля") ? "Разбор: " + aiContextTask.solution : ""}`);
+          } else {
+            appendAiMsg("bot", "Чтобы общаться со мной свободно по любым темам, укажи бесплатный ключ OpenRouter или Gemini в настройках (шестерёнка сверху).");
+          }
+        }, 350);
+        return;
+      }
+
+      appendAiMsg("bot", "Думаю...");
+      const box = document.getElementById("aiMessages");
+      const loadingEl = box.lastElementChild;
+
+      try {
+        let reply = "";
+        if (state.aiProvider === "openrouter") {
+          const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": `Bearer ${state.aiKey}` },
+            body: JSON.stringify({
+              model: "google/gemini-2.0-flash-exp:free",
+              messages: [{ role: "system", content: sysPrompt }, { role: "user", content: q }]
+            })
+          });
+          const data = await res.json();
+          reply = data.choices?.[0]?.message?.content || "Не удалось получить ответ.";
+        } else if (state.aiProvider === "gemini") {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${state.aiKey}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contents: [{ parts: [{ text: `${sysPrompt}\n\nВопрос ученика: ${q}` }] }] })
+          });
+          const data = await res.json();
+          reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "Не удалось получить ответ.";
+        } else if (state.aiProvider === "proxy") {
+          const res = await fetch(state.aiKey, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ system: sysPrompt, message: q })
+          });
+          const data = await res.json();
+          reply = data.reply || data.text || JSON.stringify(data);
+        }
+        loadingEl.textContent = reply;
+      } catch (e) {
+        loadingEl.textContent = "Ошибка соединения с ИИ. Проверь ключ в настройках.";
+      }
+    }
+
+    // ==================== 9. КОМНАТА, ПРОФИЛЬ, НАСТРОЙКИ, HUD ====================
     function renderHUD() {
-      const subjLabel = state.subject === "math" ? "Математика" : (state.subject === "eng" ? "Английский" : "Оба");
-      document.getElementById("profilePill").textContent = `${state.exam} • ${subjLabel}`;
+      const subjMap = { math: "Математика", eng: "Английский", both: "Оба предмета" };
+      document.getElementById("profilePillText").textContent = `${state.exam} • ${subjMap[state.subject]}`;
       document.getElementById("hudStreak").textContent = `${state.streak} дней`;
       document.getElementById("hudScore").textContent = state.score;
       document.getElementById("hudScoreBar").style.width = `${Math.min(100, state.score)}%`;
-      document.getElementById("jarBadge").textContent = `${state.jarRub} ₽`;
-      document.getElementById("alarmBadge").textContent = state.alarmTime;
-      document.getElementById("alarmTimeInput").value = state.alarmTime;
-      setMood(state.mood, false);
-    }
+      document.getElementById("badgeAlarmTime").textContent = state.alarmTime;
+      document.getElementById("badgeWalletSum").textContent = `${state.walletRub} ₽`;
 
-    function setMood(moodId, announce = true) {
-      state.mood = moodId;
-      const frame = document.getElementById("appFrame");
-      frame.classList.remove("mood-chill", "mood-missed", "mood-alarm", "mood-win");
-      frame.classList.add(`mood-${moodId}`);
-      const m = MOODS.find(x => x.id === moodId) || MOODS[0];
-      document.getElementById("moodCycleBtn").textContent = m.label;
-      if (announce) showRoomBubble(m.bubble);
-      saveState();
+      const moodLabels = { chill: "Чилл", toxic: "Токсик", sad: "Скучал" };
+      document.getElementById("moodBtn").textContent = moodLabels[state.mood] || "Чилл";
+      const room = document.getElementById("screenRoom");
+      room.classList.toggle("mood-sad", state.mood === "sad");
+      room.classList.toggle("mood-toxic", state.mood === "toxic");
+
+      // Настройки скорости
+      document.getElementById("speedFastBtn").className = state.transSpeed > 1.5
+        ? "comic-btn py-2 text-xs font-black bg-[#F5A623]"
+        : "comic-btn py-2 text-xs font-black bg-[#F4E6CC]";
+      document.getElementById("speedTiktokBtn").className = state.transSpeed <= 1.5
+        ? "comic-btn py-2 text-xs font-black bg-[#F5A623]"
+        : "comic-btn py-2 text-xs font-black bg-[#F4E6CC]";
+
+      document.getElementById("aiProviderSelect").value = state.aiProvider;
+      document.getElementById("aiKeyInput").value = state.aiKey;
     }
 
     function cycleMood() {
-      sfx.click();
+      const order = ["chill", "toxic", "sad"];
+      state.mood = order[(order.indexOf(state.mood) + 1) % order.length];
+      saveState();
+      renderHUD();
+      SFX.penClick();
+      if (state.mood === "toxic") showRoomBubble("Включён режим Токсик. Ошибёшься — пощады не будет.");
+      else if (state.mood === "sad") showRoomBubble("Ты давно не заходил... Реши хотя бы 1 задачу.");
+      else showRoomBubble("Чилл-вайб! Погнали спокойно порешаем.");
+    }
+
+    function tapCharacter(ch) {
+      SFX.penClick();
       haptic("light");
-      const i = MOODS.findIndex(x => x.id === state.mood);
-      const next = MOODS[(i + 1) % MOODS.length];
-      setMood(next.id, true);
+      const lines = ch === "fox"
+        ? ["Chill, English is easy!", "Тапай по тетрадке — погнали!", "Let's push your score to 90+!"]
+        : ["Кофе стынет, открывай тетрадь!", "Производная сама себя не возьмёт.", "Проверь кошелёк — монеты на месте?"];
+      showRoomBubble(lines[Math.floor(Math.random() * lines.length)]);
     }
 
     function showRoomBubble(text) {
@@ -1247,764 +2123,75 @@
       b.textContent = text;
       b.classList.add("visible");
       clearTimeout(window._bubbleTimer);
-      window._bubbleTimer = setTimeout(() => b.classList.remove("visible"), 4200);
+      window._bubbleTimer = setTimeout(() => b.classList.remove("visible"), 3600);
     }
 
-    // Легкий параллакс комнаты
-    const roomStage = document.getElementById("screenRoom");
-    roomStage.addEventListener("pointermove", (e) => {
-      const rect = roomStage.getBoundingClientRect();
-      const nx = (e.clientX - rect.left) / rect.width - 0.5;
-      const ny = (e.clientY - rect.top) / rect.height - 0.5;
-      document.getElementById("roomParallax").style.transform = `translate(${-nx * 10}px, ${-ny * 8}px) scale(1.03)`;
-    });
-
-    // ==================== 6. ОНБОРДИНГ ====================
-    let obExam = "ЕГЭ";
-    let obSubj = "math";
-
-    function openOnboarding() {
-      obExam = state.exam;
-      obSubj = state.subject;
-      document.getElementById("closeOnboardingBtn").classList.toggle("hidden", !state.onboarded);
-      syncOnboardingUI();
-      openModal("modalOnboarding");
-    }
-
-    function selectObExam(exam) {
-      sfx.click();
-      obExam = exam;
-      syncOnboardingUI();
-    }
-
-    function selectObSubject(subj) {
-      sfx.click();
-      obSubj = subj;
-      syncOnboardingUI();
-    }
-
-    function syncOnboardingUI() {
-      document.getElementById("obExamEGE").className = obExam === "ЕГЭ"
-        ? "comic-btn py-2.5 text-sm font-black bg-[#F59E0B] text-[#2B2118]"
-        : "comic-btn py-2.5 text-sm font-black bg-[#F5E6CC] text-[#2B2118]";
-      document.getElementById("obExamOGE").className = obExam === "ОГЭ"
-        ? "comic-btn py-2.5 text-sm font-black bg-[#F59E0B] text-[#2B2118]"
-        : "comic-btn py-2.5 text-sm font-black bg-[#F5E6CC] text-[#2B2118]";
-
-      const activeMath = "comic-btn px-3.5 py-2.5 text-left flex items-center justify-between bg-[#1E6B52] text-[#FFF8EC]";
-      const activeEng = "comic-btn px-3.5 py-2.5 text-left flex items-center justify-between bg-[#2E5A9B] text-[#FFF8EC]";
-      const activeBoth = "comic-btn px-3.5 py-2.5 text-left flex items-center justify-between bg-[#F59E0B] text-[#2B2118]";
-      const inactive = "comic-btn px-3.5 py-2.5 text-left flex items-center justify-between bg-[#F5E6CC] text-[#2B2118]";
-
-      document.getElementById("obSubjMath").className = obSubj === "math" ? activeMath : inactive;
-      document.getElementById("obSubjEng").className = obSubj === "eng" ? activeEng : inactive;
-      document.getElementById("obSubjBoth").className = obSubj === "both" ? activeBoth : inactive;
-    }
-
-    function saveOnboarding() {
-      sfx.success();
-      haptic("success");
-      state.exam = obExam;
-      state.subject = obSubj;
-      state.onboarded = true;
+    function setProfileExam(ex) {
+      state.exam = ex;
       saveState();
       renderHUD();
-      closeModal("modalOnboarding");
-      showRoomBubble("Профиль сохранён! Жми на тетрадь.");
+      document.getElementById("profEge").className = ex === "ЕГЭ" ? "comic-btn py-2 text-xs font-black bg-[#F5A623]" : "comic-btn py-2 text-xs font-black bg-[#F4E6CC]";
+      document.getElementById("profOge").className = ex === "ОГЭ" ? "comic-btn py-2 text-xs font-black bg-[#F5A623]" : "comic-btn py-2 text-xs font-black bg-[#F4E6CC]";
     }
 
-    // ==================== 7. ФОРЗАЦ ТЕТРАДИ (ПРОБНИК / ПО НОМЕРАМ / КОНСТРУКТОР) ====================
-    let tocTab = "exam"; // 'exam' | 'byKim' | 'builder'
-    let tocScope = "profile"; // 'profile' | 'all'
-    let selectedKims = new Set();
-    let builderCounts = {}; // { kimKey: count }
-
-    function openNotebookTOC() {
-      sfx.page();
-      haptic("medium");
-      updateTocSourceBadge();
-      renderTOC();
-      openModal("modalTOC");
-    }
-
-    function setTocScope(scope) {
-      sfx.click();
-      tocScope = scope;
-      selectedKims.clear();
-      builderCounts = {};
-      document.getElementById("tocFilterProfile").className = scope === "profile"
-        ? "flex-1 py-1 rounded-lg text-[11px] font-black bg-[#FFF8EC] text-[#2B2118] transition"
-        : "flex-1 py-1 rounded-lg text-[11px] font-black text-[#FFF8EC]/80 transition";
-      document.getElementById("tocFilterAll").className = scope === "all"
-        ? "flex-1 py-1 rounded-lg text-[11px] font-black bg-[#FFF8EC] text-[#2B2118] transition"
-        : "flex-1 py-1 rounded-lg text-[11px] font-black text-[#FFF8EC]/80 transition";
-      renderTOC();
-    }
-
-    function setTocTab(tab) {
-      sfx.click();
-      tocTab = tab;
-      ["tabExam", "tabByKim", "tabBuilder"].forEach(id => {
-        document.getElementById(id).className = "comic-btn py-2 text-[11px] font-black bg-[#FFF8EC] text-[#2B2118]";
-      });
-      const activeId = tab === "exam" ? "tabExam" : (tab === "byKim" ? "tabByKim" : "tabBuilder");
-      document.getElementById(activeId).className = "comic-btn py-2 text-[11px] font-black bg-[#F59E0B] text-[#2B2118]";
-      renderTOC();
-    }
-
-    function getFilteredPool() {
-      if (tocScope === "all") return allTasks;
-      return allTasks.filter(t => {
-        const examMatch = t.exam === state.exam;
-        const subjMatch = state.subject === "both" || t.subject === state.subject;
-        return examMatch && subjMatch;
-      });
-    }
-
-    function groupPoolByKim(pool) {
-      const map = new Map();
-      pool.forEach(t => {
-        const key = `${t.exam}_${t.subject}_${t.kim}`;
-        if (!map.has(key)) {
-          map.set(key, { key, exam: t.exam, subject: t.subject, kim: t.kim, topic: t.topic, tasks: [] });
-        }
-        map.get(key).tasks.push(t);
-      });
-      return Array.from(map.values()).sort((a, b) => a.kim - b.kim);
-    }
-
-    function renderTOC() {
-      const body = document.getElementById("tocBody");
-      const pool = getFilteredPool();
-      const groups = groupPoolByKim(pool);
-
-      if (pool.length === 0) {
-        body.innerHTML = `
-          <div class="text-center py-6">
-            <p class="text-2xl mb-2">📭</p>
-            <p class="text-sm font-black mb-1">Для этого профиля пока нет задач</p>
-            <p class="text-xs font-bold opacity-75 mb-4">Переключись на «Все задачи базы» выше или добавь задачи в tasks.json.</p>
-            <button onclick="setTocScope('all')" class="comic-btn px-4 py-2 text-xs font-black bg-[#F59E0B]">Показать все задачи (${allTasks.length})</button>
-          </div>
-        `;
-        return;
-      }
-
-      // ВКЛАДКА 1: ПРОБНИК
-      if (tocTab === "exam") {
-        const estMin = Math.max(5, groups.length * 3);
-        body.innerHTML = `
-          <div class="mb-3">
-            <span class="px-2 py-0.5 rounded-md bg-[#1E6B52] text-[#FFF8EC] text-[10px] font-black uppercase">Режим экзамена</span>
-            <h3 class="text-base font-black mt-1.5">Полный вариант (${tocScope === "all" ? "Все предметы" : state.exam})</h3>
-            <p class="text-xs font-bold opacity-80 mt-1">
-              Автоматически соберём по 1 случайной задаче каждого номера КИМ. Подсказки отключены до финиша — в конце покажем баллы и разбор!
-            </p>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2 mb-4">
-            <div class="comic-card-alt p-2.5 text-center">
-              <p class="text-[10px] font-extrabold opacity-70">Заданий в варианте</p>
-              <p class="text-lg font-black text-[#1E6B52]">${groups.length}</p>
-            </div>
-            <div class="comic-card-alt p-2.5 text-center">
-              <p class="text-[10px] font-extrabold opacity-70">Примерное время</p>
-              <p class="text-lg font-black text-[#2E5A9B]">~${estMin} мин</p>
-            </div>
-          </div>
-
-          <button onclick="startExamMode()" class="comic-btn w-full py-3 text-sm font-black bg-[#1E6B52] text-[#FFF8EC]">
-            📝 Начать пробник
-          </button>
-        `;
-        return;
-      }
-
-      // ВКЛАДКА 2: ПО НОМЕРАМ
-      if (tocTab === "byKim") {
-        const cardsHtml = groups.map(g => {
-          const isSel = selectedKims.has(g.key);
-          const subjIcon = g.subject === "eng" ? "🦊" : "🐱";
-          return `
-            <button onclick="toggleKimSelect('${g.key}')" class="comic-btn p-2.5 text-left flex flex-col justify-between ${isSel ? "bg-[#F59E0B] text-[#2B2118]" : "bg-[#F5E6CC] text-[#2B2118]"}">
-              <div class="flex items-center justify-between w-full mb-1">
-                <span class="text-xs font-black">№${g.kim}</span>
-                <span class="text-[10px] font-extrabold opacity-80">${subjIcon} ${g.tasks.length} шт.</span>
-              </div>
-              <p class="text-[10.5px] font-extrabold leading-tight line-clamp-2">${g.topic}</p>
-            </button>
-          `;
-        }).join("");
-
-        body.innerHTML = `
-          <p class="text-xs font-bold opacity-80 mb-2.5">Выбери один или несколько номеров КИМ для точечной отработки:</p>
-          <div class="grid grid-cols-2 gap-2 mb-3.5">${cardsHtml}</div>
-          <button onclick="startByKimMode()" class="comic-btn w-full py-2.5 text-sm font-black ${selectedKims.size > 0 ? "bg-[#1E6B52] text-[#FFF8EC]" : "bg-[#E5D5BC] text-[#2B2118]/50"}">
-            🎯 Решать выбранные (${selectedKims.size})
-          </button>
-        `;
-        return;
-      }
-
-      // ВКЛАДКА 3: КОНСТРУКТОР
-      if (tocTab === "builder") {
-        let totalSelected = 0;
-        const rowsHtml = groups.map(g => {
-          const cnt = builderCounts[g.key] || 0;
-          totalSelected += cnt;
-          return `
-            <div class="comic-card-alt px-2.5 py-2 flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <p class="text-xs font-black truncate">№${g.kim} • ${g.topic}</p>
-                <p class="text-[10px] font-bold opacity-70">В базе: ${g.tasks.length} шт. (${g.exam})</p>
-              </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button onclick="stepBuilder('${g.key}', -1, ${g.tasks.length})" class="w-7 h-7 rounded-lg border-2 border-[#2B2118] bg-[#FFF8EC] font-black text-sm">−</button>
-                <span class="w-5 text-center text-xs font-black">${cnt}</span>
-                <button onclick="stepBuilder('${g.key}', 1, ${g.tasks.length})" class="w-7 h-7 rounded-lg border-2 border-[#2B2118] bg-[#F59E0B] font-black text-sm">+</button>
-              </div>
-            </div>
-          `;
-        }).join("");
-
-        body.innerHTML = `
-          <p class="text-xs font-bold opacity-80 mb-2.5">Собери свой вариант — укажи, сколько задач каждого номера положить:</p>
-          <div class="flex flex-col gap-2 mb-3.5">${rowsHtml}</div>
-          <button onclick="startBuilderMode()" class="comic-btn w-full py-2.5 text-sm font-black ${totalSelected > 0 ? "bg-[#1E6B52] text-[#FFF8EC]" : "bg-[#E5D5BC] text-[#2B2118]/50"}">
-            🛠️ Собрать и начать (${totalSelected})
-          </button>
-        `;
-      }
-    }
-
-    function toggleKimSelect(key) {
-      sfx.click();
-      if (selectedKims.has(key)) selectedKims.delete(key);
-      else selectedKims.add(key);
-      renderTOC();
-    }
-
-    function stepBuilder(key, delta, maxCount) {
-      sfx.click();
-      const cur = builderCounts[key] || 0;
-      const next = Math.max(0, Math.min(maxCount, cur + delta));
-      builderCounts[key] = next;
-      renderTOC();
-    }
-
-    function shuffle(arr) {
-      const copy = [...arr];
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy;
-    }
-
-    function startExamMode() {
-      const groups = groupPoolByKim(getFilteredPool());
-      const queue = groups.map(g => g.tasks[Math.floor(Math.random() * g.tasks.length)]);
-      if (!queue.length) return;
-      launchNotebookSession(queue, "exam");
-    }
-
-    function startByKimMode() {
-      if (selectedKims.size === 0) { showToast("Выбери хотя бы один номер КИМ!"); return; }
-      const groups = groupPoolByKim(getFilteredPool()).filter(g => selectedKims.has(g.key));
-      const queue = shuffle(groups.flatMap(g => g.tasks));
-      launchNotebookSession(queue, "practice");
-    }
-
-    function startBuilderMode() {
-      const groups = groupPoolByKim(getFilteredPool());
-      const queue = [];
-      groups.forEach(g => {
-        const cnt = builderCounts[g.key] || 0;
-        if (cnt > 0) queue.push(...shuffle(g.tasks).slice(0, cnt));
-      });
-      if (!queue.length) { showToast("Добавь хотя бы 1 задачу плюсиком!"); return; }
-      launchNotebookSession(queue, "builder");
-    }
-
-    // ==================== 8. 3D-ТЕТРАДЬ, БЛАНК ОТВЕТОВ И РЕПЕТИТОР ====================
-    let session = {
-      mode: "practice", // 'exam' | 'practice' | 'builder'
-      tasks: [],
-      index: 0,
-      combo: 0,
-      earnedCoins: 0,
-      answersLog: [],
-      answeredCurrent: false,
-      timerSec: 0,
-      timerHandle: null
-    };
-
-    function launchNotebookSession(tasks, mode) {
-      closeModal("modalTOC");
-      sfx.page();
-      haptic("medium");
-
-      session = {
-        mode,
-        tasks,
-        index: 0,
-        combo: 0,
-        earnedCoins: 0,
-        answersLog: [],
-        answeredCurrent: false,
-        timerSec: 0,
-        timerHandle: null
-      };
-
-      clearInterval(session.timerHandle);
-      const timerBadge = document.getElementById("nbTimerBadge");
-      if (mode === "exam") {
-        timerBadge.classList.remove("hidden");
-        timerBadge.textContent = "00:00";
-        session.timerHandle = setInterval(() => {
-          session.timerSec++;
-          const m = String(Math.floor(session.timerSec / 60)).padStart(2, "0");
-          const s = String(session.timerSec % 60).padStart(2, "0");
-          timerBadge.textContent = `${m}:${s}`;
-        }, 1000);
-      } else {
-        timerBadge.classList.add("hidden");
-      }
-
-      openModal("modalNotebook");
-      renderCurrentTask();
-    }
-
-    function exitNotebookToTOC() {
-      clearInterval(session.timerHandle);
-      closeModal("modalNotebook");
-      openNotebookTOC();
-    }
-
-    function setCompanionDock(subject, emotion, speech) {
-      const prefix = subject === "eng" ? "fox" : "cat";
-      const emojiMap = {
-        cat: { idle: "🐱", happy: "😻", upset: "😿", sad: "😿" },
-        fox: { idle: "🦊", happy: "🤩", upset: "😣", sad: "🥺" }
-      };
-
-      const img = document.getElementById("dockSpriteImg");
-      const fb = document.getElementById("dockSpriteFallback");
-      fb.textContent = emojiMap[prefix][emotion] || "🐱";
-
-      const probe = new Image();
-      probe.onload = () => {
-        img.src = probe.src;
-        img.classList.remove("hidden");
-        fb.classList.add("hidden");
-      };
-      probe.onerror = () => {
-        img.classList.add("hidden");
-        fb.classList.remove("hidden");
-      };
-      probe.src = `./${prefix}_${emotion}.png?v=5`;
-
-      document.getElementById("dockSpeech").textContent = speech;
-    }
-
-    function renderCurrentTask() {
-      const task = session.tasks[session.index];
-      session.answeredCurrent = false;
-
-      // Сброс черновика и штампа
-      clearScratchpad();
-      if (scratchActive) toggleScratchpad();
-      document.getElementById("stampBadge").classList.remove("show");
-      document.getElementById("nbResultBox").classList.add("hidden");
-      document.getElementById("nbNextBtn").classList.add("hidden");
-      document.getElementById("tutorDrawer").classList.add("hidden");
-      document.getElementById("tutorReplyBox").classList.add("hidden");
-      document.getElementById("tutorArrow").textContent = "▼";
-
-      // Помощник скрыт в режиме Пробника
-      document.getElementById("tutorHelperWrap").classList.toggle("hidden", session.mode === "exam");
-
-      // Шапка
-      document.getElementById("nbStepBadge").textContent = `${session.index + 1} / ${session.tasks.length}`;
-      document.getElementById("nbTopicTitle").textContent = `${task.exam} • №${task.kim} • ${task.topic}`;
-      updateComboBadge();
-
-      // Персонаж
-      const idleMsg = session.mode === "exam"
-        ? "Режим пробника! Решай без подсказок, я болею за тебя."
-        : "Внимательно читай условие — если что, жми «Спросить репетитора».";
-      setCompanionDock(task.subject, "idle", idleMsg);
-
-      // Текст задачи
-      document.getElementById("nbTaskText").textContent = task.text;
-
-      // Реальная картинка задачи (если есть)
-      const imgWrap = document.getElementById("nbImageWrap");
-      const imgEl = document.getElementById("nbTaskImage");
-      if (task.image && task.image.trim() !== "") {
-        imgEl.src = task.image;
-        imgWrap.classList.remove("hidden");
-      } else {
-        imgWrap.classList.add("hidden");
-      }
-
-      // Точный SVG-график (deriv_1)
-      const svgWrap = document.getElementById("nbSvgWrap");
-      if (task.svg === "deriv_1") {
-        svgWrap.innerHTML = buildDerivSvg();
-        svgWrap.classList.remove("hidden");
-      } else {
-        svgWrap.innerHTML = "";
-        svgWrap.classList.add("hidden");
-      }
-
-      // Бланк ответов
-      const input = document.getElementById("answerInput");
-      input.value = "";
-      input.disabled = false;
-      document.getElementById("checkBtn").disabled = false;
-      syncBlankBoxes();
-    }
-
-    function buildDerivSvg() {
-      // Координатная плоскость: 1 клетка = 24px, центр (0,0) в точке (72, 168)
-      // Касательная y = 2x - 1 проходит строго через целые узлы (1, 1) -> (96, 144) и (3, 5) -> (144, 48). Δx = 2, Δy = 4.
-      return `
-        <svg viewBox="0 0 264 216" class="w-full max-w-[260px] rounded-xl border-2 border-[#2B2118] bg-[#FFFDF7]">
-          <defs>
-            <pattern id="mathGrid" width="24" height="24" patternUnits="userSpaceOnUse">
-              <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#93C5FD" stroke-width="1"/>
-            </pattern>
-          </defs>
-          <rect width="264" height="216" fill="url(#mathGrid)"/>
-          <!-- Оси координат -->
-          <line x1="0" y1="168" x2="256" y2="168" stroke="#2B2118" stroke-width="2"/>
-          <polygon points="262,168 253,164 253,172" fill="#2B2118"/>
-          <line x1="72" y1="216" x2="72" y2="8" stroke="#2B2118" stroke-width="2"/>
-          <polygon points="72,2 68,11 76,11" fill="#2B2118"/>
-          <text x="252" y="182" font-size="11" font-weight="900" fill="#2B2118">x</text>
-          <text x="58" y="14" font-size="11" font-weight="900" fill="#2B2118">y</text>
-          <text x="61" y="180" font-size="10" font-weight="800" fill="#2B2118">0</text>
-          <text x="93" y="180" font-size="10" font-weight="800" fill="#2B2118">1</text>
-          <text x="61" y="148" font-size="10" font-weight="800" fill="#2B2118">1</text>
-
-          <!-- Подсказка: прямоугольный треугольник (скрыт до клика «Почему именно так?») -->
-          <g id="svgHintTriangle" opacity="0" style="transition: opacity 0.35s ease;">
-            <polygon points="96,144 144,144 144,48" fill="rgba(245, 158, 11, 0.28)" stroke="#F59E0B" stroke-width="2.5" stroke-dasharray="4 3"/>
-            <text x="112" y="159" font-size="11" font-weight="900" fill="#B45309">Δx = 2</text>
-            <text x="150" y="100" font-size="11" font-weight="900" fill="#B45309">Δy = 4</text>
-          </g>
-
-          <!-- Гладкая кривая f(x), касающаяся прямой в точке x₀ = 2 (120, 96) -->
-          <path d="M 24 196 C 65 182, 95 146, 120 96 C 145 46, 185 30, 240 42" fill="none" stroke="#1D4ED8" stroke-width="2.8" stroke-linecap="round"/>
-
-          <!-- Точная касательная через (1,1) и (3,5) -->
-          <line x1="60" y1="216" x2="162" y2="12" stroke="#E0523E" stroke-width="2.2" stroke-dasharray="6 4"/>
-
-          <!-- Жирные целые точки на узлах сетки -->
-          <circle cx="96" cy="144" r="4.5" fill="#E0523E" stroke="#2B2118" stroke-width="1.5"/>
-          <circle cx="144" cy="48" r="4.5" fill="#E0523E" stroke="#2B2118" stroke-width="1.5"/>
-          <!-- Точка касания x0 -->
-          <circle cx="120" cy="96" r="4" fill="#1E6B52" stroke="#2B2118" stroke-width="1.5"/>
-          <text x="127" y="102" font-size="11" font-weight="900" fill="#1E6B52">x₀</text>
-        </svg>
-      `;
-    }
-
-    function syncBlankBoxes() {
-      const val = document.getElementById("answerInput").value.toUpperCase();
-      const boxCount = Math.max(8, Math.min(14, val.length + 1));
-      const wrap = document.getElementById("blankBoxes");
-      wrap.innerHTML = "";
-      for (let i = 0; i < boxCount; i++) {
-        const ch = val[i] || "";
-        const div = document.createElement("div");
-        div.className = `blank-box ${ch ? "filled" : ""}`;
-        div.textContent = ch;
-        wrap.appendChild(div);
-      }
-    }
-
-    function normalizeAnswer(str) {
-      return String(str || "").trim().toLowerCase().replace(/,/g, ".").replace(/\s+/g, "");
-    }
-
-    function checkCurrentAnswer() {
-      if (session.answeredCurrent) return;
-      const input = document.getElementById("answerInput");
-      const rawUser = input.value.trim();
-      if (!rawUser) {
-        showToast("Сначала впиши ответ в бланк!");
-        return;
-      }
-
-      const task = session.tasks[session.index];
-      const normUser = normalizeAnswer(rawUser);
-      const validList = Array.isArray(task.answer) ? task.answer : [task.answer];
-      const isCorrect = validList.some(a => normalizeAnswer(a) === normUser);
-
-      session.answeredCurrent = true;
-      input.disabled = true;
-      document.getElementById("checkBtn").disabled = true;
-
-      session.answersLog.push({ task, userAnswer: rawUser, isCorrect });
-
-      const resBox = document.getElementById("nbResultBox");
-      resBox.classList.remove("hidden");
-
-      if (isCorrect) {
-        session.combo++;
-        const mult = session.combo >= 3 ? 3 : (session.combo === 2 ? 2 : 1);
-        const reward = 20 * mult;
-        session.earnedCoins += reward;
-        state.jarRub += reward;
-        saveState();
-        renderHUD();
-
-        sfx.success();
-        sfx.coin();
-        haptic("success");
-        updateComboBadge();
-        spawnConfetti(reward);
-
-        document.getElementById("stampBadge").classList.add("show");
-        setCompanionDock(task.subject, "happy", mult > 1 ? `Комбо x${mult}! Точно в цель (+${reward} ₽)!` : `Красава! Верно (+${reward} ₽)`);
-
-        resBox.className = "relative z-20 p-2.5 rounded-xl border-2 border-[#2B2118] text-xs font-extrabold mb-3 bg-[#D1FAE5] text-[#065F46]";
-        resBox.textContent = session.mode === "exam"
-          ? "Ответ записан в бланк!"
-          : `Верно! +${reward} ₽ в копилку. ${task.solution}`;
-      } else {
-        session.combo = 0;
-        updateComboBadge();
-        sfx.error();
-        haptic("error");
-
-        const sheet = document.getElementById("notebookSheet");
-        sheet.classList.remove("shake-card");
-        void sheet.offsetWidth;
-        sheet.classList.add("shake-card");
-
-        setCompanionDock(task.subject, "upset", session.mode === "exam" ? "Записал ответ — разберём после финиша!" : "Не переживай! Посмотри разбор ниже.");
-
-        resBox.className = "relative z-20 p-2.5 rounded-xl border-2 border-[#2B2118] text-xs font-extrabold mb-3 bg-[#FEE2E2] text-[#991B1B]";
-        resBox.textContent = session.mode === "exam"
-          ? "Ответ записан в бланк!"
-          : `Мимо. Правильный ответ: ${validList[0]}. ${task.solution}`;
-      }
-
-      const nextBtn = document.getElementById("nbNextBtn");
-      nextBtn.textContent = session.index === session.tasks.length - 1 ? "Завершить и посмотреть итоги →" : "Следующая задача →";
-      nextBtn.classList.remove("hidden");
-    }
-
-    function updateComboBadge() {
-      const b = document.getElementById("nbComboBadge");
-      if (session.combo >= 2) {
-        b.textContent = `🔥 x${session.combo >= 3 ? 3 : 2}`;
-        b.classList.remove("hidden");
-      } else {
-        b.classList.add("hidden");
-      }
-    }
-
-    function goNextTask() {
-      sfx.page();
-      if (session.index < session.tasks.length - 1) {
-        session.index++;
-        renderCurrentTask();
-      } else {
-        finishSession();
-      }
-    }
-
-    function finishSession() {
-      clearInterval(session.timerHandle);
-      closeModal("modalNotebook");
-
-      const total = session.tasks.length;
-      const correct = session.answersLog.filter(x => x.isCorrect).length;
-      const pct = Math.round((correct / total) * 100);
-
-      if (correct > 0) {
-        state.score = Math.min(100, Math.max(state.score, Math.round(state.score * 0.7 + pct * 0.3)));
-        saveState();
-        renderHUD();
-      }
-
-      document.getElementById("resTitle").textContent = session.mode === "exam" ? "Итоги пробника" : "Сет завершён!";
-      document.getElementById("resCorrect").textContent = `${correct} / ${total}`;
-      document.getElementById("resScore").textContent = `${pct} б.`;
-      document.getElementById("resCoins").textContent = `+${session.earnedCoins} ₽`;
-
-      const list = document.getElementById("resBreakdown");
-      list.innerHTML = session.answersLog.map((item, idx) => {
-        const rightAns = Array.isArray(item.task.answer) ? item.task.answer[0] : item.task.answer;
-        return `
-          <div class="comic-card-alt p-2.5 text-xs ${item.isCorrect ? "bg-[#D1FAE5]/60" : "bg-[#FEE2E2]/60"}">
-            <div class="flex justify-between font-black mb-1">
-              <span>${idx + 1}. №${item.task.kim} • ${item.task.topic}</span>
-              <span>${item.isCorrect ? "✅" : "❌"}</span>
-            </div>
-            <p class="font-bold opacity-85">Твой ответ: <b>${item.userAnswer}</b> • Верный: <b>${rightAns}</b></p>
-            <p class="text-[11px] font-bold opacity-75 mt-1">${item.task.solution}</p>
-          </div>
-        `;
-      }).join("");
-
-      openModal("modalResults");
-      if (correct === total) {
-        setMood("win", true);
-        spawnConfetti(session.earnedCoins);
-      }
-    }
-
-    // ==================== 9. ПОМОЩНИК РЕПЕТИТОРА ====================
-    function toggleTutorDrawer() {
-      sfx.click();
-      const d = document.getElementById("tutorDrawer");
-      const open = d.classList.toggle("hidden");
-      document.getElementById("tutorArrow").textContent = open ? "▼" : "▲";
-    }
-
-    function askTutor(kind) {
-      sfx.click();
-      const task = session.tasks[session.index];
-      const box = document.getElementById("tutorReplyBox");
-      box.classList.remove("hidden");
-
-      if (kind === "hint") {
-        box.textContent = `💡 Подсказка: ${task.hint}`;
-        setCompanionDock(task.subject, "idle", "Лови наводку — дальше точно догадаешься!");
-      } else if (kind === "graph") {
-        const tri = document.getElementById("svgHintTriangle");
-        if (tri) tri.setAttribute("opacity", "1");
-        box.textContent = `📐 Разбор: ${task.hint} ${tri ? "Я подсветил прямоугольный треугольник прямо на графике!" : ""}`;
-        setCompanionDock(task.subject, "idle", "Смотри на логику шага — всё просто!");
-      } else {
-        box.textContent = `✅ Решение: ${task.solution}`;
-        setCompanionDock(task.subject, "idle", "Вот полное решение. Запомни этот приём!");
-      }
-    }
-
-    // ==================== 10. ИНТЕРАКТИВНЫЙ ЧЕРНОВИК (CANVAS) ====================
-    let scratchActive = false;
-    let penTool = "blue";
-    let isDrawing = false;
-    const canvas = document.getElementById("scratchCanvas");
-    const ctx2d = canvas.getContext("2d");
-
-    function toggleScratchpad() {
-      sfx.click();
-      scratchActive = !scratchActive;
-      document.getElementById("scratchToolbar").classList.toggle("hidden", !scratchActive);
-      canvas.classList.toggle("hidden", !scratchActive);
-      document.getElementById("scratchToggleBtn").className = scratchActive
-        ? "comic-btn px-2 py-1 text-[11px] font-black bg-[#F59E0B] text-[#2B2118]"
-        : "comic-btn px-2 py-1 text-[11px] font-black bg-[#FFF8EC] text-[#2B2118]";
-
-      if (scratchActive) resizeScratchpad();
-    }
-
-    function resizeScratchpad() {
-      const area = document.getElementById("taskScrollArea");
-      const w = area.clientWidth;
-      const h = Math.max(area.scrollHeight, area.clientHeight);
-      canvas.width = w;
-      canvas.height = h;
-      canvas.style.width = `${w}px`;
-      canvas.style.height = `${h}px`;
-    }
-
-    function setPenTool(tool) {
-      sfx.click();
-      penTool = tool;
-      ["penBlueBtn", "penRedBtn", "penEraserBtn"].forEach(id => document.getElementById(id).classList.add("opacity-60"));
-      const activeId = tool === "blue" ? "penBlueBtn" : (tool === "red" ? "penRedBtn" : "penEraserBtn");
-      document.getElementById(activeId).classList.remove("opacity-60");
-    }
-
-    function clearScratchpad() {
-      ctx2d.clearRect(0, 0, canvas.width, canvas.height);
-    }
-
-    function getCanvasPoint(e) {
-      const rect = canvas.getBoundingClientRect();
-      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-      return { x: clientX - rect.left, y: clientY - rect.top };
-    }
-
-    function startDraw(e) {
-      if (!scratchActive) return;
-      isDrawing = true;
-      const p = getCanvasPoint(e);
-      ctx2d.beginPath();
-      ctx2d.moveTo(p.x, p.y);
-    }
-
-    function moveDraw(e) {
-      if (!isDrawing || !scratchActive) return;
-      e.preventDefault();
-      const p = getCanvasPoint(e);
-      ctx2d.lineCap = "round";
-      ctx2d.lineJoin = "round";
-      if (penTool === "eraser") {
-        ctx2d.globalCompositeOperation = "destination-out";
-        ctx2d.lineWidth = 18;
-      } else {
-        ctx2d.globalCompositeOperation = "source-over";
-        ctx2d.strokeStyle = penTool === "red" ? "rgba(224, 82, 62, 0.78)" : "#1D4ED8";
-        ctx2d.lineWidth = penTool === "red" ? 6 : 2.8;
-      }
-      ctx2d.lineTo(p.x, p.y);
-      ctx2d.stroke();
-    }
-
-    function endDraw() { isDrawing = false; }
-
-    canvas.addEventListener("mousedown", startDraw);
-    canvas.addEventListener("mousemove", moveDraw);
-    window.addEventListener("mouseup", endDraw);
-    canvas.addEventListener("touchstart", startDraw, { passive: false });
-    canvas.addEventListener("touchmove", moveDraw, { passive: false });
-    window.addEventListener("touchend", endDraw);
-
-    // ==================== 11. КОНФЕТТИ, МОДАЛКИ И ПРОЧЕЕ ====================
-    function spawnConfetti(reward) {
-      const frame = document.getElementById("appFrame");
-      const items = ["🪙", "✨", "⭐", `+${reward}₽`];
-      for (let i = 0; i < 14; i++) {
-        const el = document.createElement("span");
-        el.className = "fx-particle text-sm";
-        el.textContent = items[i % items.length];
-        el.style.left = `${30 + Math.random() * 40}%`;
-        el.style.top = `${42 + Math.random() * 15}%`;
-        el.style.setProperty("--dx", `${(Math.random() - 0.5) * 180}px`);
-        el.style.setProperty("--dy", `${-70 - Math.random() * 140}px`);
-        el.style.setProperty("--rot", `${(Math.random() - 0.5) * 320}deg`);
-        frame.appendChild(el);
-        setTimeout(() => el.remove(), 1050);
-      }
-    }
-
-    function openJarModal() {
-      sfx.click();
-      document.getElementById("jarBalanceVal").textContent = `${state.jarRub} ₽`;
-      document.getElementById("jarFillBar").style.height = `${Math.min(100, Math.round((state.jarRub / 1500) * 100))}%`;
-      openModal("modalJar");
-    }
-
-    function saveAlarmTime() {
-      state.alarmTime = document.getElementById("alarmTimeInput").value || "19:30";
+    function setProfileSubject(subj) {
+      state.subject = subj;
       saveState();
       renderHUD();
-      showToast(`Будильник на ${state.alarmTime}`);
+      ["profMath", "profEng", "profBoth"].forEach((id) => {
+        document.getElementById(id).classList.remove("bg-[#225D49]", "text-[#FDF6E7]");
+        document.getElementById(id).classList.add("bg-[#F4E6CC]", "text-[#241C15]");
+      });
+      const activeId = subj === "math" ? "profMath" : (subj === "eng" ? "profEng" : "profBoth");
+      document.getElementById(activeId).classList.remove("bg-[#F4E6CC]", "text-[#241C15]");
+      document.getElementById(activeId).classList.add("bg-[#225D49]", "text-[#FDF6E7]");
+    }
+
+    function setTransSpeed(spd) {
+      state.transSpeed = spd;
+      saveState();
+      renderHUD();
+      showToast(spd > 1.5 ? "Переходы: 2.1x (быстро)" : "Переходы: 1.0x (кино для TikTok)");
+    }
+
+    function saveAiConfig() {
+      state.aiProvider = document.getElementById("aiProviderSelect").value;
+      state.aiKey = document.getElementById("aiKeyInput").value.trim();
+      saveState();
+      showToast("Настройки ИИ сохранены");
+    }
+
+    function switchView(view) {
+      const isRoom = view === "room";
+      document.getElementById("screenRoom").classList.toggle("hidden", !isRoom);
+      document.getElementById("screenRoadmap").classList.toggle("hidden", isRoom);
+      document.getElementById("navRoom").classList.toggle("active", isRoom);
+      document.getElementById("navRoadmap").classList.toggle("active", !isRoom);
+      if (!isRoom) renderRoadmap();
+    }
+
+    function renderRoadmap() {
+      document.getElementById("roadmapScoreVal").textContent = state.score;
+      document.getElementById("roadmapBar").style.width = `${Math.min(100, state.score)}%`;
+      const nodes = [
+        { pts: "45 б.", title: "База: Уравнения и времена", done: true },
+        { pts: "65 б.", title: "Вероятность и словообразование", done: true },
+        { pts: "84 б.", title: "Производная по графику и грамматика", active: true },
+        { pts: "95+ б.", title: "Сложная часть и финальный пробник", locked: true }
+      ];
+      document.getElementById("roadmapList").innerHTML = nodes.map((n) => `
+        <div onclick="${n.active ? "triggerAction('notebook', 50, 50)" : ""}" class="comic-card p-3.5 flex items-center justify-between ${n.active ? "cursor-pointer ring-2 ring-[#F5A623]" : (n.locked ? "opacity-60" : "")}">
+          <div class="flex items-center gap-3">
+            <span class="px-2.5 py-1 rounded-xl border-2 border-[#241C15] text-xs font-black ${n.done ? "bg-[#225D49] text-[#FDF6E7]" : (n.active ? "bg-[#F5A623]" : "bg-[#E2D2B8]")}">${n.pts}</span>
+            <p class="text-sm font-black leading-tight">${n.title}</p>
+          </div>
+          ${n.active ? `<span class="comic-btn bg-[#225D49] text-[#FDF6E7] px-2.5 py-1 text-[11px] font-black">Старт</span>` : ""}
+        </div>
+      `).join("");
     }
 
     function bookTutor() {
-      sfx.click();
-      const url = `https://t.me/share/url?url=https://2007timabud-max.github.io/mini-app/&text=${encodeURIComponent("Привет! Хочу на бесплатный 20-минутный разбор из Компаньона.")}`;
+      const url = "https://t.me/your_tutor_username";
       if (tg && tg.openTelegramLink) tg.openTelegramLink(url);
       else window.open(url, "_blank");
       closeModal("modalTutor");
@@ -2013,32 +2200,29 @@
     function openModal(id) { document.getElementById(id).classList.add("open"); }
     function closeModal(id) { document.getElementById(id).classList.remove("open"); }
     function closeOnBackdrop(e, id) { if (e.target.id === id) closeModal(id); }
-    function closeAllOverlays() {
-      sfx.click();
-      clearInterval(session.timerHandle);
-      ["modalTOC", "modalNotebook", "modalResults", "modalAlarm", "modalJar", "modalTutor"].forEach(closeModal);
-    }
 
     function showToast(msg) {
       const t = document.getElementById("toast");
       t.textContent = msg;
       t.classList.remove("hidden");
-      clearTimeout(window._toastT);
-      window._toastT = setTimeout(() => t.classList.add("hidden"), 2300);
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add("hidden"), 2300);
     }
 
-    // ==================== 12. ИНИЦИАЛИЗАЦИЯ ====================
-    window.addEventListener("load", () => {
-      loadState();
+    // ==================== 10. ИНИЦИАЛИЗАЦИЯ ====================
+    (function init() {
+      const img = document.getElementById("roomImage");
+      img.onload = () => {
+        img.classList.remove("hidden");
+        document.getElementById("roomFallbackBg").classList.add("hidden");
+      };
+      img.src = "./room_idle.jpg?v=6";
+
       renderHUD();
-      loadRoomBackground();
-      fetchTasksJson();
-      if (!state.onboarded) {
-        openOnboarding();
-      } else {
-        setTimeout(() => showRoomBubble("Нажми на тетрадь — порешаем!"), 700);
-      }
-    });
+      initScratchEvents();
+      loadTasksJson();
+      probeAssets();
+    })();
   </script>
 </body>
 </html>
