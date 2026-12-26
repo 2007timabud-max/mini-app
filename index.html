@@ -787,6 +787,241 @@
       transform: scale(1.06) translateY(-4px);
     }
 
+    /* ==================== ПРОЛОГ 0.1: СЦЕНА У ТУРНИКЕТА ППЭ ==================== */
+    .p01-stage {
+      position: relative;
+      height: 250px;
+      border: 2.5px solid #241C15;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #273444;
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+
+    .p01-camera {
+      position: absolute;
+      inset: 0;
+      transform-origin: 50% 60%;
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+    }
+
+    .p01-camera.zoom-in { transform: scale(1.08) translateY(-4px); }
+    .p01-camera.zoom-deep { transform: scale(1.16) translateY(-8px); }
+    .p01-camera.panic-tint { filter: contrast(1.12) saturate(0.82); }
+
+    .p01-corridor-bg {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #4A5A6E 0%, #323F4F 58%, #222B36 100%);
+    }
+
+    .p01-corridor-lights {
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(255, 248, 224, 0.08) 0px,
+        rgba(255, 248, 224, 0.08) 40px,
+        transparent 40px,
+        transparent 98px
+      );
+    }
+
+    .p01-vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 45%, transparent 42%, rgba(10, 14, 20, 0.72) 100%);
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .p01-hud-clock {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 8;
+      background: var(--cream-paper);
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 4px 8px;
+      box-shadow: var(--shadow-sm);
+      font-weight: 900;
+      font-size: 11px;
+    }
+
+    .p01-hud-clock span { color: var(--alarm-red); }
+
+    .p01-turnstile {
+      position: absolute;
+      left: 50%;
+      bottom: 18%;
+      transform: translateX(-50%);
+      width: 210px;
+      height: 92px;
+      z-index: 3;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+
+    .p01-post {
+      width: 38px;
+      height: 78px;
+      background: #D9E2EC;
+      border: 2.5px solid var(--ink);
+      border-radius: 9px 9px 4px 4px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 8px;
+    }
+
+    .p01-led {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      border: 2px solid var(--ink);
+      background: var(--amber);
+      box-shadow: 0 0 10px var(--amber);
+      transition: background 0.25s, box-shadow 0.25s;
+    }
+
+    .p01-led.red { background: var(--alarm-red); box-shadow: 0 0 14px var(--alarm-red); }
+    .p01-led.green { background: #38C172; box-shadow: 0 0 14px #38C172; }
+
+    .p01-barrier {
+      position: absolute;
+      left: 34px;
+      top: 26px;
+      width: 142px;
+      height: 10px;
+      background: var(--amber);
+      border: 2px solid var(--ink);
+      border-radius: 5px;
+      transform-origin: left center;
+      transform: rotate(-28deg);
+      transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s;
+    }
+
+    .p01-barrier.locked { transform: rotate(0deg); background: var(--alarm-red); }
+    .p01-barrier.open { transform: rotate(-76deg); background: #38C172; }
+
+    .p01-cat-rig {
+      position: absolute;
+      left: 50%;
+      bottom: 2%;
+      transform: translateX(-50%);
+      width: 155px;
+      height: 175px;
+      z-index: 5;
+      animation: p01Breathe 2.6s ease-in-out infinite;
+    }
+
+    @keyframes p01Breathe {
+      0%, 100% { transform: translateX(-50%) translateY(0px); }
+      50% { transform: translateX(-50%) translateY(-4px); }
+    }
+
+    .p01-cat-sprite {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: bottom center;
+      filter: drop-shadow(0 5px 0 rgba(36, 28, 21, 0.55));
+      z-index: 6;
+      display: none;
+    }
+
+    .p01-cat-rig.has-sprite .p01-cat-sprite { display: block; }
+    .p01-cat-rig.has-sprite .p01-head,
+    .p01-cat-rig.has-sprite .p01-hoodie { display: none; }
+
+    .p01-hoodie {
+      position: absolute;
+      bottom: 0;
+      left: 16px;
+      right: 16px;
+      height: 86px;
+      background: var(--math-green);
+      border: 2.5px solid var(--ink);
+      border-radius: 36px 36px 12px 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .p01-head {
+      position: absolute;
+      bottom: 68px;
+      left: 24px;
+      width: 106px;
+      height: 88px;
+      background: #E8964A;
+      border: 2.5px solid var(--ink);
+      border-radius: 44px 44px 36px 36px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .p01-ear {
+      position: absolute;
+      top: -16px;
+      width: 28px;
+      height: 30px;
+      background: #E8964A;
+      border: 2.5px solid var(--ink);
+      border-radius: 8px 18px 4px 4px;
+    }
+    .p01-ear.left { left: 8px; transform: rotate(-16deg); }
+    .p01-ear.right { right: 8px; transform: rotate(16deg) scaleX(-1); }
+
+    .p01-eyes {
+      position: absolute;
+      top: 30px;
+      left: 20px;
+      right: 20px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .p01-eye {
+      width: 20px;
+      height: 20px;
+      background: var(--cream-paper);
+      border: 2px solid var(--ink);
+      border-radius: 50%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .p01-pupil {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      background: var(--ink);
+      border-radius: 50%;
+      top: 5px;
+      left: 5px;
+      transition: transform 0.25s;
+    }
+
+    .p01-sweat {
+      position: absolute;
+      right: 14px;
+      top: 18px;
+      width: 10px;
+      height: 14px;
+      background: #7CC6FE;
+      border: 2px solid var(--ink);
+      border-radius: 50% 50% 50% 10%;
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 0.25s, transform 0.35s;
+      z-index: 7;
+    }
+    .p01-sweat.show { opacity: 1; transform: translateY(4px); }
+
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
@@ -1432,6 +1667,67 @@
           </button>
           <div id="vnChoiceBox" class="hidden flex flex-col gap-2"></div>
         </div>
+      </div>
+    </div>
+
+    <!-- ==================== МОДАЛКА 11: ПРОЛОГ 0.1 — ТУРНИКЕТ ППЭ ==================== -->
+    <div id="modalPrologue01" class="modal-backdrop">
+      <div class="comic-card w-full max-h-[92%] flex flex-col p-3.5 bg-[#FDF6E7] overflow-hidden">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div class="min-w-0">
+            <p id="p01StepPill" class="text-[10px] font-black uppercase tracking-wider text-[#DF4B3B]">ПРОЛОГ 0.1 • 1/5</p>
+            <h3 class="text-base font-black leading-tight truncate">Турникет и холодные руки</h3>
+          </div>
+          <button onclick="closeModal('modalPrologue01')" class="comic-btn bg-[#F4E6CC] w-7 h-7 flex items-center justify-center text-xs font-black shrink-0">✕</button>
+        </div>
+
+        <div class="p01-stage">
+          <div class="p01-hud-clock">ППЭ • <span id="p01ClockText">09:58</span> • пульс <span id="p01PulseText">118</span></div>
+          <div id="p01Camera" class="p01-camera">
+            <div class="p01-corridor-bg"></div>
+            <div class="p01-corridor-lights"></div>
+
+            <div class="p01-turnstile">
+              <div class="p01-post"><div id="p01LedLeft" class="p01-led"></div></div>
+              <div id="p01Barrier" class="p01-barrier"></div>
+              <div class="p01-post"><div id="p01LedRight" class="p01-led"></div></div>
+            </div>
+
+            <div id="p01CatRig" class="p01-cat-rig">
+              <img id="p01CatSprite" class="p01-cat-sprite" src="./cat_idle.png?v=6" alt="Кот" />
+              <div id="p01Sweat" class="p01-sweat"></div>
+              <div class="p01-head">
+                <div class="p01-ear left"></div>
+                <div class="p01-ear right"></div>
+                <div class="p01-eyes">
+                  <div class="p01-eye"><div class="p01-pupil" id="p01PupilL"></div></div>
+                  <div class="p01-eye"><div class="p01-pupil" id="p01PupilR"></div></div>
+                </div>
+              </div>
+              <div class="p01-hoodie"></div>
+            </div>
+          </div>
+          <div class="p01-vignette"></div>
+        </div>
+
+        <div class="comic-card-alt p-2.5 mb-2 flex flex-col gap-1.5">
+          <span id="p01Speaker" class="inline-block w-fit px-2 py-0.5 rounded-lg bg-[#F5A623] border-[1.5px] border-[#241C15] text-[10px] font-black">Кот (напарник)</span>
+          <p id="p01LineText" class="text-[13px] font-extrabold leading-snug text-[#241C15] min-h-[38px]"></p>
+          <p id="p01SpoilerText" class="text-[11px] font-black text-[#DF4B3B] min-h-[15px]"></p>
+        </div>
+
+        <div id="p01TaskBox" class="hidden comic-card-alt p-2.5 mb-2 bg-[#FFFDF8]">
+          <p class="text-[11px] font-black text-[#225D49] mb-1">Разминка перед входом (выровнять пульс):</p>
+          <p class="text-xs font-extrabold mb-2">В равнобедренном △ABC (AC — основание) ∠B = 76°. Чему равен ∠A?</p>
+          <div class="flex gap-2">
+            <input id="p01AnsInput" type="number" inputmode="numeric" placeholder="Градусы" onkeydown="if(event.key==='Enter') checkP01Warmup()" class="flex-1 bg-[#FDF6E7] border-2 border-[#241C15] rounded-xl px-3 py-1.5 text-sm font-black outline-none" />
+            <button onclick="checkP01Warmup()" class="comic-btn px-3.5 py-1.5 text-xs font-black bg-[#F5A623] text-[#241C15]">Проверить</button>
+          </div>
+        </div>
+
+        <button id="p01NextBtn" onclick="nextP01Beat()" class="comic-btn w-full py-2.5 text-xs font-black bg-[#225D49] text-[#FDF6E7]">
+          Дальше →
+        </button>
       </div>
     </div>
 
@@ -2947,6 +3243,17 @@
     // ==================== 9.5 СЮЖЕТ: «ПЕТЛЯ 29 МАЯ» ====================
     const STORY_CHAPTERS = [
       {
+        id: "ch0_1",
+        num: "0.1",
+        needSolved: 0,
+        tag: "ПРОЛОГ 0.1 • 30 МАЯ, 09:58",
+        title: "Турникет и холодные руки",
+        isInteractiveScene: true,
+        spoilers: [],
+        lines: [],
+        choices: []
+      },
+      {
         id: "ch1",
         num: 1,
         needSolved: 0,
@@ -3322,6 +3629,10 @@
     }
 
     function openStoryChapter(chId) {
+      if (chId === "ch0_1") {
+        openPrologue01();
+        return;
+      }
       const ch = STORY_CHAPTERS.find((c) => c.id === chId);
       if (!ch) return;
       activeVnChapter = ch;
@@ -3413,6 +3724,157 @@
     function finishStoryModal(shouldOpenTutor) {
       closeModal("modalStory");
       if (shouldOpenTutor) openModal("modalTutor");
+    }
+
+    // ==================== 9.6 ПРОЛОГ 0.1 (ИНТЕРАКТИВНАЯ СЦЕНА У ТУРНИКЕТА) ====================
+    const PROLOGUE_01_BEATS = [
+      {
+        clock: "09:58", pulse: 118, speaker: "Кот (напарник)",
+        text: "Турникет ППЭ впереди. Паспорт проверили, но руки ледяные.",
+        cam: "zoom-in", led: "", barrier: "", sweat: false, shake: false, emo: "idle",
+        spoiler: "Спойлер: в бланке №1 уже дрогнула первая клетка..."
+      },
+      {
+        clock: "09:59", pulse: 134, speaker: "Лис (в чате)",
+        text: "«Не торопись на №1–3, проверь знаки. Если сорвёшься — потом не догонишь.»",
+        cam: "zoom-deep panic-tint", led: "red", barrier: "locked", sweat: true, shake: true, emo: "upset",
+        spoiler: "Спойлер: датчик сканера мигнул красным — пульс выше нормы."
+      },
+      {
+        clock: "09:59", pulse: 141, speaker: "Кот (напарник)",
+        text: "Соберись! Одна быстрая задача на внимание — и пройдём рамку.",
+        cam: "zoom-deep panic-tint", led: "red", barrier: "locked", sweat: true, shake: false, emo: "upset",
+        task: true,
+        spoiler: "Подсказка: углы при основании равны, (180° − 76°) / 2."
+      },
+      {
+        clock: "10:00", pulse: 102, speaker: "Кот (напарник)",
+        text: "Есть! Дыхание ровное, створки открыты. Заходим в аудиторию.",
+        cam: "zoom-in", led: "green", barrier: "open", sweat: false, shake: false, emo: "happy",
+        spoiler: "Но в аудитории всё пойдёт не по плану... и ты окажешься в комнате 29 мая."
+      },
+      {
+        clock: "10:00", pulse: 98, speaker: "Система",
+        text: "Пролог 0.1 пройден! Пора вернуться в комнату 29 мая и разобраться с застывшим будильником.",
+        cam: "", led: "green", barrier: "open", sweat: false, shake: false, emo: "idle",
+        spoiler: "Открыта Глава 1: «Застывший будильник»."
+      }
+    ];
+
+    let p01Step = 0;
+    let p01WarmupSolved = false;
+
+    function initP01CatSprite() {
+      const img = document.getElementById("p01CatSprite");
+      const rig = document.getElementById("p01CatRig");
+      if (!img || !rig) return;
+      img.onload = () => rig.classList.add("has-sprite");
+      img.onerror = () => rig.classList.remove("has-sprite");
+      if (img.complete && img.naturalWidth > 0) rig.classList.add("has-sprite");
+    }
+
+    function openPrologue01() {
+      p01Step = 0;
+      p01WarmupSolved = false;
+      const inp = document.getElementById("p01AnsInput");
+      if (inp) inp.value = "";
+      openModal("modalPrologue01");
+      applyP01Beat();
+    }
+
+    function applyP01Beat() {
+      const b = PROLOGUE_01_BEATS[p01Step];
+      if (!b) return;
+
+      document.getElementById("p01StepPill").textContent = `ПРОЛОГ 0.1 • ${p01Step + 1}/${PROLOGUE_01_BEATS.length}`;
+      document.getElementById("p01ClockText").textContent = b.clock;
+      document.getElementById("p01PulseText").textContent = b.pulse;
+      document.getElementById("p01Speaker").textContent = b.speaker;
+      document.getElementById("p01LineText").textContent = b.text;
+      document.getElementById("p01SpoilerText").textContent = b.spoiler || "";
+
+      const sprite = document.getElementById("p01CatSprite");
+      if (sprite && b.emo) {
+        sprite.src = `./cat_${b.emo}.png?v=6`;
+      }
+
+      const cam = document.getElementById("p01Camera");
+      cam.className = `p01-camera ${b.cam || ""}`;
+      if (b.shake) {
+        cam.classList.add("shake-hit");
+        SFX.vineBoom();
+        haptic("error");
+      } else if (b.led === "green") {
+        SFX.correct();
+      } else {
+        SFX.watchTick();
+      }
+
+      document.getElementById("p01LedLeft").className = `p01-led ${b.led || ""}`;
+      document.getElementById("p01LedRight").className = `p01-led ${b.led || ""}`;
+      document.getElementById("p01Barrier").className = `p01-barrier ${b.barrier || ""}`;
+      document.getElementById("p01Sweat").classList.toggle("show", Boolean(b.sweat));
+
+      const px = b.sweat ? "8px" : "5px";
+      document.getElementById("p01PupilL").style.transform = `translate(${px}, 2px)`;
+      document.getElementById("p01PupilR").style.transform = `translate(${px}, 2px)`;
+
+      const taskBox = document.getElementById("p01TaskBox");
+      const nextBtn = document.getElementById("p01NextBtn");
+      if (b.task) {
+        taskBox.classList.remove("hidden");
+        nextBtn.textContent = "Пропустить разминку →";
+      } else {
+        taskBox.classList.add("hidden");
+        if (p01Step === PROLOGUE_01_BEATS.length - 1) {
+          completePrologue01();
+          nextBtn.textContent = !state.storyRead.includes("ch1") ? "Перейти к Главе 1 →" : "Вернуться в комнату →";
+        } else {
+          nextBtn.textContent = "Дальше →";
+        }
+      }
+    }
+
+    function checkP01Warmup() {
+      const raw = (document.getElementById("p01AnsInput").value || "").trim();
+      if (Number(raw) === 52) {
+        haptic("success");
+        SFX.correct();
+        p01WarmupSolved = true;
+        p01Step = 3;
+        applyP01Beat();
+      } else {
+        haptic("error");
+        SFX.wrong();
+        document.getElementById("p01SpoilerText").textContent = "Мимо! В равнобедренном треугольнике ∠A = (180 − 76) / 2 = 52.";
+      }
+    }
+
+    function completePrologue01() {
+      if (!state.storyRead.includes("ch0_1")) {
+        state.storyRead.push("ch0_1");
+        if (p01WarmupSolved) {
+          state.walletRub += 10;
+          spawnFloatText("+10 ₽", "#225D49");
+          spawnConfetti();
+        }
+        saveState();
+        renderHUD();
+        updateStudyStoryStrip();
+        renderStoryChaptersList();
+      }
+    }
+
+    function nextP01Beat() {
+      if (p01Step < PROLOGUE_01_BEATS.length - 1) {
+        p01Step++;
+        applyP01Beat();
+      } else {
+        closeModal("modalPrologue01");
+        if (!state.storyRead.includes("ch1")) {
+          openStoryChapter("ch1");
+        }
+      }
     }
 
     // ==================== 10. КОШЕЛЁК, БУДИЛЬНИК, ПРОФИЛЬ, ШПАРГАЛКА, ИИ ====================
@@ -3703,6 +4165,7 @@
 
     document.addEventListener("DOMContentLoaded", () => {
       initRoomFallback();
+      initP01CatSprite();
       updateSoundIcons();
       renderHUD();
       loadTasksDatabase();
