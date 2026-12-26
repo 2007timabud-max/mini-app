@@ -165,6 +165,11 @@
       will-change: transform, filter;
     }
 
+    .room-camera.push-in {
+      transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: scale(1.04);
+    }
+
     .room-camera.zooming {
       filter: blur(2.5px) brightness(1.05);
     }
@@ -184,33 +189,49 @@
       position: absolute;
       inset: 0;
       z-index: 38;
-      background: #161E29;
+      background: transparent;
       display: none;
       align-items: center;
       justify-content: center;
       overflow: hidden;
       cursor: pointer;
       opacity: 0;
-      transition: opacity 0.24s ease;
+      transition: opacity 0.12s ease;
     }
 
     #transitionLayer.active {
       display: flex;
+      opacity: 0;
+    }
+
+    #transitionLayer.visible {
       opacity: 1;
     }
 
     #transitionLayer.fading-out {
       opacity: 0;
+      transition: opacity 0.22s ease;
     }
 
-    /* Скрываем водяной знак PixVerse в правом верхнем углу */
-    #transitionVideo {
+    /* Скрываем водяной знак PixVerse в правом верхнем углу + маскировка 480p */
+    .trans-video-el {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
       transform: scale(1.07);
       transform-origin: center;
+      filter: contrast(1.06) saturate(1.06);
       pointer-events: none;
+    }
+
+    .trans-vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(18, 26, 38, 0) 52%, rgba(18, 26, 38, 0.46) 100%);
+      pointer-events: none;
+      z-index: 2;
     }
 
     #transitionKeyframe {
@@ -688,11 +709,15 @@
 
     <!-- ==================== СЛОЙ КИНОПЕРЕХОДА (MP4 / JPG) ==================== -->
     <div id="transitionLayer" onclick="skipTransition()">
-      <video id="transitionVideo" class="hidden" playsinline webkit-playsinline muted preload="auto"></video>
+      <div id="transitionVideoHost" class="absolute inset-0 overflow-hidden hidden"></div>
       <img id="transitionKeyframe" class="hidden" alt="Переход" />
+      <div class="trans-vignette"></div>
       <div id="transitionCaption" class="trans-caption hidden">Бро, ты серьёзно?</div>
       <span class="trans-skip-hint">Тапни, чтобы пропустить</span>
     </div>
+
+    <!-- Скрытый пул преддекодированных видео (0 мс задержки) -->
+    <div id="videoPreloadPool" class="hidden" aria-hidden="true"></div>
 
     <!-- ==================== МОДАЛКА 1: ФОРЗАЦ ТЕТРАДИ (ОГЛАВЛЕНИЕ) ==================== -->
     <div id="modalCover" class="modal-backdrop" onclick="closeOnBackdrop(event, 'modalCover')">
@@ -1136,17 +1161,17 @@
         playTone(70, 0.55, "triangle", 0.16, 0.02, 28);
         playNoiseBurst(0.08, 220, 0.09, 0);
       },
-      penClick() {
-        playTone(950, 0.03, "triangle", 0.04, 0);
-      },
       correct() {
-        playTone(523.25, 0.12, "triangle", 0.08, 0);
-        playTone(659.25, 0.14, "triangle", 0.08, 0.08);
-        playTone(783.99, 0.25, "triangle", 0.08, 0.16);
+        playTone(523.25, 0.14, "triangle", 0.08, 0);
+        playTone(659.25, 0.14, "triangle", 0.08, 0.09);
+        playTone(783.99, 0.22, "triangle", 0.09, 0.18);
       },
       stamp() {
-        playTone(130, 0.12, "sine", 0.14, 0, 55);
-        playNoiseBurst(0.07, 600, 0.08, 0);
+        playTone(140, 0.12, "square", 0.07, 0, 55);
+        playNoiseBurst(0.07, 450, 0.08, 0);
+      },
+      penClick() {
+        playTone(920, 0.035, "triangle", 0.04, 0, 420);
       }
     };
 
@@ -1155,14 +1180,14 @@
       document.getElementById("iconSoundOn").classList.toggle("hidden", !soundOn);
       document.getElementById("iconSoundOff").classList.toggle("hidden", soundOn);
       if (soundOn) SFX.penClick();
+      showToast(soundOn ? "Звук включён" : "Звук выключен");
     }
 
-    // ==================== 3. БЕСШОВНЫЙ ДВИЖОК ВИДЕО-ПЕРЕХОДОВ (3 УРОВНЯ) ====================
-    // Карта файлов (MP4 -> Keyframe JPG -> CSS 3D Zoom)
+    // ==================== 3. ДВИЖОК КИНОПЕРЕХОДОВ (MP4 -> JPG -> 3D ZOOM) ====================
     const TRANS_MEDIA = {
       notebook: {
         mp4: { cat: "./trans_notebook.mp4", fox: "./fox_trans_notebook.mp4" },
-        jpg: { cat: "./cat_notebook.jpg", fox: "./cat_notebook.jpg" },
+        jpg: { cat: "./cat_notebook.jpg", fox: "./fox_notebook.jpg" },
         sfx: () => SFX.paperFlip()
       },
       wallet_rich: {
@@ -1172,22 +1197,22 @@
       },
       wallet_empty: {
         mp4: { cat: "./trans_wallet_empty.mp4", fox: "./fox_trans_wallet_empty.mp4" },
-        jpg: { cat: "./cat_wallet_empty.jpg", fox: "./cat_wallet_empty.jpg" },
+        jpg: { cat: "./cat_wallet_empty.jpg", fox: "./fox_wallet_empty.jpg" },
         sfx: () => SFX.walletEmpty()
       },
       watch: {
         mp4: { cat: "./trans_watch.mp4", fox: "./fox_trans_watch.mp4" },
-        jpg: { cat: "./cat_watch.jpg", fox: "./cat_watch.jpg" },
+        jpg: { cat: "./cat_watch.jpg", fox: "./fox_watch.jpg" },
         sfx: () => SFX.watchTick()
       },
       bruh: {
         mp4: { cat: "./trans_bruh.mp4", fox: "./fox_trans_bruh.mp4" },
-        jpg: { cat: "./cat_bruh.jpg", fox: "./cat_bruh.jpg" },
+        jpg: { cat: "./cat_bruh.jpg", fox: "./fox_bruh.jpg" },
         sfx: () => SFX.vineBoom()
       }
     };
 
-    const probedMp4 = {};
+    const videoPool = {};
     const probedJpg = {};
     let activeTransCancel = null;
 
@@ -1195,30 +1220,53 @@
       return state.subject === "eng" ? "fox" : "cat";
     }
 
-    // Тихо проверяем наличие .mp4 и .jpg в корне репозитория
+    // Предзагрузка MP4 в оперативку (Blob URL + декодированный первый кадр) и проверка JPG
     async function probeAssets() {
       const mp4List = [];
-      const checkUrl = async (url) => {
+      const poolContainer = document.getElementById("videoPreloadPool");
+
+      const preloadMp4 = async (key, ch, url) => {
+        try {
+          const res = await fetch(url);
+          if (!res.ok) return;
+          const blob = await res.blob();
+          const objUrl = URL.createObjectURL(blob);
+
+          const v = document.createElement("video");
+          v.className = "trans-video-el";
+          v.muted = true;
+          v.playsInline = true;
+          v.setAttribute("playsinline", "");
+          v.setAttribute("webkit-playsinline", "");
+          v.preload = "auto";
+          v.src = objUrl;
+          poolContainer.appendChild(v);
+          v.load();
+
+          // Прогреваем первый кадр в памяти, чтобы старт был за 0 мс
+          v.addEventListener("loadeddata", () => {
+            v.currentTime = 0;
+          }, { once: true });
+
+          videoPool[`${key}_${ch}`] = v;
+          mp4List.push(url.replace("./", ""));
+        } catch (e) {}
+      };
+
+      const checkJpg = async (key, ch, url) => {
         try {
           const res = await fetch(url, { method: "HEAD" });
-          return res.ok;
+          probedJpg[`${key}_${ch}`] = res.ok;
         } catch (e) {
-          return false;
+          probedJpg[`${key}_${ch}`] = false;
         }
       };
 
       const promises = [];
       Object.entries(TRANS_MEDIA).forEach(([key, cfg]) => {
         ["cat", "fox"].forEach((ch) => {
-          const mUrl = cfg.mp4[ch];
-          promises.push(checkUrl(mUrl).then((ok) => {
-            probedMp4[`${key}_${ch}`] = ok;
-            if (ok) mp4List.push(mUrl.replace("./", ""));
-          }));
-          const jUrl = cfg.jpg[ch];
-          promises.push(checkUrl(jUrl).then((ok) => {
-            probedJpg[`${key}_${ch}`] = ok;
-          }));
+          promises.push(preloadMp4(key, ch, cfg.mp4[ch]));
+          promises.push(checkJpg(key, ch, cfg.jpg[ch]));
         });
       });
 
@@ -1226,7 +1274,7 @@
       const statusEl = document.getElementById("videoProbeStatus");
       if (statusEl) {
         statusEl.textContent = mp4List.length
-          ? `Найдено MP4-переходов: ${mp4List.length} (${mp4List.join(", ")})`
+          ? `В памяти готово MP4: ${mp4List.length} (${mp4List.join(", ")})`
           : "MP4-переходы пока не загружены — работают запасные 3D/JPG-переходы.";
       }
     }
@@ -1236,9 +1284,9 @@
       const cfg = TRANS_MEDIA[type];
       if (!cfg) return { tier: 3 };
 
-      // Tier 1: MP4 (сначала персонаж, потом базовый cat)
-      if (probedMp4[`${type}_${ch}`]) return { tier: 1, url: cfg.mp4[ch] };
-      if (probedMp4[`${type}_cat`]) return { tier: 1, url: cfg.mp4.cat };
+      // Tier 1: Предзагруженный MP4 из оперативки (сначала персонаж, потом базовый cat)
+      if (videoPool[`${type}_${ch}`]) return { tier: 1, videoEl: videoPool[`${type}_${ch}`] };
+      if (videoPool[`${type}_cat`]) return { tier: 1, videoEl: videoPool[`${type}_cat`] };
 
       // Tier 2: Keyframe JPG
       if (probedJpg[`${type}_${ch}`]) return { tier: 2, url: cfg.jpg[ch] };
@@ -1256,9 +1304,11 @@
 
       const resolved = resolveMedia(type);
       const layer = document.getElementById("transitionLayer");
-      const vid = document.getElementById("transitionVideo");
+      const host = document.getElementById("transitionVideoHost");
+      const pool = document.getElementById("videoPreloadPool");
       const img = document.getElementById("transitionKeyframe");
       const cap = document.getElementById("transitionCaption");
+      const cam = document.getElementById("roomCamera");
 
       if (captionText) {
         cap.textContent = captionText;
@@ -1267,62 +1317,88 @@
         cap.classList.add("hidden");
       }
 
+      let activeVideo = null;
       let finished = false;
+
       const finish = () => {
         if (finished) return;
         finished = true;
         activeTransCancel = null;
+        layer.classList.remove("visible");
         layer.classList.add("fading-out");
+        cam.classList.remove("push-in", "zooming");
+        cam.style.transform = "";
         onDone();
+
         setTimeout(() => {
           layer.classList.remove("active", "fading-out");
-          vid.pause();
-          vid.classList.add("hidden");
+          if (activeVideo) {
+            activeVideo.pause();
+            activeVideo.ontimeupdate = null;
+            activeVideo.onended = null;
+            activeVideo.onerror = null;
+            activeVideo.currentTime = 0;
+            pool.appendChild(activeVideo);
+            activeVideo = null;
+          }
+          host.classList.add("hidden");
           img.classList.add("hidden");
           img.classList.remove("kf-animate");
           cap.classList.add("hidden");
-        }, 250);
+        }, 230);
       };
 
       activeTransCancel = finish;
 
-      // TIER 1: MP4 VIDEO
-      if (resolved.tier === 1) {
+      // TIER 1: ZERO-LATENCY MP4 VIDEO (0ms старт + 120ms кроссфейд и push-in)
+      if (resolved.tier === 1 && resolved.videoEl) {
+        activeVideo = resolved.videoEl;
         img.classList.add("hidden");
-        vid.classList.remove("hidden");
-        vid.src = resolved.url;
-        vid.currentTime = 0;
-        vid.playbackRate = state.transSpeed || 2.1;
+        host.innerHTML = "";
+        host.appendChild(activeVideo);
+        host.classList.remove("hidden");
+
+        // Мгновенный лёгкий наезд камеры на 120мс, чтобы скрыть стык
+        cam.style.transformOrigin = `${originX}% ${originY}%`;
+        cam.classList.add("push-in");
+
+        activeVideo.currentTime = 0;
+        activeVideo.playbackRate = state.transSpeed || 2.1;
+
+        layer.classList.remove("fading-out");
         layer.classList.add("active");
+        requestAnimationFrame(() => {
+          layer.classList.add("visible");
+        });
 
         let crossfadeStarted = false;
-        vid.ontimeupdate = () => {
-          if (!crossfadeStarted && vid.duration && vid.currentTime >= vid.duration - 0.25) {
+        activeVideo.ontimeupdate = () => {
+          if (!crossfadeStarted && activeVideo.duration && activeVideo.currentTime >= activeVideo.duration - 0.22) {
             crossfadeStarted = true;
             finish();
           }
         };
-        vid.onended = finish;
-        vid.onerror = finish;
-        vid.play().catch(finish);
+        activeVideo.onended = finish;
+        activeVideo.onerror = finish;
+        activeVideo.play().catch(finish);
         return;
       }
 
       // TIER 2: KEYFRAME JPG CUT-SCENE (750ms)
       if (resolved.tier === 2) {
-        vid.classList.add("hidden");
+        host.classList.add("hidden");
         img.src = resolved.url;
         img.classList.remove("hidden", "kf-animate");
         void img.offsetWidth;
         img.classList.add("kf-animate");
-        layer.classList.add("active");
+        layer.classList.remove("fading-out");
+        layer.classList.add("active", "visible");
         const timer = setTimeout(finish, captionText ? 1150 : 750);
         activeTransCancel = () => { clearTimeout(timer); finish(); };
         return;
       }
 
       // TIER 3: CSS 3D CAMERA ZOOM (420ms)
-      const cam = document.getElementById("roomCamera");
       cam.style.transformOrigin = `${originX}% ${originY}%`;
       cam.classList.add("zooming");
       cam.style.transform = "scale(2.15)";
