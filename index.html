@@ -630,8 +630,8 @@
           </div>
         </div>
 
-        <!-- Основной арт комнаты -->
-        <img id="roomImage" class="room-media hidden" alt="Комната Компаньона" />
+        <!-- Основной арт комнаты (грузится сразу без ожидания JS) -->
+        <img id="roomImage" src="./room_idle.jpg" class="room-media" alt="Комната Компаньона" />
 
         <!-- Пар из кружек -->
         <div class="steam-wisp" style="left: 36%; top: 37%;"></div>
@@ -2623,20 +2623,24 @@
     // ==================== 10. ИНИЦИАЛИЗАЦИЯ ====================
     (function init() {
       const img = document.getElementById("roomImage");
-      const candidates = ["./room_idle.jpg?v=6", "./room_idle.png", "./room_empty.jpg"];
+      const fallbackBg = document.getElementById("roomFallbackBg");
+      const fallbacks = ["./room_idle.png", "./room_empty.jpg"];
       let idx = 0;
 
-      const tryNextBg = () => {
-        if (idx >= candidates.length) return;
-        img.src = candidates[idx++];
+      const onBgLoaded = () => {
+        img.classList.remove("hidden");
+        fallbackBg.classList.add("hidden");
       };
 
-      img.onload = () => {
-        img.classList.remove("hidden");
-        document.getElementById("roomFallbackBg").classList.add("hidden");
+      img.onload = onBgLoaded;
+      img.onerror = () => {
+        if (idx < fallbacks.length) {
+          img.src = fallbacks[idx++];
+        } else {
+          img.classList.add("hidden");
+        }
       };
-      img.onerror = tryNextBg;
-      tryNextBg();
+      if (img.complete && img.naturalWidth > 0) onBgLoaded();
 
       renderHUD();
       initScratchEvents();
