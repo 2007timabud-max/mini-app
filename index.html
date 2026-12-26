@@ -124,7 +124,6 @@
          0px    2.5px 0 var(--ink);
     }
 
-    /* Аватар персонажа с кропом по лицу */
     .char-avatar {
       width: 26px;
       height: 26px;
@@ -154,7 +153,6 @@
       filter: contrast(1.06) saturate(1.12);
     }
 
-    /* Контейнер камеры для 3D-наезда (Tier 3 Fallback) */
     .room-camera {
       position: absolute;
       inset: 0;
@@ -184,7 +182,7 @@
       pointer-events: none;
     }
 
-    /* ==================== СЛОЙ КИНОПЕРЕХОДОВ (MP4 + JPG) ==================== */
+    /* ==================== СЛОЙ КИНОПЕРЕХОДОВ ==================== */
     #transitionLayer {
       position: absolute;
       inset: 0;
@@ -213,7 +211,6 @@
       transition: opacity 0.22s ease;
     }
 
-    /* Скрываем водяной знак PixVerse в правом верхнем углу + маскировка 480p */
     .trans-video-el {
       position: absolute;
       inset: 0;
@@ -352,7 +349,6 @@
       pointer-events: none;
     }
 
-    /* Облачко реплики в комнате */
     .speech-bubble {
       position: absolute;
       max-width: 190px;
@@ -377,7 +373,6 @@
       transform: translateY(0) scale(1);
     }
 
-    /* Пар из кружек */
     .steam-wisp {
       position: absolute;
       width: 10px;
@@ -396,7 +391,7 @@
       100% { transform: translateY(-26px) translateX(5px) scaleX(1.3); opacity: 0; }
     }
 
-    /* Контейнер чертежа / реального скрина ФИПИ на клетках */
+    /* ==================== ЧЕРТЕЖИ И ДОСКА РИСОВАНИЯ ==================== */
     .fipi-img-wrap {
       position: relative;
       display: flex;
@@ -454,7 +449,6 @@
       background: #F5A623;
     }
 
-    /* Полноэкранная интерактивная доска для рисования поверх чертежа */
     .draw-board-stage {
       position: relative;
       flex: 1;
@@ -493,13 +487,12 @@
     }
 
     .draw-tool-active {
-      ring: 2px;
       outline: 2.5px solid #F5A623;
       outline-offset: 2px;
       transform: scale(1.1);
     }
 
-    /* Клетчатый лист тетради и красные поля */
+    /* ==================== ТЕТРАДЬ И БЛАНК ==================== */
     .notebook-sheet {
       position: relative;
       background-color: #FFFDF8;
@@ -523,7 +516,6 @@
       z-index: 1;
     }
 
-    /* Клеточки Бланка ответов №1 */
     .blank-cells {
       display: flex;
       gap: 3px;
@@ -566,7 +558,6 @@
       color: var(--ink);
     }
 
-    /* Штамп ЗАЧЁТ! */
     .stamp-badge {
       position: absolute;
       top: 50%;
@@ -597,7 +588,6 @@
       100% { transform: translate(-50%, -50%) rotate(-12deg) scale(1); opacity: 1; }
     }
 
-    /* Анимация моли в пустом кошельке */
     .moth-fly {
       position: absolute;
       font-size: 28px;
@@ -613,7 +603,6 @@
       100% { transform: translate(15px, -95px) rotate(8deg); opacity: 0; }
     }
 
-    /* Модалки */
     .modal-backdrop {
       position: absolute;
       inset: 0;
@@ -641,7 +630,7 @@
       border-color: var(--ink);
     }
 
-    /* ==================== НОВЫЕ ИГРОВЫЕ ФИШКИ (FEVER, БЛИЦ, КОНФЕТТИ) ==================== */
+    /* ==================== ИГРОВЫЕ ФИШКИ (FEVER, БЛИЦ, КОНФЕТТИ) ==================== */
     .notebook-sheet.fever-mode {
       border-color: #F5A623;
       box-shadow: 0 0 0 3px #241C15, 0 0 24px rgba(245, 166, 35, 0.85);
@@ -705,7 +694,7 @@
       transition: width 0.4s linear;
     }
 
-    /* ==================== СЮЖЕТ: ПРОЛЕТАЮЩИЕ СПОЙЛЕРЫ И НОВЕЛЛА ==================== */
+    /* ==================== СЮЖЕТ: СПОЙЛЕРЫ И НОВЕЛЛА ==================== */
     .spoiler-banner {
       position: absolute;
       top: 52px;
@@ -797,7 +786,6 @@
       transform: scale(1.06) translateY(-4px);
     }
 
-    /* Скрытие скроллбаров для аккуратности */
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
@@ -815,11 +803,9 @@
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <!-- Режим: Чилл / Токсик / Скучал -->
         <button id="moodBtn" onclick="cycleMood()" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/25 text-[11px] font-black transition">
           Чилл
         </button>
-        <!-- Звук -->
         <button id="soundBtn" onclick="toggleSound()" title="Звук" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/25 flex items-center justify-center transition">
           <svg id="iconSoundOn" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
@@ -831,7 +817,6 @@
             <line x1="17" y1="9" x2="23" y2="15"/>
           </svg>
         </button>
-        <!-- Настройки (Скорость переходов + ИИ) -->
         <button onclick="openModal('modalSettings')" title="Настройки" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/25 flex items-center justify-center transition">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"/>
@@ -843,24 +828,20 @@
 
     <!-- ==================== ЭКРАН 1: КОМНАТА ==================== -->
     <main id="screenRoom" class="room-stage">
-      <!-- Камера комнаты для 3D-зума (Tier 3 Fallback) -->
       <div id="roomCamera" class="room-camera">
-        <!-- Иллюстрированный fallback, если room_idle.jpg не загрузился -->
         <div id="roomFallbackBg" class="room-media flex items-center justify-center bg-gradient-to-b from-[#F4DFC0] via-[#E8C89E] to-[#C88E5B]">
-          <div class="text-center px-6 opacity-70">
-            <p class="comic-title text-lg font-black">Комната загружается...</p>
-            <p class="text-xs font-bold mt-1">Положи <code>room_idle.jpg</code> рядом с <code>index.html</code></p>
+          <div class="text-center px-6 opacity-75">
+            <p class="comic-title text-lg font-black">Комната Компаньона</p>
+            <p class="text-xs font-bold mt-1">Тапни по тетради, будильнику или кошельку</p>
           </div>
         </div>
 
-        <!-- Основной арт комнаты (грузится сразу без ожидания JS) -->
         <img id="roomImage" src="./room_idle.jpg" class="room-media" alt="Комната Компаньона" />
 
-        <!-- Пар из кружек -->
         <div class="steam-wisp" style="left: 36%; top: 37%;"></div>
         <div class="steam-wisp" style="left: 56%; top: 39%; animation-delay: 1.1s;"></div>
 
-        <!-- Кликабельные зоны персонажей (для реплик) -->
+        <!-- Кликабельные зоны персонажей -->
         <div onclick="tapCharacter('cat')" class="hotspot" style="left: 14%; top: 27%; width: 28%; height: 22%;" aria-label="Кот"></div>
         <div onclick="tapCharacter('fox')" class="hotspot" style="left: 54%; top: 27%; width: 28%; height: 28%;" aria-label="Лего-лис"></div>
 
@@ -997,7 +978,7 @@
       </button>
     </nav>
 
-    <!-- ==================== СЛОЙ КИНОПЕРЕХОДОВ И ПУЛ ПРЕДЗАГРУЗКИ ==================== -->
+    <!-- ==================== СЛОЙ КИНОПЕРЕХОДОВ ==================== -->
     <div id="transitionLayer" onclick="skipTransition()">
       <div id="transitionVideoHost" class="hidden absolute inset-0 w-full h-full"></div>
       <img id="transitionKeyframe" class="hidden" alt="" />
@@ -1007,7 +988,7 @@
     </div>
     <div id="videoPreloadPool" class="hidden" aria-hidden="true"></div>
 
-    <!-- ==================== МОДАЛКА 1: ФОРЗАЦ ТЕТРАДИ (РЕЖИМЫ) ==================== -->
+    <!-- ==================== МОДАЛКА 1: ФОРЗАЦ ТЕТРАДИ ==================== -->
     <div id="modalCover" class="modal-backdrop" onclick="closeOnBackdrop(event, 'modalCover')">
       <div class="w-full max-h-[88%] flex flex-col rounded-[22px] border-[3px] border-[#241C15] bg-[#1E5C45] shadow-[5px_5px_0_#241C15] p-3.5 overflow-hidden">
         <div class="flex items-start justify-between gap-2 mb-2.5 text-[#FDF6E7]">
@@ -1018,19 +999,16 @@
           <button onclick="closeModal('modalCover')" class="comic-btn bg-[#FDF6E7] text-[#241C15] w-8 h-8 flex items-center justify-center text-xs font-black shrink-0">✕</button>
         </div>
 
-        <!-- Переключатель: Мой профиль / Все задачи базы -->
         <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#154231] border-2 border-[#241C15] mb-2.5">
           <button id="scopeProfileBtn" onclick="setCoverScope('profile')" class="py-1.5 rounded-lg text-xs font-black bg-[#FDF6E7] text-[#241C15] transition">Мой профиль</button>
           <button id="scopeAllBtn" onclick="setCoverScope('all')" class="py-1.5 rounded-lg text-xs font-black text-[#FDF6E7] transition">Все задачи базы</button>
         </div>
 
-        <!-- Кнопка работы над ошибками (показывается, если есть ошибки) -->
         <button id="btnMistakesBanner" onclick="startMistakesSession()" class="hidden comic-btn w-full py-2 px-3 mb-2 text-xs font-black bg-[#DF4B3B] text-[#FDF6E7] flex items-center justify-between">
           <span>🩹 Работа над ошибками (x2 монеты!)</span>
           <span id="mistakesCountBadge" class="px-2 py-0.5 rounded-lg bg-[#241C15] text-[#F5A623] text-[10px]">0</span>
         </button>
 
-        <!-- 4 режима: Пробник / По номерам / Конструктор / Блиц -->
         <div class="grid grid-cols-2 gap-1.5 mb-2.5">
           <button id="tabProbnik" onclick="setCoverMode('probnik')" class="comic-btn py-1.5 text-xs font-black bg-[#F5A623] text-[#241C15]">📝 Пробник</button>
           <button id="tabBlitz" onclick="setCoverMode('blitz')" class="comic-btn py-1.5 text-xs font-black bg-[#FDF6E7] text-[#241C15]">⚡ Блиц 90с</button>
@@ -1038,10 +1016,8 @@
           <button id="tabBuilder" onclick="setCoverMode('builder')" class="comic-btn py-1.5 text-xs font-black bg-[#FDF6E7] text-[#241C15]">🛠 Конструктор</button>
         </div>
 
-        <!-- Тело форзаца -->
         <div id="coverBody" class="comic-card flex-1 overflow-y-auto no-scrollbar p-3 mb-3"></div>
 
-        <!-- Кнопка запуска -->
         <button onclick="startNotebookSession()" class="comic-btn w-full py-3 text-sm font-black bg-[#F5A623] text-[#241C15]">
           Открыть тетрадь и начать →
         </button>
@@ -1078,7 +1054,7 @@
       </div>
     </div>
 
-    <!-- ==================== МОДАЛКА: ИНТЕРАКТИВНАЯ ДОСКА ДЛЯ РИСОВАНИЯ НА ЧЕРТЕЖЕ ==================== -->
+    <!-- ==================== МОДАЛКА: ДОСКА РИСОВАНИЯ НА ЧЕРТЕЖЕ ==================== -->
     <div id="modalDrawBoard" class="modal-backdrop">
       <div class="comic-card w-full h-[92%] flex flex-col p-3 bg-[#FDF6E7]">
         <div class="flex items-center justify-between gap-2 mb-2 shrink-0">
@@ -1091,22 +1067,20 @@
           </button>
         </div>
 
-        <!-- Инструменты рисования -->
         <div class="flex items-center justify-between gap-1.5 mb-2 shrink-0 flex-wrap">
           <div class="flex items-center gap-1.5">
-            <button id="dbColorBlue" onclick="setDrawBoardTool('pen', '#1A4B8C', 3)" class="w-7 h-7 rounded-full bg-[#1A4B8C] border-2 border-[#241C15] draw-tool-active" title="Синяя ручка"></button>
-            <button id="dbColorRed" onclick="setDrawBoardTool('pen', '#DF4B3B', 3)" class="w-7 h-7 rounded-full bg-[#DF4B3B] border-2 border-[#241C15]" title="Красная ручка"></button>
-            <button id="dbColorGreen" onclick="setDrawBoardTool('pen', '#1E7E4E', 3)" class="w-7 h-7 rounded-full bg-[#1E7E4E] border-2 border-[#241C15]" title="Зелёная ручка"></button>
-            <button id="dbColorMark" onclick="setDrawBoardTool('marker', 'rgba(245, 166, 35, 0.42)', 14)" class="px-2 h-7 rounded-lg bg-[#F5A623]/60 border-2 border-[#241C15] text-[10px] font-black" title="Маркер">Маркер</button>
+            <button id="dbColorBlue" onclick="setDrawBoardTool('pen', '#1A4B8C', 3, 'dbColorBlue')" class="w-7 h-7 rounded-full bg-[#1A4B8C] border-2 border-[#241C15] draw-tool-active" title="Синяя ручка"></button>
+            <button id="dbColorRed" onclick="setDrawBoardTool('pen', '#DF4B3B', 3, 'dbColorRed')" class="w-7 h-7 rounded-full bg-[#DF4B3B] border-2 border-[#241C15]" title="Красная ручка"></button>
+            <button id="dbColorGreen" onclick="setDrawBoardTool('pen', '#1E7E4E', 3, 'dbColorGreen')" class="w-7 h-7 rounded-full bg-[#1E7E4E] border-2 border-[#241C15]" title="Зелёная ручка"></button>
+            <button id="dbColorMark" onclick="setDrawBoardTool('marker', 'rgba(245, 166, 35, 0.42)', 14, 'dbColorMark')" class="px-2 h-7 rounded-lg bg-[#F5A623]/60 border-2 border-[#241C15] text-[10px] font-black" title="Маркер">Маркер</button>
           </div>
           <div class="flex items-center gap-1">
             <button onclick="undoDrawBoard()" class="comic-btn bg-[#FDF6E7] px-2 py-1 text-xs font-black" title="Отменить">↩</button>
-            <button id="dbToolEraser" onclick="setDrawBoardTool('eraser', '#000', 18)" class="comic-btn bg-[#F4E6CC] px-2 py-1 text-[10px] font-black">Ластик</button>
+            <button id="dbToolEraser" onclick="setDrawBoardTool('eraser', '#000', 18, 'dbToolEraser')" class="comic-btn bg-[#F4E6CC] px-2 py-1 text-[10px] font-black">Ластик</button>
             <button onclick="clearDrawBoard()" class="comic-btn bg-[#DF4B3B] text-white px-2 py-1 text-[10px] font-black">Очистить</button>
           </div>
         </div>
 
-        <!-- Холст поверх чертежа -->
         <div id="drawBoardStage" class="draw-board-stage">
           <div id="drawBoardBg" class="draw-board-bg"></div>
           <canvas id="drawBoardCanvas" class="relative z-10 w-full h-full touch-none"></canvas>
@@ -1117,8 +1091,6 @@
     <!-- ==================== МОДАЛКА 2: 3D ТЕТРАДЬ + ЧЕРНОВИК + БЛАНК ==================== -->
     <div id="modalStudy" class="modal-backdrop">
       <div class="w-full h-full max-h-[96%] flex flex-col justify-start">
-
-        <!-- ВЕРХНИЙ ДОК ПЕРСОНАЖА (ФИКСИРОВАН НАД ТЕТРАДКОЙ, НЕ ПЕРЕКРЫВАЕТ ТЕКСТ) -->
         <div class="flex items-end gap-2.5 px-1 mb-2 shrink-0">
           <div class="relative w-16 h-16 rounded-2xl border-[2.5px] border-[#241C15] bg-[#FDF6E7] shadow-[3px_3px_0_#241C15] overflow-hidden shrink-0">
             <img id="studyCharImg" src="./cat_idle.png?v=6" alt="Компаньон" class="w-full h-full object-cover object-[50%_14%]" onerror="this.style.opacity='0.2'" />
@@ -1130,29 +1102,24 @@
           </div>
         </div>
 
-        <!-- ЛИСТ В КЛЕТКУ -->
         <div id="notebookSheetEl" class="notebook-sheet flex-1 flex flex-col overflow-hidden p-3.5 pl-8">
           <div class="notebook-margin-line"></div>
 
-          <!-- Полоса времени для Блиц-режима -->
           <div id="blitzBarWrap" class="hidden relative z-10 blitz-bar-wrap">
             <div id="blitzBarFill" class="blitz-bar-fill" style="width: 100%;"></div>
           </div>
 
-          <!-- Полоска прогресса до следующей главы сюжета -->
           <div id="studyStoryStrip" onclick="onStudyStoryStripClick()" class="relative z-10 story-strip">
             <span id="studyStoryText" class="truncate">🔒 Глава 2: осталось 2 задачи</span>
             <span id="studyStoryAction" class="shrink-0 text-[#F5A623]">🎬</span>
           </div>
 
-          <!-- Штамп ЗАЧЁТ! -->
           <div id="stampBadge" class="stamp-badge">ЗАЧЁТ!</div>
 
-          <!-- Шапка задачи -->
           <div class="relative z-10 flex items-center justify-between gap-2 mb-2">
             <div class="flex items-center gap-1.5 flex-wrap min-w-0">
               <span id="studyCounter" class="px-2 py-0.5 rounded-lg bg-[#241C15] text-[#FDF6E7] text-[11px] font-black">Задача 1/3</span>
-              <span id="studyTopic" class="text-[11px] font-black text-[#225D49] truncate">ЕГЭ • №8 Производная</span>
+              <span id="studyTopic" class="text-[11px] font-black text-[#225D49] truncate">ЕГЭ • №1 Планиметрия</span>
               <span id="studyCombo" class="hidden px-2 py-0.5 rounded-lg bg-[#F5A623] border border-[#241C15] text-[10px] font-black">🔥 x2</span>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
@@ -1161,7 +1128,6 @@
             </div>
           </div>
 
-          <!-- Панель черновика и шпаргалки -->
           <div class="relative z-20 flex items-center justify-between gap-1.5 mb-2 flex-wrap">
             <div class="flex items-center gap-1.5">
               <button id="btnToggleScratch" onclick="toggleScratchpad()" class="comic-btn px-2.5 py-1 text-[11px] font-black bg-[#F4E6CC] text-[#241C15]">
@@ -1179,20 +1145,13 @@
             </div>
           </div>
 
-          <!-- Рабочая область задачи + Canvas черновика поверх -->
           <div id="studyWorkArea" class="relative flex-1 overflow-y-auto no-scrollbar pr-1 mb-2.5">
             <canvas id="scratchCanvas" class="hidden absolute inset-0 z-20 touch-none"></canvas>
-
             <p id="studyQuestionText" class="handwriting text-[22px] leading-[1.2] font-bold text-[#14356B] mb-2.5"></p>
-
-            <!-- Контейнер для SVG-графика или скрина ФИПИ -->
             <div id="studyVisualBox" class="hidden mb-2.5 flex justify-center"></div>
-
-            <!-- Разбор решения -->
             <div id="studySolutionBox" class="hidden p-2.5 rounded-xl bg-[#FDF6E7] border-2 border-[#241C15] text-xs font-extrabold leading-relaxed mb-2"></div>
           </div>
 
-          <!-- БЛАНК ОТВЕТОВ №1 / №2 -->
           <div class="relative z-10 border-t-2 border-dashed border-[#241C15]/30 pt-2">
             <div class="flex items-center justify-between mb-1 gap-1 flex-wrap">
               <span id="blankHeaderLabel" class="text-[10px] font-black uppercase tracking-wider opacity-75">Бланк ответов №1</span>
@@ -1207,12 +1166,9 @@
               </div>
             </div>
 
-            <!-- БЛОК ЧАСТИ 1 (БЛАНК ОТВЕТОВ №1) -->
             <div id="part1Controls">
               <p id="blankFormatHint" class="text-[10px] font-bold opacity-65 mb-1">Целое число или конечная десятичная дробь (запятая в отдельной клетке)</p>
-              <!-- Клеточки бланка -->
               <div id="blankCellsRow" class="blank-cells mb-2" onclick="document.getElementById('answerInput').focus()"></div>
-
               <div class="flex gap-2">
                 <input
                   id="answerInput"
@@ -1232,7 +1188,6 @@
               </div>
             </div>
 
-            <!-- БЛОК ЧАСТИ 2 (БЛАНК ОТВЕТОВ №2 — РАЗВЁРНУТЫЙ ОТВЕТ + КРИТЕРИИ ФИПИ) -->
             <div id="part2Controls" class="hidden">
               <p class="text-[10px] font-bold opacity-75 mb-1.5">Реши на черновике (✏️) или запиши итог а/б/в ниже, затем сверь по критериям ФИПИ:</p>
               <textarea
@@ -1262,7 +1217,6 @@
           <button onclick="closeModal('modalWallet')" class="comic-btn bg-[#F4E6CC] w-8 h-8 flex items-center justify-center text-xs font-black">✕</button>
         </div>
 
-        <!-- Визуал кошелька (Золотой свет или Пустой с молью) -->
         <div id="walletVisualCard" class="relative comic-card-alt p-4 mb-3 flex items-center justify-between overflow-hidden">
           <div>
             <p class="text-[11px] font-extrabold uppercase opacity-75">Накоплено</p>
@@ -1273,7 +1227,6 @@
           <div id="walletGlowIcon" class="w-12 h-12 rounded-2xl bg-[#F5A623] border-2 border-[#241C15] flex items-center justify-center text-xl font-black shadow-[0_0_20px_#F5A623]">₽</div>
         </div>
 
-        <!-- Награды -->
         <div class="flex flex-col gap-2 mb-3">
           <div class="comic-card-alt p-2.5 flex items-center justify-between">
             <div>
@@ -1291,7 +1244,6 @@
           </div>
         </div>
 
-        <!-- Кнопка теста для съёмки роликов TikTok/Reels -->
         <button onclick="toggleTestWalletBalance()" class="comic-btn w-full py-2.5 text-xs font-black bg-[#1C2B3E] text-[#FDF6E7]">
           🎬 Тест для TikTok: переключить 0 ₽ / 640 ₽
         </button>
@@ -1306,7 +1258,6 @@
           <button onclick="closeModal('modalAlarm')" class="comic-btn bg-[#F4E6CC] w-8 h-8 flex items-center justify-center text-xs font-black">✕</button>
         </div>
 
-        <!-- Стилизованный аналоговый + цифровой циферблат -->
         <div class="comic-card-alt p-4 mb-3 flex items-center justify-center gap-5">
           <svg class="w-20 h-20 shrink-0" viewBox="0 0 100 100">
             <circle cx="50" cy="50" r="44" fill="#FDF6E7" stroke="#241C15" stroke-width="5"/>
@@ -1393,7 +1344,7 @@
       </div>
     </div>
 
-    <!-- ==================== МОДАЛКА 7: НАСТРОЙКИ (СКОРОСТЬ + ИИ) ==================== -->
+    <!-- ==================== МОДАЛКА 7: НАСТРОЙКИ ==================== -->
     <div id="modalSettings" class="modal-backdrop" onclick="closeOnBackdrop(event, 'modalSettings')">
       <div class="comic-card w-full p-4">
         <div class="flex items-center justify-between mb-3">
@@ -1438,7 +1389,7 @@
       </div>
     </div>
 
-    <!-- ==================== МОДАЛКА 9: ШПАРГАЛКА С ФОРМУЛАМИ ==================== -->
+    <!-- ==================== МОДАЛКА 9: ШПАРГАЛКА ==================== -->
     <div id="modalFormulas" class="modal-backdrop" onclick="closeOnBackdrop(event, 'modalFormulas')">
       <div class="comic-card w-full max-h-[84%] flex flex-col p-4 overflow-hidden">
         <div class="flex items-center justify-between mb-2.5">
@@ -1452,7 +1403,7 @@
       </div>
     </div>
 
-    <!-- ==================== МОДАЛКА 10: ВИЗУАЛЬНАЯ НОВЕЛЛА (ГЛАВЫ СЮЖЕТА) ==================== -->
+    <!-- ==================== МОДАЛКА 10: ВИЗУАЛЬНАЯ НОВЕЛЛА ==================== -->
     <div id="modalStory" class="modal-backdrop">
       <div class="comic-card w-full max-h-[90%] flex flex-col p-3.5 bg-[#FDF6E7] overflow-hidden">
         <div class="flex items-center justify-between gap-2 mb-2">
@@ -1463,20 +1414,17 @@
           <button onclick="closeModal('modalStory')" class="comic-btn bg-[#F4E6CC] w-7 h-7 flex items-center justify-center text-xs font-black shrink-0">✕</button>
         </div>
 
-        <!-- Сцена с персонажем -->
         <div id="vnStage" class="vn-stage">
           <img src="./room_idle.jpg" class="vn-bg" alt="" onerror="this.style.display='none'" />
           <img id="vnSprite" src="./cat_idle.png?v=6" class="vn-sprite" alt="" onerror="this.style.display='none'" />
           <span id="vnSpeakerBadge" class="absolute left-2.5 bottom-2 z-10 px-2.5 py-0.5 rounded-lg bg-[#F5A623] border-2 border-[#241C15] text-[11px] font-black">Кот</span>
         </div>
 
-        <!-- Диалоговое окно -->
         <div class="comic-card-alt p-3 mb-2.5 min-h-[86px] flex flex-col justify-between">
           <p id="vnLineText" class="text-[13px] font-extrabold leading-snug text-[#241C15]"></p>
-          <p id="vnProgressDots" class="text-[10px] font-black opacity-50 text-right mt-1">1 / 5</p>
+          <p id="vnProgressDots" class="text-[10px] font-black opacity-50 text-right mt-1">1 / 4</p>
         </div>
 
-        <!-- Кнопка "Дальше" или интерактивный выбор -->
         <div id="vnControls" class="flex flex-col gap-2">
           <button id="vnNextBtn" onclick="advanceStoryLine()" class="comic-btn w-full py-2.5 text-xs font-black bg-[#225D49] text-[#FDF6E7]">
             Дальше →
@@ -1517,22 +1465,23 @@
 
     const DEFAULT_STATE = {
       exam: "ЕГЭ Профиль",
-      subject: "math", // math | eng | both
-      mood: "chill",   // chill | toxic | sad
+      subject: "math",
+      mood: "chill",
       streak: 14,
       score: 84,
       walletRub: 640,
       alarmTime: "19:30",
       alarmEnabled: true,
+      soundEnabled: true,
       transSpeed: 2.1,
       aiProvider: "local",
       aiKey: "",
-      mistakes: [],       // ID задач с ошибками
-      solvedIds: [],      // Уникальные решённые ID
-      kimStats: {},       // { "1": { ok: 2, total: 3 } }
+      mistakes: [],
+      solvedIds: [],
+      kimStats: {},
       dailyQuests: { date: "", solved: 0, maxCombo: 0, blitzDone: 0, claimed: [] },
-      storyRead: [],      // Прочитанные ID глав
-      storyChoices: {}    // Сделанные выборы в главах
+      storyRead: [],
+      storyChoices: {}
     };
 
     let state = { ...DEFAULT_STATE };
@@ -1550,7 +1499,594 @@
         state.dailyQuests = { date: todayKey, solved: 0, maxCombo: 0, blitzDone: 0, claimed: [] };
       }
     } catch (e) {}
-// ... existing code ... -->
+
+    function saveState() {
+      try {
+        localStorage.setItem("companion_v3", JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    // ==================== 2. WEB AUDIO API (ASMR / FOLEY SFX) ====================
+    let audioCtx = null;
+    function getAudio() {
+      if (!state.soundEnabled) return null;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      } catch (e) { return null; }
+    }
+
+    function playTone(freq, dur, type = "sine", vol = 0.08, slideTo = null) {
+      const ctx = getAudio();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, ctx.currentTime + dur);
+      gain.gain.setValueAtTime(vol, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + dur);
+    }
+
+    const SFX = {
+      penClick() { playTone(920, 0.04, "triangle", 0.06, 480); },
+      paperFlip() { playTone(320, 0.14, "sawtooth", 0.03, 140); },
+      watchTick() { playTone(1250, 0.03, "square", 0.04, 800); },
+      coins() {
+        playTone(1318, 0.09, "sine", 0.07);
+        setTimeout(() => playTone(1760, 0.14, "sine", 0.07), 70);
+      },
+      moth() { playTone(260, 0.25, "sine", 0.04, 190); },
+      vineBoom() { playTone(120, 0.42, "sawtooth", 0.14, 34); },
+      correct() {
+        playTone(523, 0.09, "triangle", 0.08);
+        setTimeout(() => playTone(659, 0.09, "triangle", 0.08), 70);
+        setTimeout(() => playTone(784, 0.16, "triangle", 0.09), 140);
+      },
+      stamp() { playTone(180, 0.12, "square", 0.08, 70); },
+      wrong() { playTone(240, 0.22, "sawtooth", 0.07, 150); },
+      fever() {
+        [523, 659, 784, 1046].forEach((f, i) => {
+          setTimeout(() => playTone(f, 0.15, "triangle", 0.09), i * 65);
+        });
+      }
+    };
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      saveState();
+      updateSoundIcons();
+      if (state.soundEnabled) SFX.penClick();
+    }
+
+    function updateSoundIcons() {
+      document.getElementById("iconSoundOn").classList.toggle("hidden", !state.soundEnabled);
+      document.getElementById("iconSoundOff").classList.toggle("hidden", state.soundEnabled);
+    }
+
+    // ==================== 3. КИНОПЕРЕХОДЫ (3-УРОВНЕВЫЙ ФОЛЛБЭК + BLOB POOL) ====================
+    const TRANS_MEDIA = {
+      notebook:     { mp4: "trans_notebook.mp4",     kf: "kf_notebook.jpg",     sfx: "paperFlip" },
+      wallet_rich:  { mp4: "trans_wallet_rich.mp4",  kf: "kf_wallet_rich.jpg",  sfx: "coins" },
+      wallet_empty: { mp4: "trans_wallet_empty.mp4", kf: "kf_wallet_empty.jpg", sfx: "moth" },
+      watch:        { mp4: "trans_watch.mp4",        kf: "kf_watch.jpg",        sfx: "watchTick" },
+      bruh:         { mp4: "trans_bruh.mp4",         kf: "kf_bruh.jpg",         sfx: "vineBoom", caption: "Бро, ты серьёзно?.." }
+    };
+
+    const videoPool = {};
+    const keyframeAvail = {};
+    let activeTransCallback = null;
+    let activeTransTimer = null;
+
+    function getAssetPrefix() {
+      return state.subject === "eng" ? "fox_" : "";
+    }
+
+    async function probeAssets() {
+      const foundMp4 = [];
+      const poolHost = document.getElementById("videoPreloadPool");
+      const prefixes = ["", "fox_"];
+
+      for (const pref of prefixes) {
+        for (const key of Object.keys(TRANS_MEDIA)) {
+          const mp4Name = pref + TRANS_MEDIA[key].mp4;
+          const kfName = pref + TRANS_MEDIA[key].kf;
+          const poolKey = pref + key;
+
+          try {
+            const res = await fetch("./" + mp4Name);
+            if (res.ok && (res.headers.get("content-type") || "").includes("video")) {
+              const blob = await res.blob();
+              const url = URL.createObjectURL(blob);
+              const vid = document.createElement("video");
+              vid.src = url;
+              vid.muted = true;
+              vid.playsInline = true;
+              vid.preload = "auto";
+              vid.className = "trans-video-el";
+              poolHost.appendChild(vid);
+              videoPool[poolKey] = vid;
+              foundMp4.push(mp4Name);
+            }
+          } catch (e) {}
+
+          try {
+            const imgRes = await fetch("./" + kfName, { method: "HEAD" });
+            if (imgRes.ok) keyframeAvail[poolKey] = "./" + kfName;
+          } catch (e) {}
+        }
+      }
+
+      const statusEl = document.getElementById("videoProbeStatus");
+      if (statusEl) {
+        statusEl.textContent = foundMp4.length
+          ? `Вшито видео (${foundMp4.length}): ${foundMp4.join(", ")}`
+          : "Видео-переходы не найдены — активен 3D-зум комнаты. Залей trans_notebook.mp4 в корень репозитория.";
+      }
+    }
+
+    function triggerAction(action, cx = 50, cy = 50) {
+      haptic("light");
+      let transKey = action;
+      let targetModal = "modalCover";
+      if (action === "wallet") {
+        transKey = state.walletRub > 0 ? "wallet_rich" : "wallet_empty";
+        targetModal = "modalWallet";
+      } else if (action === "watch") {
+        targetModal = "modalAlarm";
+      } else if (action === "notebook") {
+        targetModal = "modalCover";
+      }
+
+      playCinemaTransition(transKey, cx, cy, () => {
+        if (targetModal === "modalCover") renderCover();
+        if (targetModal === "modalWallet") renderWalletModal();
+        if (targetModal === "modalAlarm") renderAlarmModal();
+        openModal(targetModal);
+      });
+    }
+
+    function playCinemaTransition(key, cx, cy, onDone) {
+      const cfg = TRANS_MEDIA[key] || {};
+      if (cfg.sfx && SFX[cfg.sfx]) SFX[cfg.sfx]();
+
+      const pref = getAssetPrefix();
+      const vid = videoPool[pref + key] || videoPool[key] || null;
+      const kfSrc = keyframeAvail[pref + key] || keyframeAvail[key] || null;
+
+      const cam = document.getElementById("roomCamera");
+      const layer = document.getElementById("transitionLayer");
+      const vidHost = document.getElementById("transitionVideoHost");
+      const kfImg = document.getElementById("transitionKeyframe");
+      const capEl = document.getElementById("transitionCaption");
+
+      activeTransCallback = onDone;
+
+      if (cfg.caption) {
+        capEl.textContent = cfg.caption;
+        capEl.classList.remove("hidden");
+      } else {
+        capEl.classList.add("hidden");
+      }
+
+      // Tier 1: Предзагруженный MP4 из оперативной памяти (0 мс задержка)
+      if (vid) {
+        cam.style.transformOrigin = `${cx}% ${cy}%`;
+        cam.classList.add("push-in");
+        vidHost.innerHTML = "";
+        vidHost.appendChild(vid);
+        vidHost.classList.remove("hidden");
+        kfImg.classList.add("hidden");
+
+        vid.currentTime = 0;
+        vid.playbackRate = state.transSpeed || 2.1;
+        layer.classList.add("active");
+        requestAnimationFrame(() => layer.classList.add("visible"));
+
+        const finish = () => {
+          vid.onended = null;
+          endTransition();
+        };
+        vid.onended = finish;
+        vid.play().catch(finish);
+        activeTransTimer = setTimeout(finish, 4200);
+        return;
+      }
+
+      // Tier 2: Ключевой кадр JPG
+      if (kfSrc) {
+        vidHost.classList.add("hidden");
+        kfImg.src = kfSrc;
+        kfImg.classList.remove("hidden", "kf-animate");
+        void kfImg.offsetWidth;
+        kfImg.classList.add("kf-animate");
+        layer.classList.add("active");
+        requestAnimationFrame(() => layer.classList.add("visible"));
+        activeTransTimer = setTimeout(endTransition, 760);
+        return;
+      }
+
+      // Tier 3: 3D-наезд камеры комнаты
+      cam.style.transformOrigin = `${cx}% ${cy}%`;
+      cam.style.transform = "scale(1.26)";
+      cam.classList.add("zooming");
+      activeTransTimer = setTimeout(() => {
+        cam.style.transform = "";
+        cam.classList.remove("zooming", "push-in");
+        const cb = activeTransCallback;
+        activeTransCallback = null;
+        if (cb) cb();
+      }, 360);
+    }
+
+    function endTransition() {
+      clearTimeout(activeTransTimer);
+      const cam = document.getElementById("roomCamera");
+      const layer = document.getElementById("transitionLayer");
+      const vidHost = document.getElementById("transitionVideoHost");
+      const poolHost = document.getElementById("videoPreloadPool");
+
+      layer.classList.add("fading-out");
+      const cb = activeTransCallback;
+      activeTransCallback = null;
+      if (cb) cb();
+
+      setTimeout(() => {
+        layer.classList.remove("active", "visible", "fading-out");
+        cam.classList.remove("push-in", "zooming");
+        cam.style.transform = "";
+        while (vidHost.firstChild) {
+          const v = vidHost.firstChild;
+          if (v.pause) v.pause();
+          poolHost.appendChild(v);
+        }
+      }, 220);
+    }
+
+    function skipTransition() {
+      if (activeTransCallback) endTransition();
+    }
+
+    // ==================== 4. ЗАГРУЗКА БАЗЫ ЗАДАНИЙ И ВСТРОЕННЫЙ FALLBACK ====================
+    const FALLBACK_TASKS = [
+      {
+        id: "fb_1", exam: "ЕГЭ Профиль", variant: "Вариант 1 (Ященко 2026)", subject: "math", kim: 1, topic: "Планиметрия",
+        text: "В равнобедренном треугольнике ABC с основанием AC провели биссектрису AF. Найдите угол AFC, если угол ABC равен 76°. Ответ дайте в градусах.",
+        svg: "iso_tri_bisector", answer: ["102"],
+        hint: "∠A = ∠C = (180° − 76°)/2 = 52°. Биссектриса делит ∠A пополам ⇒ ∠FAC = 26°.",
+        solution: "В △AFC: ∠AFC = 180° − 26° − 52° = 102°."
+      },
+      {
+        id: "fb_2", exam: "ЕГЭ Профиль", variant: "Вариант 1 (Ященко 2026)", subject: "math", kim: 2, topic: "Векторы",
+        text: "Даны векторы a(−3; 2) и b(−1; −9). Найдите длину вектора 3a − 2b.",
+        answer: ["25"], hint: "3a − 2b = (−7; 24). Длина = √(49 + 576).", solution: "√625 = 25."
+      },
+      {
+        id: "fb_3", exam: "ЕГЭ Профиль", variant: "Вариант 1 (Ященко 2026)", subject: "math", kim: 7, topic: "Выражения",
+        text: "Найдите log_a(a⁴ / b⁵), если log_a(b) = 15.",
+        answer: ["-71"], hint: "4·log_a(a) − 5·log_a(b).", solution: "4 − 75 = −71."
+      },
+      {
+        id: "fb_4", exam: "ЕГЭ", subject: "eng", kim: 19, topic: "Грамматика",
+        text: "When I arrived at the station, the train ___ (ALREADY / LEAVE).",
+        answer: ["had already left", "hadalreadyleft"], hint: "Нужен Past Perfect.", solution: "had already left"
+      }
+    ];
+
+    let allTasks = [...FALLBACK_TASKS];
+    let tasksSourceLabel = "встроенная база";
+
+    async function loadTasksDatabase() {
+      try {
+        const res = await fetch("./tasks.json?v=" + Date.now());
+        if (res.ok) {
+          const data = await res.json();
+          if (data && Array.isArray(data.tasks) && data.tasks.length > 0) {
+            allTasks = data.tasks;
+            tasksSourceLabel = "tasks.json";
+          }
+        }
+      } catch (e) {}
+      updateTasksStatusLine();
+    }
+
+    function updateTasksStatusLine() {
+      const el = document.getElementById("tasksStatusLine");
+      if (el) el.textContent = `Загружено задач: ${allTasks.length} (${tasksSourceLabel})`;
+    }
+
+    // ==================== 5. БИБЛИОТЕКА ВЕКТОРНЫХ ЧЕРТЕЖЕЙ ФИПИ ====================
+    const SVG_DIAGRAMS = {
+      iso_tri_bisector: `<svg viewBox="0 0 240 165" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="120,18 38,145 202,145" stroke="#241C15" stroke-width="2.5" fill="none"/>
+        <line x1="38" y1="145" x2="170" y2="95" stroke="#225D49" stroke-width="2.3"/>
+        <text x="115" y="13" font-size="14" font-weight="800" fill="#241C15">B</text>
+        <text x="22" y="152" font-size="14" font-weight="800" fill="#241C15">A</text>
+        <text x="206" y="152" font-size="14" font-weight="800" fill="#241C15">C</text>
+        <text x="176" y="96" font-size="14" font-weight="800" fill="#225D49">F</text>
+        <path d="M58 137 A22 22 0 0 1 60 145" stroke="#225D49" stroke-width="1.8"/>
+        <path d="M53 128 A22 22 0 0 1 58 137" stroke="#225D49" stroke-width="1.8"/>
+      </svg>`,
+      two_cylinders: `<svg viewBox="0 0 260 155" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="75" cy="48" rx="42" ry="12" stroke="#241C15" stroke-width="2.2"/>
+        <line x1="33" y1="48" x2="33" y2="128" stroke="#241C15" stroke-width="2.2"/>
+        <line x1="117" y1="48" x2="117" y2="128" stroke="#241C15" stroke-width="2.2"/>
+        <path d="M33 128 A42 12 0 0 0 117 128" stroke="#241C15" stroke-width="2.2"/>
+        <path d="M33 128 A42 12 0 0 1 117 128" stroke="#241C15" stroke-width="1.6" stroke-dasharray="4 4"/>
+        <ellipse cx="192" cy="22" rx="22" ry="8" stroke="#225D49" stroke-width="2.2"/>
+        <line x1="170" y1="22" x2="170" y2="132" stroke="#225D49" stroke-width="2.2"/>
+        <line x1="214" y1="22" x2="214" y2="132" stroke="#225D49" stroke-width="2.2"/>
+        <path d="M170 132 A22 8 0 0 0 214 132" stroke="#225D49" stroke-width="2.2"/>
+        <path d="M170 132 A22 8 0 0 1 214 132" stroke="#225D49" stroke-width="1.5" stroke-dasharray="4 4"/>
+      </svg>`,
+      iso_tri_height_ah: `<svg viewBox="0 0 240 165" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="120,18 38,145 202,145" stroke="#241C15" stroke-width="2.5"/>
+        <line x1="38" y1="145" x2="165" y2="88" stroke="#DF4B3B" stroke-width="2.2"/>
+        <text x="115" y="13" font-size="14" font-weight="800" fill="#241C15">B</text>
+        <text x="22" y="152" font-size="14" font-weight="800" fill="#241C15">A</text>
+        <text x="206" y="152" font-size="14" font-weight="800" fill="#241C15">C</text>
+        <text x="171" y="88" font-size="14" font-weight="800" fill="#DF4B3B">H</text>
+      </svg>`,
+      cube_sphere: `<svg viewBox="0 0 220 165" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="48" y="42" width="96" height="96" stroke="#241C15" stroke-width="2.2"/>
+        <rect x="76" y="18" width="96" height="96" stroke="#241C15" stroke-width="1.8" stroke-dasharray="4 4"/>
+        <line x1="48" y1="42" x2="76" y2="18" stroke="#241C15" stroke-width="2.2"/>
+        <line x1="144" y1="42" x2="172" y2="18" stroke="#241C15" stroke-width="2.2"/>
+        <line x1="144" y1="138" x2="172" y2="114" stroke="#241C15" stroke-width="2.2"/>
+        <line x1="48" y1="138" x2="76" y2="114" stroke="#241C15" stroke-width="1.6" stroke-dasharray="4 4"/>
+        <circle cx="110" cy="78" r="46" stroke="#29528F" stroke-width="2.2"/>
+        <ellipse cx="110" cy="78" rx="46" ry="13" stroke="#29528F" stroke-width="1.6" stroke-dasharray="4 4"/>
+      </svg>`,
+      inscribed_quad: `<svg viewBox="0 0 220 165" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="110" cy="82" r="66" stroke="#241C15" stroke-width="2.2"/>
+        <polygon points="75,26 172,62 146,138 50,112" stroke="#225D49" stroke-width="2.4" fill="none"/>
+        <text x="64" y="24" font-size="13" font-weight="800" fill="#241C15">A</text>
+        <text x="176" y="64" font-size="13" font-weight="800" fill="#241C15">B</text>
+        <text x="150" y="150" font-size="13" font-weight="800" fill="#241C15">C</text>
+        <text x="36" y="120" font-size="13" font-weight="800" fill="#241C15">D</text>
+      </svg>`,
+      inscribed_quad_diags: `<svg viewBox="0 0 220 165" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="110" cy="82" r="66" stroke="#241C15" stroke-width="2.2"/>
+        <polygon points="58,42 158,36 168,116 74,138" stroke="#241C15" stroke-width="2.2" fill="none"/>
+        <line x1="58" y1="42" x2="168" y2="116" stroke="#29528F" stroke-width="1.8"/>
+        <line x1="158" y1="36" x2="74" y2="138" stroke="#DF4B3B" stroke-width="1.8"/>
+        <text x="44" y="42" font-size="13" font-weight="800" fill="#241C15">A</text>
+        <text x="162" y="34" font-size="13" font-weight="800" fill="#241C15">B</text>
+        <text x="172" y="124" font-size="13" font-weight="800" fill="#241C15">C</text>
+        <text x="62" y="150" font-size="13" font-weight="800" fill="#241C15">D</text>
+      </svg>`,
+      parallelepiped_abcda1b1c1d1: `<svg viewBox="0 0 240 165" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="44" y="54" width="116" height="86" stroke="#241C15" stroke-width="2.2"/>
+        <polygon points="44,54 84,22 200,22 160,54" stroke="#241C15" stroke-width="2.2"/>
+        <line x1="200" y1="22" x2="200" y2="108" stroke="#241C15" stroke-width="2.2"/>
+        <line x1="160" y1="140" x2="200" y2="108" stroke="#241C15" stroke-width="2.2"/>
+        <line x1="84" y1="22" x2="84" y2="108" stroke="#241C15" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <line x1="44" y1="140" x2="84" y2="108" stroke="#241C15" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <line x1="84" y1="108" x2="200" y2="108" stroke="#241C15" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <text x="32" y="148" font-size="12" font-weight="800" fill="#241C15">A</text>
+        <text x="162" y="152" font-size="12" font-weight="800" fill="#241C15">B</text>
+        <text x="204" y="112" font-size="12" font-weight="800" fill="#241C15">C</text>
+        <text x="30" y="54" font-size="12" font-weight="800" fill="#241C15">A₁</text>
+        <text x="162" y="58" font-size="12" font-weight="800" fill="#241C15">B₁</text>
+        <text x="204" y="24" font-size="12" font-weight="800" fill="#241C15">C₁</text>
+      </svg>`,
+      trapezoid_midline_diag: `<svg viewBox="0 0 240 155" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="74,28 166,28 208,132 32,132" stroke="#241C15" stroke-width="2.4"/>
+        <line x1="53" y1="80" x2="187" y2="80" stroke="#225D49" stroke-width="2.2"/>
+        <line x1="32" y1="132" x2="166" y2="28" stroke="#DF4B3B" stroke-width="2"/>
+      </svg>`,
+      cylinder_cone: `<svg viewBox="0 0 220 165" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="110" cy="30" rx="54" ry="14" stroke="#241C15" stroke-width="2.2"/>
+        <line x1="56" y1="30" x2="56" y2="132" stroke="#241C15" stroke-width="2.2"/>
+        <line x1="164" y1="30" x2="164" y2="132" stroke="#241C15" stroke-width="2.2"/>
+        <path d="M56 132 A54 14 0 0 0 164 132" stroke="#241C15" stroke-width="2.2"/>
+        <path d="M56 132 A54 14 0 0 1 164 132" stroke="#241C15" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <line x1="110" y1="30" x2="56" y2="132" stroke="#DF4B3B" stroke-width="2.2"/>
+        <line x1="110" y1="30" x2="164" y2="132" stroke="#DF4B3B" stroke-width="2.2"/>
+      </svg>`,
+      right_tri_ch_cd: `<svg viewBox="0 0 240 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="72,26 28,136 212,136" stroke="#241C15" stroke-width="2.4"/>
+        <line x1="72" y1="26" x2="72" y2="136" stroke="#DF4B3B" stroke-width="2"/>
+        <line x1="72" y1="26" x2="112" y2="136" stroke="#225D49" stroke-width="2"/>
+        <text x="68" y="20" font-size="13" font-weight="800" fill="#241C15">C</text>
+        <text x="16" y="144" font-size="13" font-weight="800" fill="#241C15">A</text>
+        <text x="215" y="144" font-size="13" font-weight="800" fill="#241C15">B</text>
+        <text x="66" y="152" font-size="12" font-weight="800" fill="#DF4B3B">H</text>
+        <text x="108" y="152" font-size="12" font-weight="800" fill="#225D49">D</text>
+      </svg>`,
+      sphere_great_circle: `<svg viewBox="0 0 220 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="110" cy="80" r="64" stroke="#241C15" stroke-width="2.4"/>
+        <ellipse cx="110" cy="80" rx="64" ry="18" stroke="#29528F" stroke-width="2" fill="rgba(41,82,143,0.1)"/>
+        <circle cx="110" cy="80" r="3" fill="#241C15"/>
+      </svg>`,
+      hex_prism: `<svg viewBox="0 0 220 165" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="75,20 145,20 175,40 145,60 75,60 45,40" stroke="#241C15" stroke-width="2.2"/>
+        <polyline points="45,124 75,144 145,144 175,124" stroke="#241C15" stroke-width="2.2"/>
+        <polyline points="45,124 75,104 145,104 175,124" stroke="#241C15" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <line x1="45" y1="40" x2="45" y2="124" stroke="#241C15" stroke-width="2.2"/>
+        <line x1="75" y1="60" x2="75" y2="144" stroke="#241C15" stroke-width="2.2"/>
+        <line x1="145" y1="60" x2="145" y2="144" stroke="#241C15" stroke-width="2.2"/>
+        <line x1="175" y1="40" x2="175" y2="124" stroke="#241C15" stroke-width="2.2"/>
+      </svg>`,
+      circle_secants_acb: `<svg viewBox="0 0 250 155" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="88" cy="80" r="58" stroke="#241C15" stroke-width="2.2"/>
+        <line x1="226" y1="36" x2="36" y2="62" stroke="#241C15" stroke-width="2.2"/>
+        <line x1="226" y1="36" x2="76" y2="136" stroke="#241C15" stroke-width="2.2"/>
+        <line x1="76" y1="136" x2="136" y2="48" stroke="#225D49" stroke-width="1.8"/>
+        <text x="230" y="38" font-size="13" font-weight="800" fill="#241C15">C</text>
+        <text x="24" y="64" font-size="13" font-weight="800" fill="#241C15">B</text>
+        <text x="68" y="150" font-size="13" font-weight="800" fill="#241C15">A</text>
+        <text x="134" y="42" font-size="12" font-weight="800" fill="#225D49">D</text>
+        <text x="148" y="96" font-size="12" font-weight="800" fill="#225D49">E</text>
+      </svg>`,
+      cylinder_sphere: `<svg viewBox="0 0 220 165" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="110" cy="26" rx="56" ry="12" stroke="#241C15" stroke-width="2.2"/>
+        <line x1="54" y1="26" x2="54" y2="138" stroke="#241C15" stroke-width="2.2"/>
+        <line x1="166" y1="26" x2="166" y2="138" stroke="#241C15" stroke-width="2.2"/>
+        <path d="M54 138 A56 12 0 0 0 166 138" stroke="#241C15" stroke-width="2.2"/>
+        <circle cx="110" cy="82" r="56" stroke="#29528F" stroke-width="2.2"/>
+        <ellipse cx="110" cy="82" rx="56" ry="14" stroke="#29528F" stroke-width="1.5" stroke-dasharray="4 4"/>
+      </svg>`,
+      tri_midline_de: `<svg viewBox="0 0 240 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="120,20 34,142 206,142" stroke="#241C15" stroke-width="2.4"/>
+        <line x1="77" y1="81" x2="163" y2="81" stroke="#225D49" stroke-width="2.4"/>
+        <text x="115" y="15" font-size="13" font-weight="800" fill="#241C15">C</text>
+        <text x="20" y="148" font-size="13" font-weight="800" fill="#241C15">A</text>
+        <text x="210" y="148" font-size="13" font-weight="800" fill="#241C15">B</text>
+        <text x="62" y="84" font-size="13" font-weight="800" fill="#225D49">D</text>
+        <text x="168" y="84" font-size="13" font-weight="800" fill="#225D49">E</text>
+      </svg>`,
+      cone_section: `<svg viewBox="0 0 220 165" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <line x1="110" y1="18" x2="46" y2="138" stroke="#241C15" stroke-width="2.4"/>
+        <line x1="110" y1="18" x2="174" y2="138" stroke="#241C15" stroke-width="2.4"/>
+        <ellipse cx="110" cy="138" rx="64" ry="14" stroke="#241C15" stroke-width="2.2"/>
+        <ellipse cx="110" cy="78" rx="32" ry="7" stroke="#DF4B3B" stroke-width="2.2" fill="rgba(223,75,59,0.12)"/>
+      </svg>`,
+      trapezoid_inscribed_circle: `<svg viewBox="0 0 240 155" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="72,24 168,24 202,136 38,136" stroke="#241C15" stroke-width="2.4"/>
+        <circle cx="120" cy="80" r="56" stroke="#29528F" stroke-width="2.2"/>
+      </svg>`,
+      parallelepiped_cylinder: `<svg viewBox="0 0 230 165" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="44" y="48" width="110" height="92" stroke="#241C15" stroke-width="2.2"/>
+        <polygon points="44,48 78,20 188,20 154,48" stroke="#241C15" stroke-width="2.2"/>
+        <line x1="188" y1="20" x2="188" y2="112" stroke="#241C15" stroke-width="2.2"/>
+        <line x1="154" y1="140" x2="188" y2="112" stroke="#241C15" stroke-width="2.2"/>
+        <ellipse cx="116" cy="34" rx="46" ry="11" stroke="#225D49" stroke-width="2"/>
+        <ellipse cx="116" cy="126" rx="46" ry="11" stroke="#225D49" stroke-width="1.8" stroke-dasharray="4 4"/>
+        <line x1="70" y1="34" x2="70" y2="126" stroke="#225D49" stroke-width="2"/>
+        <line x1="162" y1="34" x2="162" y2="126" stroke="#225D49" stroke-width="2"/>
+      </svg>`
+    };
+
+    function getGraphSvgFallback(svgKey) {
+      if (SVG_DIAGRAMS[svgKey]) return SVG_DIAGRAMS[svgKey];
+      // Универсальная координатная сетка ФИПИ для графиков №8 и №11
+      const isDeriv = /_8$/.test(svgKey);
+      const label = isDeriv ? "y = f'(x)" : "y = f(x)";
+      const curve = isDeriv
+        ? "M 20 115 C 45 25, 70 25, 90 90 C 110 145, 135 140, 155 60 C 175 15, 200 50, 225 110"
+        : "M 35 135 Q 115 10 210 130";
+      return `<svg viewBox="0 0 250 155" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs><pattern id="g_${svgKey}" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(41,82,143,0.22)" stroke-width="1"/></pattern></defs>
+        <rect width="250" height="155" fill="url(#g_${svgKey})"/>
+        <line x1="12" y1="90" x2="238" y2="90" stroke="#241C15" stroke-width="2"/>
+        <line x1="110" y1="148" x2="110" y2="10" stroke="#241C15" stroke-width="2"/>
+        <path d="${curve}" stroke="#DF4B3B" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+        <text x="122" y="24" font-size="12" font-weight="800" fill="#241C15">${label}</text>
+        <text x="234" y="104" font-size="11" font-weight="800" fill="#241C15">x</text>
+        <text x="116" y="18" font-size="11" font-weight="800" fill="#241C15">y</text>
+      </svg>`;
+    }
+
+    // ==================== 6. ФОРЗАЦ ТЕТРАДИ И ЗАПУСК СЕССИИ ====================
+    let coverScope = "profile";
+    let coverMode = "probnik";
+    let selectedVariant = "random";
+    let selectedKims = new Set();
+    let builderCount = 5;
+    let builderIncludePart2 = false;
+    let builderTimer = false;
+
+    function getFilteredTasks() {
+      if (coverScope === "all") return allTasks;
+      return allTasks.filter((t) => {
+        const subjOk = state.subject === "both" || t.subject === state.subject;
+        if (!subjOk) return false;
+        if (t.subject === "eng") {
+          return state.exam === "ОГЭ" ? t.exam === "ОГЭ" : t.exam === "ЕГЭ";
+        }
+        return t.exam === state.exam;
+      });
+    }
+
+    function setCoverScope(sc) {
+      coverScope = sc;
+      selectedKims.clear();
+      selectedVariant = "random";
+      renderCover();
+    }
+
+    function setCoverMode(m) {
+      coverMode = m;
+      SFX.penClick();
+      renderCover();
+    }
+
+    function selectProbnikVariant(v) {
+      selectedVariant = v;
+      SFX.penClick();
+      renderCover();
+    }
+
+    function toggleKimSelect(kim) {
+      if (selectedKims.has(kim)) selectedKims.delete(kim);
+      else selectedKims.add(kim);
+      SFX.penClick();
+      renderCover();
+    }
+
+    function renderCover() {
+      updateTasksStatusLine();
+      const list = getFilteredTasks();
+
+      // Переключатель области
+      const pBtn = document.getElementById("scopeProfileBtn");
+      const aBtn = document.getElementById("scopeAllBtn");
+      pBtn.className = coverScope === "profile"
+        ? "py-1.5 rounded-lg text-xs font-black bg-[#FDF6E7] text-[#241C15] transition"
+        : "py-1.5 rounded-lg text-xs font-black text-[#FDF6E7] transition";
+      aBtn.className = coverScope === "all"
+        ? "py-1.5 rounded-lg text-xs font-black bg-[#FDF6E7] text-[#241C15] transition"
+        : "py-1.5 rounded-lg text-xs font-black text-[#FDF6E7] transition";
+
+      // Баннер работы над ошибками
+      const errBanner = document.getElementById("btnMistakesBanner");
+      const validMistakes = state.mistakes.filter((id) => allTasks.some((t) => t.id === id));
+      if (validMistakes.length > 0) {
+        errBanner.classList.remove("hidden");
+        document.getElementById("mistakesCountBadge").textContent = validMistakes.length;
+      } else {
+        errBanner.classList.add("hidden");
+      }
+
+      // Вкладки режимов
+      const tabs = {
+        probnik: "tabProbnik",
+        blitz: "tabBlitz",
+        kim: "tabByKim",
+        builder: "tabBuilder"
+      };
+      Object.entries(tabs).forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.className = coverMode === k
+          ? "comic-btn py-1.5 text-xs font-black bg-[#F5A623] text-[#241C15]"
+          : "comic-btn py-1.5 text-xs font-black bg-[#FDF6E7] text-[#241C15]";
+      });
+
+      const body = document.getElementById("coverBody");
+      if (list.length === 0) {
+        body.innerHTML = `<p class="text-xs font-bold text-center py-6 opacity-75">Для этого профиля пока нет задач. Переключи на «Все задачи базы» сверху!</p>`;
+        return;
+      }
+
+      if (coverMode === "blitz") {
+        body.innerHTML = `
+          <div class="text-center py-2">
+            <div class="text-3xl mb-1">⚡🔥</div>
+            <h4 class="text-base font-black text-[#DF4B3B] mb-1">БЛИЦ-СПИДРАН: 90 СЕКУНД</h4>
+            <p class="text-xs font-bold opacity-85 mb-3">Решай задачи первой части на скорость! Каждый верный ответ добавляет <b>+10 секунд</b>, а 3 верных подряд включают <b>FEVER x3</b> к монетам.</p>
+            <div class="comic-card-alt p-2.5 text-left text-[11px] font-extrabold">
+              • Доступно задач в пуле: <b>${list.filter((t) => t.answerType !== "part2").length}</b><br/>
+              • Награда: <b>+25 ₽</b> (в Fever — <b>+75 ₽</b>!)
+            </div>
+          </div>
+        `;
       } else if (coverMode === "probnik") {
         const variants = [...new Set(list.map((t) => t.variant).filter(Boolean))];
         body.innerHTML = `
@@ -1563,7 +2099,7 @@
             ${variants.map((v) => {
               const cnt = list.filter((t) => t.variant === v).length;
               return `
-                <button onclick="selectProbnikVariant('${v}')" class="comic-btn p-2.5 text-left flex items-center justify-between ${selectedVariant === v ? "bg-[#F5A623]" : "bg-[#F4E6CC]"}">
+                <button onclick="selectProbnikVariant('${v.replace(/'/g, "\\'")}')" class="comic-btn p-2.5 text-left flex items-center justify-between ${selectedVariant === v ? "bg-[#F5A623]" : "bg-[#F4E6CC]"}">
                   <span class="text-xs font-black">${v}</span>
                   <span class="text-[10px] font-black px-2 py-0.5 rounded-lg bg-[#FDF6E7] border border-[#241C15]">${cnt} зад.</span>
                 </button>
@@ -1572,29 +2108,824 @@
           </div>
         `;
       } else if (coverMode === "kim") {
-// ... existing code ... -->
+        const byKim = {};
+        list.forEach((t) => {
+          const k = String(t.kim);
+          if (!byKim[k]) byKim[k] = { kim: t.kim, topic: t.topic, subject: t.subject, count: 0 };
+          byKim[k].count++;
+        });
+        const sorted = Object.values(byKim).sort((a, b) => a.kim - b.kim);
+        body.innerHTML = `
+          <p class="text-xs font-bold opacity-80 mb-2">Выбери один или несколько номеров КИМ:</p>
+          <div class="grid grid-cols-2 gap-2">
+            ${sorted.map((item) => {
+              const active = selectedKims.has(item.kim);
+              const av = item.subject === "eng" ? "./fox_idle.png?v=6" : "./cat_idle.png?v=6";
+              return `
+                <button onclick="toggleKimSelect(${item.kim})" class="comic-btn p-2 text-left ${active ? "bg-[#F5A623]" : "bg-[#FDF6E7]"}">
+                  <div class="flex items-center justify-between mb-0.5">
+                    <span class="text-sm font-black">№${item.kim}</span>
+                    <div class="flex items-center gap-1">
+                      <img src="${av}" class="char-avatar !w-5 !h-5" alt="" onerror="this.style.display='none'" />
+                      <span class="text-[10px] font-black opacity-75">${item.count} шт.</span>
+                    </div>
+                  </div>
+                  <p class="text-[10px] font-bold truncate opacity-85">${item.topic}</p>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        `;
+      } else {
+        body.innerHTML = `
+          <p class="text-xs font-bold opacity-80 mb-2">Настрой свою тренировку:</p>
+          <div class="flex flex-col gap-2.5">
+            <div class="comic-card-alt p-2.5">
+              <p class="text-[11px] font-black mb-1.5">Количество задач:</p>
+              <div class="grid grid-cols-4 gap-1.5">
+                ${[3, 5, 10, 15].map((n) => `
+                  <button onclick="builderCount=${n}; renderCover();" class="comic-btn py-1 text-xs font-black ${builderCount === n ? "bg-[#F5A623]" : "bg-[#FDF6E7]"}">${n}</button>
+                `).join("")}
+              </div>
+            </div>
+            <button onclick="builderIncludePart2=!builderIncludePart2; renderCover();" class="comic-btn p-2.5 flex items-center justify-between text-xs font-black bg-[#F4E6CC]">
+              <span>Включить Часть 2 (Бланк №2)</span>
+              <span class="px-2 py-0.5 rounded-lg ${builderIncludePart2 ? "bg-[#225D49] text-white" : "bg-[#FDF6E7]"}">${builderIncludePart2 ? "ДА" : "НЕТ"}</span>
+            </button>
+            <button onclick="builderTimer=!builderTimer; renderCover();" class="comic-btn p-2.5 flex items-center justify-between text-xs font-black bg-[#F4E6CC]">
+              <span>Секундомер экзамена</span>
+              <span class="px-2 py-0.5 rounded-lg ${builderTimer ? "bg-[#225D49] text-white" : "bg-[#FDF6E7]"}">${builderTimer ? "ВКЛ" : "ВЫКЛ"}</span>
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    // ==================== 7. СЕССИЯ РЕШЕНИЯ В ТЕТРАДИ ====================
+    let sessionTasks = [];
+    let sessionIndex = 0;
+    let sessionCombo = 0;
+    let sessionFailsOnTask = 0;
+    let sessionIsBlitz = false;
+    let sessionIsMistakes = false;
+    let sessionResults = [];
+    let sessionTimerSec = 0;
+    let sessionTimerInterval = null;
+    let scratchEnabled = false;
+    let savedDrawings = {}; // { taskId: dataUrl }
+
+    function currentTask() {
+      return sessionTasks[sessionIndex] || null;
+    }
+
+    function shuffleArr(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startMistakesSession() {
+      const list = allTasks.filter((t) => state.mistakes.includes(t.id));
+      if (!list.length) return showToast("Ошибок пока нет!");
+      launchSession(shuffleArr(list), false, false, true);
+    }
+
+    function startNotebookSession() {
+      const list = getFilteredTasks();
+      if (!list.length) return showToast("Нет задач в выбранном фильтре");
+
+      let chosen = [];
+      let useTimer = false;
+      let isBlitz = false;
+
+      if (coverMode === "blitz") {
+        chosen = shuffleArr(list.filter((t) => t.answerType !== "part2")).slice(0, 12);
+        isBlitz = true;
+      } else if (coverMode === "probnik") {
+        useTimer = true;
+        if (selectedVariant !== "random") {
+          chosen = list.filter((t) => t.variant === selectedVariant).sort((a, b) => a.kim - b.kim);
+        } else {
+          const byKim = {};
+          shuffleArr(list).forEach((t) => {
+            if (!byKim[t.kim]) byKim[t.kim] = t;
+          });
+          chosen = Object.values(byKim).sort((a, b) => a.kim - b.kim);
+        }
+      } else if (coverMode === "kim") {
+        if (selectedKims.size === 0) {
+          chosen = shuffleArr(list).slice(0, 6);
+        } else {
+          chosen = shuffleArr(list.filter((t) => selectedKims.has(t.kim)));
+        }
+      } else {
+        const pool = builderIncludePart2 ? list : list.filter((t) => t.answerType !== "part2");
+        chosen = shuffleArr(pool).slice(0, builderCount);
+        useTimer = builderTimer;
+      }
+
+      if (!chosen.length) return showToast("Выбери другой режим или все задачи");
+      launchSession(chosen, isBlitz, useTimer, false);
+    }
+
+    function launchSession(tasks, isBlitz, useTimer, isMistakes) {
+      closeModal("modalCover");
+      sessionTasks = tasks;
+      sessionIndex = 0;
+      sessionCombo = 0;
+      sessionResults = [];
+      sessionIsBlitz = isBlitz;
+      sessionIsMistakes = isMistakes;
+
+      clearInterval(sessionTimerInterval);
+      const timerEl = document.getElementById("studyTimer");
+      const blitzWrap = document.getElementById("blitzBarWrap");
+
+      if (isBlitz) {
+        sessionTimerSec = 90;
+        timerEl.classList.remove("hidden");
+        blitzWrap.classList.remove("hidden");
+        updateBlitzBar();
+        sessionTimerInterval = setInterval(() => {
+          sessionTimerSec--;
+          updateBlitzBar();
+          if (sessionTimerSec <= 10 && sessionTimerSec > 0) SFX.watchTick();
+          if (sessionTimerSec <= 0) {
+            clearInterval(sessionTimerInterval);
+            showToast("⚡ Время Блица вышло!");
+            finishStudySession();
+          }
+        }, 1000);
+      } else if (useTimer) {
+        sessionTimerSec = 0;
+        timerEl.classList.remove("hidden");
+        blitzWrap.classList.add("hidden");
+        updateTimerLabel();
+        sessionTimerInterval = setInterval(() => {
+          sessionTimerSec++;
+          updateTimerLabel();
+        }, 1000);
+      } else {
+        timerEl.classList.add("hidden");
+        blitzWrap.classList.add("hidden");
+      }
+
+      openModal("modalStudy");
+      renderCurrentTask();
+    }
+
+    function updateTimerLabel() {
+      const m = String(Math.floor(sessionTimerSec / 60)).padStart(2, "0");
+      const s = String(sessionTimerSec % 60).padStart(2, "0");
+      document.getElementById("studyTimer").textContent = `${m}:${s}`;
+    }
+
+    function updateBlitzBar() {
+      updateTimerLabel();
+      const pct = Math.max(0, Math.min(100, (sessionTimerSec / 90) * 100));
+      document.getElementById("blitzBarFill").style.width = pct + "%";
+    }
+
+    function closeStudyModal() {
+      clearInterval(sessionTimerInterval);
+      if (scratchEnabled) toggleScratchpad();
+      closeModal("modalStudy");
+    }
+
+    function setStudyEmotion(emo, speech) {
+      const t = currentTask();
+      const who = t && t.subject === "eng" ? "fox" : "cat";
+      document.getElementById("studyCharImg").src = `./${who}_${emo}.png?v=6`;
+      if (speech) document.getElementById("studyCharSpeech").textContent = speech;
+    }
+
+    function renderCurrentTask() {
+      const t = currentTask();
+      if (!t) return finishStudySession();
+
+      sessionFailsOnTask = 0;
+      const isPart2 = t.answerType === "part2";
+      const sheet = document.getElementById("notebookSheetEl");
+      sheet.classList.toggle("fever-mode", sessionCombo >= 3);
+
+      document.getElementById("studyCounter").textContent = `Задача ${sessionIndex + 1}/${sessionTasks.length}`;
+      document.getElementById("studyTopic").textContent = `${t.exam} • №${t.kim} ${t.topic}`;
+      const comboEl = document.getElementById("studyCombo");
+      if (sessionCombo >= 2) {
+        comboEl.classList.remove("hidden");
+        comboEl.textContent = sessionCombo >= 3 ? `🔥 FEVER x3 (${sessionCombo})` : `🔥 x${sessionCombo}`;
+      } else {
+        comboEl.classList.add("hidden");
+      }
+
+      document.getElementById("studyQuestionText").textContent = t.text;
+      document.getElementById("studySolutionBox").classList.add("hidden");
+      document.getElementById("stampBadge").classList.remove("show");
+      clearScratchpad();
+
+      // Визуализация чертежа / графика
+      renderTaskVisual(t);
+
+      // Переключение Бланк №1 / Бланк №2
+      document.getElementById("part1Controls").classList.toggle("hidden", isPart2);
+      document.getElementById("part2Controls").classList.toggle("hidden", !isPart2);
+      document.getElementById("blankHeaderLabel").textContent = isPart2
+        ? `Бланк ответов №2 (до ${t.maxPoints || 2} б.)`
+        : "Бланк ответов №1";
+
       const boosterBtn = document.getElementById("btnBoosterDigit");
       if (boosterBtn) boosterBtn.classList.toggle("hidden", isPart2);
       updateStudyStoryStrip();
 
+      if (isPart2) {
+        document.getElementById("part2Input").value = "";
+        document.getElementById("btnShowCriteria").classList.remove("hidden");
+        document.getElementById("part2GradeBar").classList.add("hidden");
+      } else {
+        const inp = document.getElementById("answerInput");
+        inp.value = "";
+        inp.disabled = false;
+        document.getElementById("btnCheckAnswer").classList.remove("hidden");
+        document.getElementById("btnNextTask").classList.add("hidden");
+
+        const hintEl = document.getElementById("blankFormatHint");
+        if (t.subject === "eng") {
+          hintEl.textContent = "Заглавные латинские буквы БЕЗ пробелов (как в бланке ЕГЭ)";
+        } else if (t.answerType === "match") {
+          hintEl.textContent = "Запиши последовательность цифр без пробелов и запятых";
+        } else if (t.answerType === "multi") {
+          hintEl.textContent = "Запиши номера верных утверждений подряд (порядок не важен)";
+        } else {
+          hintEl.textContent = "Целое число или конечная десятичная дробь (запятая в отдельной клетке)";
+        }
+        syncBlankCells();
+      }
+
       setStudyEmotion("idle", isPart2
-// ... existing code ... -->
-        // Обновляем дейлики и сюжетные спойлеры
+        ? "Вторая часть! Накидай ход решения на черновике, потом сверим по критериям ФИПИ."
+        : (sessionIsBlitz ? "Блиц! Решай быстро, время тикает!" : "Смотри внимательно на условие — я рядом!"));
+    }
+
+    function renderTaskVisual(t) {
+      const box = document.getElementById("studyVisualBox");
+      if (!t.svg && !t.image) {
+        box.classList.add("hidden");
+        box.innerHTML = "";
+        return;
+      }
+      box.classList.remove("hidden");
+      const svgMarkup = getGraphSvgFallback(t.svg || "graph");
+      const overlayImg = savedDrawings[t.id]
+        ? `<img src="${savedDrawings[t.id]}" class="fipi-saved-overlay" alt="Пометки" />`
+        : "";
+
+      box.innerHTML = `
+        <div class="fipi-img-wrap">
+          <div id="visualMediaSlot" class="w-full flex justify-center">${svgMarkup}</div>
+          ${overlayImg}
+          <div onclick="openDrawBoard()" class="fipi-draw-bar">
+            <span>✏️ Рисовать на чертеже</span>
+          </div>
+        </div>
+      `;
+
+      // Если есть реальный PNG-скрин в папке img/, подменяем им векторный чертёж
+      if (t.image) {
+        const testImg = new Image();
+        testImg.onload = () => {
+          const slot = document.getElementById("visualMediaSlot");
+          if (slot && currentTask() && currentTask().id === t.id) {
+            slot.innerHTML = `<img src="./${t.image}" alt="Чертёж задачи" />`;
+          }
+        };
+        testImg.src = "./" + t.image;
+      }
+    }
+
+    function formatBlankValue(raw, t) {
+      if (!t) return raw;
+      if (t.subject === "eng") {
+        return raw.toUpperCase().replace(/[^A-Z0-9]/g, "");
+      }
+      return raw.replace(/\./g, ",").replace(/\s+/g, "").toUpperCase();
+    }
+
+    function syncBlankCells() {
+      const t = currentTask();
+      if (!t || t.answerType === "part2") return;
+      const inp = document.getElementById("answerInput");
+      const formatted = formatBlankValue(inp.value, t);
+      const row = document.getElementById("blankCellsRow");
+
+      if (t.answerType === "match" && Array.isArray(t.matchLabels)) {
+        row.innerHTML = t.matchLabels.map((lbl, i) => {
+          const ch = formatted[i] || "";
+          return `<div class="blank-match-col"><span class="blank-match-label">${lbl}</span><div class="blank-cell ${ch ? "filled" : ""}">${ch}</div></div>`;
+        }).join("");
+        return;
+      }
+
+      const cellCount = Math.max(8, formatted.length + 1);
+      let html = "";
+      for (let i = 0; i < cellCount; i++) {
+        const ch = formatted[i] || "";
+        html += `<div class="blank-cell ${ch ? "filled" : ""}">${ch}</div>`;
+      }
+      row.innerHTML = html;
+    }
+
+    function normalizeAnswer(val, t) {
+      let s = String(val || "").trim().toLowerCase();
+      if (t && t.subject === "eng") {
+        return s.replace(/[^a-z0-9]/g, "");
+      }
+      s = s.replace(/\s+/g, "").replace(/,/g, ".");
+      if (t && t.answerType === "multi") {
+        return s.split("").sort().join("");
+      }
+      return s;
+    }
+
+    function checkStudyAnswer() {
+      const t = currentTask();
+      if (!t) return;
+      const inp = document.getElementById("answerInput");
+      const userVal = inp.value.trim();
+      if (!userVal) return showToast("Сначала впиши ответ!");
+
+      const normUser = normalizeAnswer(userVal, t);
+      const isRight = (t.answer || []).some((a) => normalizeAnswer(a, t) === normUser);
+
+      // Статистика по номеру КИМ
+      const kKey = String(t.kim);
+      if (!state.kimStats[kKey]) state.kimStats[kKey] = { ok: 0, total: 0, topic: t.topic };
+      state.kimStats[kKey].total++;
+
+      if (isRight) {
+        haptic("success");
+        sessionCombo++;
+        state.kimStats[kKey].ok++;
+
+        const isNewSolve = !state.solvedIds.includes(t.id);
+        const prevSolved = state.solvedIds.length;
+        if (isNewSolve) state.solvedIds.push(t.id);
+        state.mistakes = state.mistakes.filter((id) => id !== t.id);
+
+        const baseReward = sessionIsBlitz ? 25 : (sessionIsMistakes ? 40 : 20);
+        const mult = sessionCombo >= 3 ? 3 : 1;
+        const reward = baseReward * mult;
+        state.walletRub += reward;
+        if (state.score < 100 && isNewSolve) state.score = Math.min(100, state.score + 1);
+
+        if (sessionIsBlitz) {
+          sessionTimerSec = Math.min(90, sessionTimerSec + 10);
+          updateBlitzBar();
+        }
+
         state.dailyQuests.solved++;
         if (sessionCombo > state.dailyQuests.maxCombo) state.dailyQuests.maxCombo = sessionCombo;
 
-        const prevSolved = state.solvedIds.length - (state.solvedIds[state.solvedIds.length - 1] === t.id ? 1 : 0);
-        checkStoryTriggerAfterSolve(prevSolved, state.solvedIds.length);
+        saveState();
+        renderHUD();
         updateStudyStoryStrip();
 
+        if (sessionCombo >= 3) {
+          SFX.fever();
+          document.getElementById("notebookSheetEl").classList.add("fever-mode");
+          spawnConfetti();
+        } else {
+          SFX.correct();
+        }
+        setTimeout(() => SFX.stamp(), 140);
+        spawnFloatText(`+${reward} ₽`, sessionCombo >= 3 ? "#F5A623" : "#225D49");
+
+        const stamp = document.getElementById("stampBadge");
+        stamp.classList.remove("show");
+        void stamp.offsetWidth;
+        stamp.classList.add("show");
+
+        checkStoryTriggerAfterSolve(prevSolved, state.solvedIds.length);
+
         sessionResults.push({
-// ... existing code ... -->
+          kim: t.kim, topic: t.topic, got: 1, max: 1, ok: true, userAns: userVal, rightAns: t.answer[0]
+        });
+
+        setStudyEmotion("happy", sessionCombo >= 3
+          ? `🔥 FEVER x3! +${reward} ₽ в копилку, ты машина!`
+          : `Чётко! +${reward} ₽ в Кошелёк дисциплины.`);
+
+        const solBox = document.getElementById("studySolutionBox");
+        solBox.innerHTML = `<span class="text-[#1E7E4E]">✓ Верно (${t.answer[0]})!</span><br/>${t.solution || ""}`;
+        solBox.classList.remove("hidden");
+
+        inp.disabled = true;
+        document.getElementById("btnCheckAnswer").classList.add("hidden");
+        document.getElementById("btnNextTask").classList.remove("hidden");
+
+        if (sessionIsBlitz) {
+          setTimeout(() => nextStudyTask(), 700);
+        }
+      } else {
+        haptic("error");
+        SFX.wrong();
+        sessionCombo = 0;
+        sessionFailsOnTask++;
+        document.getElementById("notebookSheetEl").classList.remove("fever-mode");
+
+        if (!state.mistakes.includes(t.id)) state.mistakes.push(t.id);
+        saveState();
+
+        const sheet = document.getElementById("notebookSheetEl");
+        sheet.classList.remove("shake-hit");
+        void sheet.offsetWidth;
+        sheet.classList.add("shake-hit");
+
+        const triggerBruh = (state.mood === "toxic") || (sessionFailsOnTask >= 2);
+        if (triggerBruh) {
+          playCinemaTransition("bruh", 50, 50, () => {});
+        }
+
+        const toxicMsg = state.mood === "toxic"
+          ? "Бро, ты серьёзно?! Пересчитай нормально, это же база!"
+          : "Чуть-чуть мимо! Нажми «Подсказка» или проверь знаки.";
+        setStudyEmotion("upset", toxicMsg);
+
+        if (sessionFailsOnTask >= 2) {
+          const solBox = document.getElementById("studySolutionBox");
+          solBox.innerHTML = `<span class="text-[#DF4B3B]">✗ Ответ: ${t.answer[0]}</span><br/>${t.solution || ""}`;
+          solBox.classList.remove("hidden");
+          sessionResults.push({
+            kim: t.kim, topic: t.topic, got: 0, max: 1, ok: false, userAns: userVal, rightAns: t.answer[0]
+          });
+          document.getElementById("btnCheckAnswer").classList.add("hidden");
+          document.getElementById("btnNextTask").classList.remove("hidden");
+        }
+      }
+    }
+
+    function revealPart2Criteria() {
+      const t = currentTask();
+      if (!t) return;
+      SFX.paperFlip();
+      const solBox = document.getElementById("studySolutionBox");
+      solBox.innerHTML = `
+        <p class="text-[#225D49] font-black mb-1">Эталонный ответ: ${t.answer[0]}</p>
+        <p class="mb-1.5">${t.solution || ""}</p>
+        <p class="text-[11px] bg-[#F4E6CC] p-2 rounded-lg border border-[#241C15]"><b>Критерии ФИПИ:</b> ${t.criteria || "Оцени полноту обоснования."}</p>
+      `;
+      solBox.classList.remove("hidden");
+      document.getElementById("btnShowCriteria").classList.add("hidden");
+
+      const maxP = t.maxPoints || 2;
+      const btns = document.getElementById("part2GradeBtns");
+      btns.innerHTML = "";
+      for (let p = 0; p <= maxP; p++) {
+        const col = p === maxP ? "bg-[#225D49] text-white" : (p > 0 ? "bg-[#F5A623]" : "bg-[#F4E6CC]");
+        btns.innerHTML += `<button onclick="gradePart2(${p}, ${maxP})" class="comic-btn flex-1 py-2 text-xs font-black ${col}">${p} б.</button>`;
+      }
+      document.getElementById("part2GradeBar").classList.remove("hidden");
+    }
+
+    function gradePart2(pts, maxP) {
+      const t = currentTask();
+      if (!t) return;
+      const prevSolved = state.solvedIds.length;
+      if (pts > 0) {
+        SFX.correct();
+        const reward = pts * 25;
+        state.walletRub += reward;
+        if (!state.solvedIds.includes(t.id)) state.solvedIds.push(t.id);
+        state.dailyQuests.solved++;
+        spawnFloatText(`+${reward} ₽`, "#225D49");
+        checkStoryTriggerAfterSolve(prevSolved, state.solvedIds.length);
+      } else {
+        SFX.penClick();
+        if (!state.mistakes.includes(t.id)) state.mistakes.push(t.id);
+      }
+      saveState();
+      renderHUD();
+      sessionResults.push({
+        kim: t.kim, topic: t.topic, got: pts, max: maxP, ok: pts === maxP,
+        userAns: document.getElementById("part2Input").value || "Развёрнутый", rightAns: t.answer[0]
+      });
+      nextStudyTask();
+    }
+
+    function nextStudyTask() {
+      SFX.paperFlip();
+      sessionIndex++;
+      if (sessionIndex >= sessionTasks.length) {
+        finishStudySession();
+      } else {
+        renderCurrentTask();
+      }
+    }
+
+    // Официальная примерная шкала перевода первичных баллов ЕГЭ Профиль -> 100
+    const EGE_PROF_SCALE = [0, 6, 11, 17, 22, 27, 34, 40, 46, 52, 58, 64, 70, 72, 74, 76, 78, 80, 82, 84, 86, 88, 90, 92, 94, 96, 98, 100];
+
+    function finishStudySession() {
+      clearInterval(sessionTimerInterval);
+      if (sessionIsBlitz) {
+        state.dailyQuests.blitzDone++;
+        saveState();
+      }
+      closeModal("modalStudy");
+
+      const gotSum = sessionResults.reduce((s, r) => s + r.got, 0);
+      const maxSum = sessionResults.reduce((s, r) => s + r.max, 0);
+      const secScore = EGE_PROF_SCALE[Math.min(gotSum, EGE_PROF_SCALE.length - 1)] || Math.round((gotSum / Math.max(1, maxSum)) * 100);
+
+      document.getElementById("resPrimaryVal").textContent = `${gotSum} / ${maxSum}`;
+      document.getElementById("resSecondaryVal").textContent = secScore;
+      document.getElementById("resTableList").innerHTML = sessionResults.map((r) => `
+        <div class="comic-card-alt px-3 py-2 flex items-center justify-between text-xs font-black">
+          <span class="truncate">№${r.kim} • ${r.topic}</span>
+          <span class="${r.ok ? "text-[#1E7E4E]" : "text-[#DF4B3B]"} shrink-0 ml-2">${r.got}/${r.max} б. (${r.rightAns})</span>
+        </div>
+      `).join("") || `<p class="text-xs font-bold text-center py-4 opacity-70">Сессия завершена!</p>`;
+
+      SFX.fever();
+      spawnConfetti();
+      openModal("modalResults");
+    }
+
+    function showLocalHint() {
+      const t = currentTask();
+      if (!t) return;
+      SFX.penClick();
+      setStudyEmotion("idle", "💡 Подсказка: " + (t.hint || "Внимательно проверь формулу и единицы измерения."));
+    }
+
+    function buyFirstDigitBooster() {
+      const t = currentTask();
+      if (!t || !t.answer || !t.answer[0]) return;
+      if (state.walletRub < 30) {
+        SFX.wrong();
+        return showToast("Нужно 30 ₽ в Кошельке!");
+      }
+      state.walletRub -= 30;
+      saveState();
+      renderHUD();
+      SFX.coins();
+      const firstChar = formatBlankValue(t.answer[0], t)[0] || t.answer[0][0];
+      const inp = document.getElementById("answerInput");
+      if (!inp.value) {
+        inp.value = firstChar;
+        syncBlankCells();
+      }
+      setStudyEmotion("happy", `🎯 Бустер сработал! Первый символ ответа: «${firstChar}».`);
+    }
+
+    // ==================== 8. ЧЕРНОВИК В ТЕТРАДИ И ДОСКА РИСОВАНИЯ НА ЧЕРТЕЖЕ ====================
+    let scratchCtx = null;
+    let scratchDrawing = false;
+    let scratchColor = "#1A4B8C";
+    let scratchErasing = false;
+
+    function toggleScratchpad() {
+      scratchEnabled = !scratchEnabled;
+      const canvas = document.getElementById("scratchCanvas");
+      const tools = document.getElementById("scratchTools");
+      const btn = document.getElementById("btnToggleScratch");
+      canvas.classList.toggle("hidden", !scratchEnabled);
+      tools.classList.toggle("hidden", !scratchEnabled);
+      btn.className = scratchEnabled
+        ? "comic-btn px-2.5 py-1 text-[11px] font-black bg-[#F5A623] text-[#241C15]"
+        : "comic-btn px-2.5 py-1 text-[11px] font-black bg-[#F4E6CC] text-[#241C15]";
+
+      if (scratchEnabled) {
+        const area = document.getElementById("studyWorkArea");
+        canvas.width = area.clientWidth;
+        canvas.height = Math.max(area.clientHeight, area.scrollHeight);
+        scratchCtx = canvas.getContext("2d");
+      }
+    }
+
+    function setPenColor(c) { scratchColor = c; scratchErasing = false; }
+    function setPenEraser() { scratchErasing = true; }
+    function clearScratchpad() {
+      const c = document.getElementById("scratchCanvas");
+      if (c && scratchCtx) scratchCtx.clearRect(0, 0, c.width, c.height);
+    }
+
+    function bindCanvasEvents(canvasId, getCfg, onStrokeEnd) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      let drawing = false;
+      let ctx = null;
+
+      const getPos = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const pt = e.touches ? e.touches[0] : e;
+        return { x: pt.clientX - rect.left, y: pt.clientY - rect.top };
+      };
+
+      const start = (e) => {
+        drawing = true;
+        ctx = canvas.getContext("2d");
+        const p = getPos(e);
+        const cfg = getCfg();
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.globalCompositeOperation = cfg.erase ? "destination-out" : "source-over";
+        ctx.strokeStyle = cfg.color;
+        ctx.lineWidth = cfg.size;
+      };
+
+      const move = (e) => {
+        if (!drawing || !ctx) return;
+        e.preventDefault();
+        const p = getPos(e);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      };
+
+      const end = () => {
+        if (!drawing) return;
+        drawing = false;
+        if (onStrokeEnd) onStrokeEnd();
+      };
+
+      canvas.addEventListener("pointerdown", start);
+      canvas.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", end);
+    }
+
+    // Интерактивная доска поверх чертежа
+    let dbTool = { erase: false, color: "#1A4B8C", size: 3 };
+    let dbHistory = [];
+
+    function openDrawBoard() {
+      const t = currentTask();
+      if (!t) return;
+      const bg = document.getElementById("drawBoardBg");
+      const slot = document.getElementById("visualMediaSlot");
+      bg.innerHTML = slot ? slot.innerHTML : getGraphSvgFallback(t.svg || "graph");
+      openModal("modalDrawBoard");
+
+      requestAnimationFrame(() => {
+        const stage = document.getElementById("drawBoardStage");
+        const canvas = document.getElementById("drawBoardCanvas");
+        canvas.width = stage.clientWidth;
+        canvas.height = stage.clientHeight;
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        dbHistory = [];
+        if (savedDrawings[t.id]) {
+          const img = new Image();
+          img.onload = () => {
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            dbHistory.push(canvas.toDataURL());
+          };
+          img.src = savedDrawings[t.id];
+        } else {
+          dbHistory.push(canvas.toDataURL());
+        }
+      });
+    }
+
+    function setDrawBoardTool(mode, color, size, btnId) {
+      dbTool = { erase: mode === "eraser", color, size };
+      ["dbColorBlue", "dbColorRed", "dbColorGreen", "dbColorMark", "dbToolEraser"].forEach((id) => {
+        const b = document.getElementById(id);
+        if (b) b.classList.toggle("draw-tool-active", id === btnId);
+      });
+    }
+
+    function undoDrawBoard() {
+      const canvas = document.getElementById("drawBoardCanvas");
+      if (dbHistory.length <= 1) return clearDrawBoard();
+      dbHistory.pop();
+      const prev = dbHistory[dbHistory.length - 1];
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const img = new Image();
+      img.onload = () => ctx.drawImage(img, 0, 0);
+      img.src = prev;
+    }
+
+    function clearDrawBoard() {
+      const canvas = document.getElementById("drawBoardCanvas");
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      dbHistory = [canvas.toDataURL()];
+    }
+
+    function saveAndCloseDrawBoard() {
+      const t = currentTask();
+      const canvas = document.getElementById("drawBoardCanvas");
+      if (t && canvas) {
+        savedDrawings[t.id] = canvas.toDataURL();
+        renderTaskVisual(t);
+      }
+      closeModal("modalDrawBoard");
+    }
+
+    // ==================== 9. HUD, ПРОФИЛЬ, КОШЕЛЁК, БУДИЛЬНИК, ПУТЬ ====================
+    function renderHUD() {
+      const subjLabel = state.subject === "math" ? "Математика" : (state.subject === "eng" ? "Английский" : "Матем + Англ");
+      const examLabel = state.subject === "eng" && state.exam.startsWith("ЕГЭ") ? "ЕГЭ" : state.exam;
+      document.getElementById("profilePillText").textContent = `${examLabel} • ${subjLabel}`;
+      document.getElementById("hudStreak").textContent = `${state.streak} дней`;
+      document.getElementById("hudScore").textContent = state.score;
+      document.getElementById("hudScoreBar").style.width = `${state.score}%`;
+      document.getElementById("badgeWalletSum").textContent = `${state.walletRub} ₽`;
+      document.getElementById("badgeAlarmTime").textContent = state.alarmTime;
+
+      const moodLabels = { chill: "Чилл", toxic: "Токсик", sad: "Скучал" };
+      document.getElementById("moodBtn").textContent = moodLabels[state.mood] || "Чилл";
+      const room = document.getElementById("screenRoom");
+      room.classList.toggle("mood-sad", state.mood === "sad");
+      room.classList.toggle("mood-toxic", state.mood === "toxic");
+
+      document.getElementById("speedFastBtn").className = state.transSpeed > 1.5
+        ? "comic-btn py-2 text-xs font-black bg-[#F5A623]"
+        : "comic-btn py-2 text-xs font-black bg-[#F4E6CC]";
+      document.getElementById("speedTiktokBtn").className = state.transSpeed <= 1.5
+        ? "comic-btn py-2 text-xs font-black bg-[#F5A623]"
+        : "comic-btn py-2 text-xs font-black bg-[#F4E6CC]";
+
       document.getElementById("aiProviderSelect").value = state.aiProvider;
       document.getElementById("aiKeyInput").value = state.aiKey;
       updateRoomStoryPill();
     }
-// ... existing code ... -->
-      document.getElementById("roadmapList").innerHTML = statEntries.map(([kim, st]) => {
+
+    function cycleMood() {
+      const order = ["chill", "toxic", "sad"];
+      state.mood = order[(order.indexOf(state.mood) + 1) % order.length];
+      saveState();
+      renderHUD();
+      SFX.penClick();
+      const msg = state.mood === "toxic"
+        ? "Режим ТОКСИК включён. Ошибёшься — пощады не жди!"
+        : (state.mood === "sad" ? "Я скучал по твоим решениям..." : "Чилл-режим: спокойно идём к сотке.");
+      showRoomBubble(msg);
+    }
+
+    function tapCharacter(who) {
+      SFX.penClick();
+      const lines = who === "cat"
+        ? ["Кофе с π остывает, открывай тетрадку!", "Помни: точка максимума — это переход с + на −!", "Проверь сюжетную кнопку слева сверху 🎬"]
+        : ["Hey bro! Let's smash some English tasks!", "Я не брал 40 пицц... ладно, брал.", "Загляни в Блиц на 90 секунд — там x3 монеты!"];
+      showRoomBubble(lines[Math.floor(Math.random() * lines.length)], who === "cat" ? "14%" : "44%");
+    }
+
+    function showRoomBubble(text, left = "16%") {
+      const b = document.getElementById("roomBubble");
+      b.style.left = left;
+      b.textContent = text;
+      b.classList.add("visible");
+      clearTimeout(window._bubbleTimer);
+      window._bubbleTimer = setTimeout(() => b.classList.remove("visible"), 3400);
+    }
+
+    function switchView(view) {
+      SFX.penClick();
+      document.getElementById("screenRoom").classList.toggle("hidden", view !== "room");
+      document.getElementById("screenRoadmap").classList.toggle("hidden", view !== "roadmap");
+      document.getElementById("navRoom").classList.toggle("active", view === "room");
+      document.getElementById("navRoadmap").classList.toggle("active", view === "roadmap");
+      if (view === "roadmap") renderRoadmap();
+    }
+
+    function renderRoadmap() {
+      document.getElementById("roadmapScoreVal").textContent = state.score;
+      document.getElementById("roadmapBar").style.width = `${state.score}%`;
+      document.getElementById("roadmapSolvedCount").textContent = `Решено: ${state.solvedIds.length}`;
+
+      // Дейлики
+      const dq = state.dailyQuests;
+      const quests = [
+        { id: "q3", title: "Решить 3 задачи за день", cur: dq.solved, need: 3, reward: 50 },
+        { id: "qc3", title: "Поймать комбо x3 (Fever Mode)", cur: dq.maxCombo, need: 3, reward: 60 },
+        { id: "qb1", title: "Пройти 1 Блиц-спидран", cur: dq.blitzDone, need: 1, reward: 80 }
+      ];
+      document.getElementById("dailyQuestsList").innerHTML = quests.map((q) => {
+        const done = q.cur >= q.need;
+        const claimed = dq.claimed.includes(q.id);
+        return `
+          <div class="comic-card-alt px-3 py-2 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-xs font-black truncate">${q.title}</p>
+              <p class="text-[10px] font-bold opacity-75">Прогресс: ${Math.min(q.cur, q.need)} / ${q.need}</p>
+            </div>
+            ${claimed
+              ? `<span class="text-[10px] font-black text-[#225D49]">Забрано ✓</span>`
+              : (done
+                ? `<button onclick="claimDailyQuest('${q.id}', ${q.reward})" class="comic-btn px-2.5 py-1 text-[11px] font-black bg-[#F5A623]">+${q.reward} ₽</button>`
+                : `<span class="text-[10px] font-black opacity-60">+${q.reward} ₽</span>`)}
+          </div>
+        `;
+      }).join("");
+
+      const statEntries = Object.entries(state.kimStats).sort((a, b) => Number(a[0]) - Number(b[0]));
+      document.getElementById("roadmapList").innerHTML = statEntries.length ? statEntries.map(([kim, st]) => {
         const pct = st.total > 0 ? Math.round((st.ok / st.total) * 100) : 0;
         const barCol = pct >= 80 ? "#225D49" : (pct >= 50 ? "#F5A623" : "#DF4B3B");
         return `
@@ -1608,12 +2939,24 @@
             </div>
           </div>
         `;
-      }).join("");
+      }).join("") : `<p class="text-xs font-bold opacity-70 text-center py-2">Реши пару задач в тетради — здесь появится карта точности по КИМ!</p>`;
 
       renderStoryChaptersList();
     }
 
-    // ==================== 9.5 СЮЖЕТНЫЙ ДВИЖОК: «ПЕТЛЯ 29 МАЯ: ОПЕРАЦИЯ БЮДЖЕТ» ====================
+    function claimDailyQuest(id, reward) {
+      if (state.dailyQuests.claimed.includes(id)) return;
+      state.dailyQuests.claimed.push(id);
+      state.walletRub += reward;
+      saveState();
+      SFX.coins();
+      spawnConfetti();
+      spawnFloatText(`+${reward} ₽`, "#F5A623");
+      renderHUD();
+      renderRoadmap();
+    }
+
+    // ==================== 9.5 СЮЖЕТ: «ПЕТЛЯ 29 МАЯ: ОПЕРАЦИЯ БЮДЖЕТ» ====================
     const STORY_CHAPTERS = [
       {
         id: "ch1",
@@ -1720,7 +3063,7 @@
           {
             label: "🏆 Забрать награду финала сезона (+120 ₽)",
             reward: 120,
-            reply: { who: "cat", name: "Кот", emo: "happy", text: "+120 ₽ в Кошелёк! Ты легенда. Ждём тебя в Блац-режиме и пробниках!" }
+            reply: { who: "cat", name: "Кот", emo: "happy", text: "+120 ₽ в Кошелёк! Ты легенда. Ждём тебя в Блиц-режиме и пробниках!" }
           }
         ]
       }
@@ -1731,8 +3074,7 @@
     let pendingSpoilerChapterId = null;
 
     function getUnlockedChapters() {
-      const solved = state.solvedIds.length;
-      return STORY_CHAPTERS.filter((c) => solved >= c.needSolved);
+      return STORY_CHAPTERS.filter((c) => state.solvedIds.length >= c.needSolved);
     }
 
     function getNextUnreadChapter() {
@@ -1740,8 +3082,7 @@
     }
 
     function getNextLockedChapter() {
-      const solved = state.solvedIds.length;
-      return STORY_CHAPTERS.find((c) => solved < c.needSolved) || null;
+      return STORY_CHAPTERS.find((c) => state.solvedIds.length < c.needSolved) || null;
     }
 
     function updateRoomStoryPill() {
@@ -1765,11 +3106,8 @@
 
     function openNextAvailableChapter() {
       const unread = getNextUnreadChapter();
-      if (unread) {
-        openStoryChapter(unread.id);
-      } else {
-        switchView("roadmap");
-      }
+      if (unread) openStoryChapter(unread.id);
+      else switchView("roadmap");
     }
 
     function updateStudyStoryStrip() {
@@ -1805,10 +3143,7 @@
         openStoryChapter(unread.id);
       } else {
         const locked = getNextLockedChapter();
-        if (locked) {
-          const left = locked.needSolved - state.solvedIds.length;
-          showToast(`Реши ещё ${left} задач(и), чтобы открыть Главу ${locked.num}!`);
-        }
+        if (locked) showToast(`Реши ещё ${locked.needSolved - state.solvedIds.length} задач(и), чтобы открыть Главу ${locked.num}!`);
       }
     }
 
@@ -1833,23 +3168,20 @@
 
       el.classList.add("show");
       clearTimeout(window._spoilerTimer);
-      window._spoilerTimer = setTimeout(() => {
-        el.classList.remove("show");
-      }, unlockChapterId ? 5500 : 3800);
+      window._spoilerTimer = setTimeout(() => el.classList.remove("show"), unlockChapterId ? 5500 : 3800);
     }
 
     function onSpoilerBannerClick() {
-      const el = document.getElementById("spoilerBanner");
-      el.classList.remove("show");
+      document.getElementById("spoilerBanner").classList.remove("show");
       if (pendingSpoilerChapterId) {
-        openStoryChapter(pendingSpoilerChapterId);
+        const id = pendingSpoilerChapterId;
         pendingSpoilerChapterId = null;
+        openStoryChapter(id);
       }
     }
 
     function checkStoryTriggerAfterSolve(prevCount, newCount) {
       if (newCount <= prevCount) return;
-      // Проверяем, открылась ли новая глава ровно на этом количестве задач
       const justUnlocked = STORY_CHAPTERS.find((c) => c.needSolved > prevCount && c.needSolved <= newCount);
       if (justUnlocked) {
         setTimeout(() => {
@@ -1864,7 +3196,6 @@
         return;
       }
 
-      // Иначе показываем пролетающий спойлер к ближайшей закрытой главе
       const nextLocked = getNextLockedChapter();
       if (nextLocked && nextLocked.spoilers && nextLocked.spoilers.length) {
         const spIdx = (newCount - 1) % nextLocked.spoilers.length;
@@ -1950,7 +3281,6 @@
         activeVnIdx++;
         renderStoryLine();
       } else {
-        // Показываем интерактивный выбор в конце главы
         document.getElementById("vnNextBtn").classList.add("hidden");
         const cBox = document.getElementById("vnChoiceBox");
         cBox.classList.remove("hidden");
@@ -1982,15 +3312,13 @@
         renderStoryChaptersList();
       }
 
-      // Показываем финальную реакцию персонажа
       const rep = opt.reply;
       document.getElementById("vnSprite").src = `./${rep.who}_${rep.emo || "happy"}.png?v=6`;
       document.getElementById("vnSpeakerBadge").textContent = rep.name;
       document.getElementById("vnLineText").textContent = rep.text;
       SFX.correct();
 
-      const cBox = document.getElementById("vnChoiceBox");
-      cBox.innerHTML = `
+      document.getElementById("vnChoiceBox").innerHTML = `
         <button onclick="finishStoryModal(${Boolean(opt.openTutorAfter)})" class="comic-btn w-full py-2.5 text-xs font-black bg-[#225D49] text-[#FDF6E7]">
           ${opt.openTutorAfter ? "Открыть запись на разбор 1-на-1 →" : "Закрыть главу и решать дальше →"}
         </button>
@@ -1999,8 +3327,308 @@
 
     function finishStoryModal(shouldOpenTutor) {
       closeModal("modalStory");
-      if (shouldOpenTutor) {
-        openModal("modalTutor");
+      if (shouldOpenTutor) openModal("modalTutor");
+    }
+
+    // ==================== 10. КОШЕЛЁК, БУДИЛЬНИК, ПРОФИЛЬ, ШПАРГАЛКА, ИИ ====================
+    function renderWalletModal() {
+      const bal = state.walletRub;
+      document.getElementById("walletBalanceDisplay").textContent = `${bal} ₽`;
+      const isRich = bal > 0;
+      document.getElementById("walletMothBox").classList.toggle("hidden", isRich);
+      document.getElementById("walletGlowIcon").classList.toggle("hidden", !isRich);
+      document.getElementById("walletStatusHint").textContent = isRich
+        ? "Свет бьёт из кошелька! +20 ₽ за задачу"
+        : "В кошельке пусто... Только моль вылетает 🦋";
+      document.getElementById("walletProgress1500").textContent = `${Math.min(100, Math.round((bal / 1500) * 100))}%`;
+    }
+
+    function buyStreakFreeze() {
+      if (state.walletRub < 200) {
+        SFX.wrong();
+        return showToast("Нужно 200 ₽!");
+      }
+      state.walletRub -= 200;
+      saveState();
+      SFX.coins();
+      renderHUD();
+      renderWalletModal();
+      showToast("❄️ Заморозка стрика куплена!");
+    }
+
+    function toggleTestWalletBalance() {
+      state.walletRub = state.walletRub > 0 ? 0 : 640;
+      saveState();
+      renderHUD();
+      renderWalletModal();
+      showToast(`Баланс для съёмки: ${state.walletRub} ₽`);
+    }
+
+    function renderAlarmModal() {
+      document.getElementById("alarmTimeInput").value = state.alarmTime;
+      const [hh, mm] = state.alarmTime.split(":").map(Number);
+      const hAng = ((hh % 12) + mm / 60) * 30 - 90;
+      const mAng = mm * 6 - 90;
+      const hx = 50 + 22 * Math.cos(hAng * Math.PI / 180);
+      const hy = 50 + 22 * Math.sin(hAng * Math.PI / 180);
+      const mx = 50 + 32 * Math.cos(mAng * Math.PI / 180);
+      const my = 50 + 32 * Math.sin(mAng * Math.PI / 180);
+      document.getElementById("clockHourHand").setAttribute("x2", hx);
+      document.getElementById("clockHourHand").setAttribute("y2", hy);
+      document.getElementById("clockMinHand").setAttribute("x2", mx);
+      document.getElementById("clockMinHand").setAttribute("y2", my);
+
+      const btn = document.getElementById("alarmToggleBtn");
+      btn.textContent = state.alarmEnabled ? "ВКЛ" : "ВЫКЛ";
+      btn.className = state.alarmEnabled
+        ? "comic-btn px-3 py-1.5 text-xs font-black bg-[#225D49] text-[#FDF6E7]"
+        : "comic-btn px-3 py-1.5 text-xs font-black bg-[#DF4B3B] text-[#FDF6E7]";
+    }
+
+    function saveAlarmTime() {
+      state.alarmTime = document.getElementById("alarmTimeInput").value || "19:30";
+      saveState();
+      renderHUD();
+      renderAlarmModal();
+      SFX.watchTick();
+    }
+
+    function toggleAlarmEnabled() {
+      state.alarmEnabled = !state.alarmEnabled;
+      saveState();
+      renderAlarmModal();
+      SFX.penClick();
+    }
+
+    function setProfileExam(ex) {
+      state.exam = ex;
+      selectedVariant = "random";
+      selectedKims.clear();
+      saveState();
+      renderHUD();
+      updateProfileButtons();
+    }
+
+    function setProfileSubject(sub) {
+      state.subject = sub;
+      selectedVariant = "random";
+      selectedKims.clear();
+      saveState();
+      renderHUD();
+      updateProfileButtons();
+    }
+
+    function updateProfileButtons() {
+      document.getElementById("profEgeProf").className = `comic-btn py-2 px-1 text-[11px] font-black ${state.exam === "ЕГЭ Профиль" ? "bg-[#F5A623]" : "bg-[#F4E6CC]"}`;
+      document.getElementById("profEgeBase").className = `comic-btn py-2 px-1 text-[11px] font-black ${state.exam === "ЕГЭ База" ? "bg-[#F5A623]" : "bg-[#F4E6CC]"}`;
+      document.getElementById("profOge").className = `comic-btn py-2 px-1 text-[11px] font-black ${state.exam === "ОГЭ" ? "bg-[#F5A623]" : "bg-[#F4E6CC]"}`;
+
+      document.getElementById("profMath").className = `comic-btn px-3 py-2.5 text-xs font-black flex items-center gap-2 ${state.subject === "math" ? "bg-[#225D49] text-[#FDF6E7]" : "bg-[#F4E6CC] text-[#241C15]"}`;
+      document.getElementById("profEng").className = `comic-btn px-3 py-2.5 text-xs font-black flex items-center gap-2 ${state.subject === "eng" ? "bg-[#29528F] text-[#FDF6E7]" : "bg-[#F4E6CC] text-[#241C15]"}`;
+      document.getElementById("profBoth").className = `comic-btn px-3 py-2.5 text-xs font-black text-left ${state.subject === "both" ? "bg-[#F5A623] text-[#241C15]" : "bg-[#F4E6CC] text-[#241C15]"}`;
+    }
+
+    function setTransSpeed(sp) {
+      state.transSpeed = sp;
+      saveState();
+      renderHUD();
+      SFX.penClick();
+    }
+
+    function saveAiConfig() {
+      state.aiProvider = document.getElementById("aiProviderSelect").value;
+      state.aiKey = document.getElementById("aiKeyInput").value.trim();
+      saveState();
+    }
+
+    function openFormulasModal() {
+      SFX.paperFlip();
+      const t = currentTask();
+      const isEng = (t && t.subject === "eng") || (!t && state.subject === "eng");
+      document.getElementById("formulasTitle").textContent = isEng ? "Шпаргалка • Английский" : "Шпаргалка • Математика";
+      const items = isEng
+        ? [
+            { t: "Past Perfect", b: "had + V3 — действие произошло РАНЬШЕ другого действия в прошлом." },
+            { t: "Second Conditional", b: "If + Past Simple, would + V1 (нереальное условие в настоящем)." },
+            { t: "Passive Voice", b: "be (в нужном времени) + V3." },
+            { t: "Словообразование", b: "-tion/-ment (сущ.), -ive/-ful/-ous (прил.), -ly (наречие)." }
+          ]
+        : [
+            { t: "Производная и график", b: "f'(x) > 0 — функция растёт; смена с + на − — точка максимума; k касательной = tg α = f'(x₀)." },
+            { t: "Векторы", b: "|a| = √(x² + y²); a · b = x₁x₂ + y₁y₂ = |a||b|cos α." },
+            { t: "Логарифмы", b: "log_a(bc) = log_a b + log_a c; log_a(b/c) = log_a b − log_a c; a^(log_a b) = b." },
+            { t: "Тригонометрия", b: "sin²α + cos²α = 1; sin 2α = 2sin α cos α; cos 2α = cos²α − sin²α = 1 − 2sin²α." },
+            { t: "Стереометрия", b: "V_цил = πR²h; V_кон = ⅓πR²h; V_пир = ⅓S_осн·h; S_шара = 4πR²." }
+          ];
+      document.getElementById("formulasList").innerHTML = items.map((x) => `
+        <div class="comic-card-alt p-2.5">
+          <p class="text-xs font-black text-[#225D49]">${x.t}</p>
+          <p class="text-[11px] font-bold mt-0.5">${x.b}</p>
+        </div>
+      `).join("");
+      openModal("modalFormulas");
+    }
+
+    // ИИ-чат
+    let aiContextTask = null;
+    function openAiChat(task) {
+      aiContextTask = task;
+      const who = (task && task.subject === "eng") || state.subject === "eng" ? "fox" : "cat";
+      document.getElementById("aiAvatarImg").src = `./${who}_idle.png?v=6`;
+      document.getElementById("aiProviderBadge").textContent = state.aiProvider === "local" ? "Локальные подсказки" : `API: ${state.aiProvider}`;
+      const box = document.getElementById("aiMessages");
+      box.innerHTML = "";
+      appendAiMsg("bot", task
+        ? `Разбираем №${task.kim} (${task.topic}). Спрашивай любой шаг — помогу разобраться!`
+        : "Привет! Спроси любую формулу, правило или тему ЕГЭ/ОГЭ.");
+      openModal("modalAi");
+    }
+
+    function appendAiMsg(role, text) {
+      const box = document.getElementById("aiMessages");
+      const div = document.createElement("div");
+      div.className = role === "user"
+        ? "self-end max-w-[85%] bg-[#225D49] text-[#FDF6E7] px-3 py-2 rounded-2xl text-xs font-bold border-2 border-[#241C15]"
+        : "self-start max-w-[88%] bg-[#FDF6E7] text-[#241C15] px-3 py-2 rounded-2xl text-xs font-bold border-2 border-[#241C15]";
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function askAiQuick(q) {
+      document.getElementById("aiInput").value = q;
+      sendAiMessage();
+    }
+
+    async function sendAiMessage() {
+      const inp = document.getElementById("aiInput");
+      const q = inp.value.trim();
+      if (!q) return;
+      inp.value = "";
+      appendAiMsg("user", q);
+      SFX.penClick();
+
+      if (state.aiProvider === "local" || !state.aiKey) {
+        let reply = "Открой «📖 Формулы» в тетради или нажми «Подсказка» — там разобран ключевой шаг.";
+        if (aiContextTask) {
+          if (/подсказ/i.test(q)) reply = "💡 " + (aiContextTask.hint || "Проверь условие по шагам.");
+          else if (/ловуш|ошиб/i.test(q)) reply = "⚠️ Частая ошибка здесь: потеря знака минус, невнимательность к ОДЗ или перевод в нужные единицы (градусы / км).";
+          else reply = "📘 Разбор: " + (aiContextTask.solution || aiContextTask.hint);
+        }
+        setTimeout(() => appendAiMsg("bot", reply), 260);
+        return;
+      }
+
+      try {
+        const prompt = `Ты дружелюбный репетитор ЕГЭ/ОГЭ. Контекст задачи: ${aiContextTask ? aiContextTask.text : "общий вопрос"}. Вопрос ученика: ${q}. Отвечай кратко и понятно.`;
+        let answerText = "Не удалось получить ответ от API. Проверь ключ в настройках.";
+        if (state.aiProvider === "openrouter") {
+          const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": `Bearer ${state.aiKey}` },
+            body: JSON.stringify({ model: "google/gemini-2.0-flash-001", messages: [{ role: "user", content: prompt }] })
+          });
+          const d = await r.json();
+          answerText = d.choices?.[0]?.message?.content || answerText;
+        } else if (state.aiProvider === "gemini") {
+          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${state.aiKey}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+          });
+          const d = await r.json();
+          answerText = d.candidates?.[0]?.content?.parts?.[0]?.text || answerText;
+        }
+        appendAiMsg("bot", answerText);
+      } catch (e) {
+        appendAiMsg("bot", "Ошибка сети при обращении к ИИ. Использую локальный разбор: " + (aiContextTask?.solution || "проверь формулы."));
       }
     }
-// ... existing code ... -->
+
+    function bookTutor() {
+      SFX.correct();
+      if (tg && tg.openTelegramLink) tg.openTelegramLink("https://t.me/");
+      else showToast("Заявка на бесплатный разбор 1-на-1 отправлена!");
+      closeModal("modalTutor");
+    }
+
+    // ==================== 11. ВСПОМОГАТЕЛЬНЫЕ ЭФФЕКТЫ И МОДАЛКИ ====================
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add("open");
+      if (id === "modalProfile") updateProfileButtons();
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove("open");
+    }
+
+    function closeOnBackdrop(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2400);
+    }
+
+    function spawnFloatText(text, color = "#F5A623") {
+      const host = document.getElementById("appFrame");
+      const el = document.createElement("div");
+      el.className = "float-reward";
+      el.style.color = color;
+      el.textContent = text;
+      host.appendChild(el);
+      setTimeout(() => el.remove(), 1100);
+    }
+
+    function spawnConfetti() {
+      const host = document.getElementById("appFrame");
+      const colors = ["#F5A623", "#DF4B3B", "#225D49", "#29528F", "#FDF6E7"];
+      for (let i = 0; i < 22; i++) {
+        const p = document.createElement("div");
+        p.className = "confetti-piece";
+        p.style.left = "50%";
+        p.style.top = "45%";
+        p.style.background = colors[i % colors.length];
+        p.style.setProperty("--dx", `${(Math.random() - 0.5) * 260}px`);
+        p.style.setProperty("--dy", `${(Math.random() - 0.65) * 260}px`);
+        p.style.setProperty("--rot", `${(Math.random() - 0.5) * 540}deg`);
+        host.appendChild(p);
+        setTimeout(() => p.remove(), 1150);
+      }
+    }
+
+    // ==================== 12. ИНИЦИАЛИЗАЦИЯ ПРИ ЗАПУСКЕ ====================
+    function initRoomFallback() {
+      const img = document.getElementById("roomImage");
+      const fallbacks = ["./room_idle.png", "./room_empty.jpg"];
+      let idx = 0;
+      img.onerror = () => {
+        if (idx < fallbacks.length) {
+          img.src = fallbacks[idx++];
+        } else {
+          img.style.display = "none";
+        }
+      };
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      initRoomFallback();
+      updateSoundIcons();
+      renderHUD();
+      loadTasksDatabase();
+      bindCanvasEvents("scratchCanvas", () => ({ erase: scratchErasing, color: scratchColor, size: scratchErasing ? 16 : 2.6 }));
+      bindCanvasEvents("drawBoardCanvas", () => dbTool, () => {
+        const c = document.getElementById("drawBoardCanvas");
+        if (c) dbHistory.push(c.toDataURL());
+      });
+      setTimeout(() => probeAssets(), 400);
+    });
+  </script>
+</body>
+</html>
