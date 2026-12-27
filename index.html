@@ -2824,20 +2824,22 @@
     async function preloadVideoBlob(poolKey, mp4Path, poolHost) {
       if (videoPool[poolKey]) return true;
       try {
-        const res = await fetchWithTimeout("./" + mp4Path, {}, 8000);
+        const res = await fetchWithTimeout("./" + mp4Path, { method: "HEAD" }, 4000);
         const ct = (res.headers.get("content-type") || "").toLowerCase();
         if (!res.ok || ct.includes("text/html")) return false;
-        const blob = await res.blob();
-        if (!blob || blob.size < 1024) return false;
         const vid = document.createElement("video");
-        vid.src = URL.createObjectURL(blob);
+        vid.src = "./" + mp4Path;
         vid.muted = true;
+        vid.defaultMuted = true;
         vid.playsInline = true;
+        vid.setAttribute("muted", "");
         vid.setAttribute("playsinline", "");
         vid.setAttribute("webkit-playsinline", "");
+        vid.setAttribute("disablepictureinpicture", "");
         vid.preload = "auto";
         vid.className = "trans-video-el";
         poolHost.appendChild(vid);
+        try { vid.load(); } catch (e) {}
         videoPool[poolKey] = vid;
         return true;
       } catch (e) {
@@ -2910,7 +2912,29 @@
       if (cfg.sfx && SFX[cfg.sfx]) SFX[cfg.sfx]();
 
       const pref = getAssetPrefix();
-      const vid = videoPool[pref + key] || videoPool[key] || null;
+      let vid = videoPool[pref + key] || videoPool[key] || null;
+      if (!vid && cfg.mp4) {
+        // Если пользователь тапнул раньше, чем завершился probeAssets — создаём видео на лету
+        const directVid = document.createElement("video");
+        directVid.src = "./" + (pref ? pref + cfg.mp4 : cfg.mp4);
+        directVid.muted = true;
+        directVid.defaultMuted = true;
+        directVid.playsInline = true;
+        directVid.setAttribute("muted", "");
+        directVid.setAttribute("playsinline", "");
+        directVid.setAttribute("webkit-playsinline", "");
+        directVid.preload = "auto";
+        directVid.className = "trans-video-el";
+        directVid.onerror = () => {
+          if (pref && directVid.src.includes(pref + cfg.mp4)) {
+            directVid.src = "./" + cfg.mp4;
+            directVid.play().catch(endTransition);
+          } else {
+            endTransition();
+          }
+        };
+        vid = directVid;
+      }
       const kfSrc = keyframeAvail[pref + key] || keyframeAvail[key] || null;
 
       const cam = document.getElementById("roomCamera");
