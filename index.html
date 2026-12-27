@@ -1672,6 +1672,12 @@
         <span id="roomStoryPillText">Глава 1: Читать!</span>
       </button>
 
+      <!-- БЕЙДЖ РАНГА УЧЕНИКА В КОМНАТЕ -->
+      <button id="roomRankPill" onclick="switchView('roadmap')" class="comic-btn absolute right-3 top-11 z-20 flex items-center gap-1 px-2.5 py-1.5 bg-[#FDF6E7] text-[#241C15] text-[11px] font-black">
+        <span id="roomRankIcon">🌱</span>
+        <span id="roomRankText">Новичок</span>
+      </button>
+
       <!-- ОБЛАЧКО РЕПЛИКИ ПЕРСОНАЖА -->
       <div id="roomBubble" class="speech-bubble" style="left: 12px; top: 86px;"></div>
       <div id="roomBanterStack" class="room-banter-stack">
@@ -1694,6 +1700,24 @@
 
     <!-- ==================== ЭКРАН 2: ПУТЬ ==================== -->
     <section id="screenRoadmap" class="hidden flex-1 overflow-y-auto px-4 py-4 bg-[#EED9B7]">
+      <!-- КАРТОЧКА РАНГА И МОТИВАЦИИ -->
+      <div class="comic-card p-3.5 mb-3 bg-[#FFF3D1]">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <div class="flex items-center gap-2 min-w-0">
+            <div id="roadmapRankIcon" class="w-10 h-10 rounded-xl bg-[#FDF6E7] border-2 border-[#241C15] shadow-[2px_2px_0_#241C15] flex items-center justify-center text-xl shrink-0">🌱</div>
+            <div class="min-w-0">
+              <p class="text-[10px] font-black uppercase tracking-wider text-[#225D49]">Твоё звание</p>
+              <h3 id="roadmapRankTitle" class="text-base font-black leading-tight truncate">Новичок петли</h3>
+            </div>
+          </div>
+          <span id="roadmapRankNextReward" class="px-2 py-1 rounded-lg bg-[#1C2B3E] text-[#F5A623] text-[10px] font-black shrink-0">+50 ₽</span>
+        </div>
+        <div class="w-full h-3 bg-[#241C15]/15 border-2 border-[#241C15] rounded-full overflow-hidden mb-1">
+          <div id="roadmapRankBar" class="h-full bg-[#F5A623] transition-all duration-500" style="width: 0%;"></div>
+        </div>
+        <p id="roadmapRankSub" class="text-[10.5px] font-extrabold opacity-80">Реши ещё 5 задач до звания «Ловец ловушек»</p>
+      </div>
+
       <div class="comic-card p-4 mb-3">
         <div class="flex items-center justify-between mb-2 gap-2">
           <div>
@@ -1709,10 +1733,10 @@
           <div id="roadmapBar" class="h-full bg-gradient-to-r from-[#DF4B3B] via-[#F5A623] to-[#225D49] transition-all duration-500" style="width: 0%;"></div>
         </div>
         <div id="roadmapDiagMeta" class="flex items-center justify-between gap-2 text-[11px] font-bold opacity-85 mb-2.5">
-          <span>Пройди входной тест (6 задач), чтобы точно откалибровать шкалу.</span>
+          <span>Пройди входной тест (10 каверзных задач), чтобы точно откалибровать шкалу.</span>
         </div>
         <button id="btnStartDiag" onclick="openDiagnosticModal()" class="comic-btn w-full py-2 text-xs font-black bg-[#F5A623] text-[#241C15]">
-          🎯 Пройти входной тест (2 мин)
+          🎯 Пройти входной тест (10 задач)
         </button>
       </div>
 
@@ -1735,6 +1759,18 @@
           <span class="text-[10px] font-black uppercase opacity-70">Бонусы в копилку</span>
         </div>
         <div id="dailyQuestsList" class="flex flex-col gap-2"></div>
+      </div>
+
+      <!-- ДОСТИЖЕНИЯ / АЧИВКИ -->
+      <div class="comic-card p-4 mb-3">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <p class="text-[10px] font-black uppercase tracking-wider text-[#225D49]">Награды в Копилку 1-на-1</p>
+            <h3 class="text-base font-black">🎖 Достижения</h3>
+          </div>
+          <span id="achProgressBadge" class="px-2 py-0.5 rounded-lg bg-[#225D49] text-[#FDF6E7] text-[11px] font-black">0 / 8</span>
+        </div>
+        <div id="achievementsGrid" class="grid grid-cols-2 gap-2"></div>
       </div>
 
       <!-- КАРТА ТОЧНОСТИ ПО КИМ -->
@@ -1945,6 +1981,9 @@
               </button>
               <button onclick="openFormulasModal()" class="comic-btn px-2.5 py-1 text-[11px] font-black bg-[#FDF6E7] text-[#29528F]">
                 📖 Формулы
+              </button>
+              <button onclick="showKimMnemonic()" class="comic-btn px-2.5 py-1 text-[11px] font-black bg-[#FFF3D1] text-[#241C15]" title="Запоминалка по этому номеру КИМ">
+                💡 Поговорка
               </button>
             </div>
             <div id="scratchTools" class="hidden flex items-center gap-1">
@@ -2187,15 +2226,36 @@
 
     <!-- ==================== МОДАЛКА 8: РАЗБОР 1-НА-1 ==================== -->
     <div id="modalTutor" class="modal-backdrop" onclick="closeOnBackdrop(event, 'modalTutor')">
-      <div class="comic-card w-full p-4">
+      <div class="comic-card w-full max-h-[88%] flex flex-col p-4 overflow-y-auto no-scrollbar">
         <div class="flex items-center justify-between mb-2">
-          <h3 class="text-lg font-black">Разбор 1-на-1</h3>
+          <div>
+            <p class="text-[10px] font-black uppercase tracking-wider text-[#225D49]">Живой преподаватель • 30–40 мин</p>
+            <h3 class="text-lg font-black">Разбор 1-на-1</h3>
+          </div>
           <button onclick="closeModal('modalTutor')" class="comic-btn bg-[#F4E6CC] w-8 h-8 flex items-center justify-center text-xs font-black">✕</button>
         </div>
-        <p class="text-xs font-bold opacity-85 mb-3">
-          Застрял на теме? За 20 минут бесплатно разберём слабые номера и соберём план до экзамена.
-        </p>
-        <button onclick="bookTutor()" class="comic-btn w-full py-3 text-sm font-black bg-[#225D49] text-[#FDF6E7]">
+
+        <div class="comic-card-alt p-3 mb-2.5 text-xs font-bold leading-snug space-y-1">
+          <p class="font-black text-[#225D49] mb-1">📋 Как проходит урок:</p>
+          <p>• <b>10 мин — аудит карты КИМ:</b> разбираем именно те номера, где чаще всего сыплются ошибки и знаки.</p>
+          <p>• <b>20 мин — живая практика:</b> решаем 2–3 каверзных прототипа ФИПИ вместе на онлайн-доске.</p>
+          <p>• <b>10 мин — личный план:</b> собираем пошаговый маршрут до твоих целевых баллов без воды.</p>
+        </div>
+
+        <div class="comic-card-alt p-3 mb-3 bg-[#FFF3D1]">
+          <div class="flex items-center justify-between text-xs font-black mb-1">
+            <span>🎯 Как получить БЕСПЛАТНО:</span>
+            <span id="tutorProgressText" class="text-[#225D49]">640 / 1 500 ₽</span>
+          </div>
+          <div class="w-full h-3 bg-[#241C15]/15 border-2 border-[#241C15] rounded-full overflow-hidden mb-1.5">
+            <div id="tutorProgressBar" class="h-full bg-[#225D49] transition-all duration-500" style="width: 43%;"></div>
+          </div>
+          <p class="text-[11px] font-bold opacity-85 leading-snug">
+            Накопи <b>1 500 ₽</b> в Кошельке дисциплины: решай задачи (+20 ₽), закрывай квесты дня (+50–80 ₽) и лови комбо x3 в Блице (+75 ₽). Как только шкала дойдёт до 100%, урок откроется бесплатно!
+          </p>
+        </div>
+
+        <button id="btnBookTutor" onclick="bookTutor()" class="comic-btn w-full py-3 text-sm font-black bg-[#225D49] text-[#FDF6E7]">
           Записаться в Telegram
         </button>
       </div>
@@ -2365,7 +2425,7 @@
       <div class="comic-card w-full max-h-[90%] flex flex-col p-4 bg-[#FDF6E7] overflow-hidden">
         <div class="flex items-center justify-between gap-2 mb-2.5">
           <div>
-            <p id="diagStepTag" class="text-[10px] font-black uppercase tracking-wider text-[#225D49]">ДИАГНОСТИКА УРОВНЯ • 1 / 6</p>
+            <p id="diagStepTag" class="text-[10px] font-black uppercase tracking-wider text-[#225D49]">ДИАГНОСТИКА УРОВНЯ • 1 / 10</p>
             <h3 class="text-base font-black leading-tight">Входной тест ЕГЭ</h3>
           </div>
           <button onclick="closeModal('modalDiagnostic')" class="comic-btn bg-[#F4E6CC] w-7 h-7 flex items-center justify-center text-xs font-black shrink-0">✕</button>
@@ -2386,14 +2446,17 @@
             <p id="diagQuestionText" class="text-[13px] font-extrabold leading-snug text-[#241C15]"></p>
           </div>
 
-          <input
-            id="diagAnswerInput"
-            type="text"
-            autocomplete="off"
-            placeholder="Впиши ответ (число или дробь)..."
-            onkeydown="if(event.key==='Enter') submitDiagAnswer(false)"
-            class="w-full bg-[#FFFDF8] border-[2.5px] border-[#241C15] rounded-xl px-3 py-2.5 text-sm font-black outline-none mb-2.5"
-          />
+          <div class="flex gap-1.5 mb-2.5">
+            <button type="button" onclick="toggleMinusSign('diagAnswerInput')" class="comic-btn px-3 py-2 text-sm font-black bg-[#F4E6CC] text-[#241C15] shrink-0" title="Знак минус">±</button>
+            <input
+              id="diagAnswerInput"
+              type="text"
+              autocomplete="off"
+              placeholder="Впиши ответ (число или дробь)..."
+              onkeydown="if(event.key==='Enter') submitDiagAnswer(false)"
+              class="flex-1 min-w-0 bg-[#FFFDF8] border-[2.5px] border-[#241C15] rounded-xl px-3 py-2.5 text-sm font-black outline-none"
+            />
+          </div>
 
           <div class="flex gap-2 mt-auto">
             <button onclick="submitDiagAnswer(true)" class="comic-btn px-3 py-2.5 text-xs font-black bg-[#F4E6CC] text-[#241C15]">
@@ -2478,7 +2541,10 @@
       dailyQuests: { date: "", solved: 0, maxCombo: 0, blitzDone: 0, claimed: [] },
       aiUsage: { date: "", used: 0, extra: 0 },
       storyRead: [],
-      storyChoices: {}
+      storyChoices: {},
+      rankIdx: 0,
+      claimedAchievements: [],
+      mistakesFixed: 0
     };
 
     let state = { ...DEFAULT_STATE };
@@ -2490,6 +2556,9 @@
       if (!Array.isArray(state.mistakes)) state.mistakes = [];
       if (!Array.isArray(state.solvedIds)) state.solvedIds = [];
       if (!Array.isArray(state.storyRead)) state.storyRead = [];
+      if (!Array.isArray(state.claimedAchievements)) state.claimedAchievements = [];
+      if (typeof state.rankIdx !== "number") state.rankIdx = 0;
+      if (typeof state.mistakesFixed !== "number") state.mistakesFixed = 0;
       if (!state.storyChoices || typeof state.storyChoices !== "object") state.storyChoices = {};
       if (!state.kimStats || typeof state.kimStats !== "object") state.kimStats = {};
       const todayKey = new Date().toISOString().slice(0, 10);
@@ -2560,6 +2629,31 @@
         const base = who === "fox" ? 430 : 285;
         const jitter = (Math.random() - 0.5) * 45;
         playTone(base + jitter, 0.025, "triangle", 0.018);
+      },
+      // Мягкий музыкальный переход между заданиями
+      taskTransition() {
+        const notes = [392, 493.88, 587.33, 783.99]; // G4 - B4 - D5 - G5
+        notes.forEach((f, i) => {
+          setTimeout(() => playTone(f, 0.14, "sine", 0.045), i * 55);
+        });
+      },
+      // Восходящий аккорд, когда прогноз баллов вырос
+      scoreUp() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          setTimeout(() => playTone(f, 0.16, "triangle", 0.055), i * 65);
+        });
+      },
+      // Нисходящий сигнал, когда прогноз баллов упал из-за ошибок
+      scoreDown() {
+        [392, 349.23, 311.13].forEach((f, i) => {
+          setTimeout(() => playTone(f, 0.18, "triangle", 0.05), i * 85);
+        });
+      },
+      // Торжественная фанфара при новом ранге или достижении
+      rankUp() {
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+          setTimeout(() => playTone(f, 0.2, "triangle", 0.075), i * 75);
+        });
       }
     };
 
@@ -3734,8 +3828,10 @@
         if (state.kimStats[kKey].recent.length > 5) state.kimStats[kKey].recent.shift();
 
         const isNewSolve = !state.solvedIds.includes(t.id);
+        const wasMistake = state.mistakes.includes(t.id);
         const prevSolved = state.solvedIds.length;
         if (isNewSolve) state.solvedIds.push(t.id);
+        if (wasMistake) state.mistakesFixed = (state.mistakesFixed || 0) + 1;
         state.mistakes = state.mistakes.filter((id) => id !== t.id);
 
         const baseReward = sessionIsBlitz ? 25 : (sessionIsMistakes ? 40 : 20);
@@ -3771,6 +3867,7 @@
         void stamp.offsetWidth;
         stamp.classList.add("show");
 
+        checkRankUp();
         checkStoryTriggerAfterSolve(prevSolved, state.solvedIds.length);
 
         sessionResults.push({
@@ -3816,9 +3913,10 @@
           playCinemaTransition("bruh", 50, 50, () => {});
         }
 
+        const mnem = getMnemonicForKim(t.kim);
         const toxicMsg = state.mood === "toxic"
           ? "Бро, ты серьёзно?! Пересчитай нормально, это же база!"
-          : "Чуть-чуть мимо! Нажми «Подсказка» или проверь знаки.";
+          : (mnem ? `Мимо! Запоминалка: ${mnem}` : "Чуть-чуть мимо! Нажми «Подсказка» или проверь знаки.");
         setStudyEmotion("upset", toxicMsg);
 
         if (sessionFailsOnTask >= 2) {
@@ -3877,6 +3975,7 @@
         if (!state.solvedIds.includes(t.id)) state.solvedIds.push(t.id);
         state.dailyQuests.solved++;
         spawnFloatText(`+${reward} ₽`, "#225D49");
+        checkRankUp();
         checkStoryTriggerAfterSolve(prevSolved, state.solvedIds.length);
       } else {
         SFX.penClick();
@@ -3893,7 +3992,7 @@
     }
 
     function nextStudyTask() {
-      SFX.paperFlip();
+      SFX.taskTransition();
       sessionIndex++;
       if (sessionIndex >= sessionTasks.length) {
         finishStudySession();
@@ -3910,37 +4009,57 @@
       13: 2, 14: 3, 15: 2, 16: 2, 17: 3, 18: 4, 19: 4
     };
 
-    // Входной диагностический тест (6 задач: 2 базовых, 2 средних, 2 продвинутых)
+    // Входной тест: 10 каверзных заданий из разных разделов ЕГЭ Профиль (с реальными ловушками ФИПИ)
     const DIAGNOSTIC_QUESTIONS = [
       {
-        kim: 4, tier: "Базовый", weight: 2.0, topic: "Теория вероятностей",
-        text: "В коробке 20 ручек: 7 чёрных, остальные синие. Найдите вероятность того, что случайно выбранная ручка окажется синей.",
-        answers: ["0.65", "0,65"]
+        kim: 1, tier: "Ловушка угла", weight: 1.5, topic: "Планиметрия",
+        text: "В треугольнике ABC внешние углы при вершинах A и C равны 138° и 61°. Найдите внутренний угол ABC (в градусах).",
+        answers: ["19"]
       },
       {
-        kim: 6, tier: "Базовый", weight: 2.0, topic: "Уравнения",
-        text: "Найдите корень уравнения 2^(x − 3) = 32.",
-        answers: ["8"]
+        kim: 2, tier: "Знак и порядок", weight: 1.5, topic: "Векторы",
+        text: "Векторы a(5; 4) и b(x; 6) перпендикулярны. Найдите x.",
+        answers: ["-4.8", "-4,8"]
       },
       {
-        kim: 1, tier: "Средний", weight: 2.5, topic: "Планиметрия",
-        text: "В равнобедренном треугольнике ABC с основанием AC угол B равен 76°. Найдите угол A (в градусах).",
-        answers: ["52"]
+        kim: 3, tier: "Квадрат масштаба", weight: 1.8, topic: "Стереометрия",
+        text: "В сосуде-призме уровень воды 120 см. На какой высоте (в см) будет вода, если перелить её в такую же призму со стороной основания в 4 раза больше?",
+        answers: ["7.5", "7,5"]
       },
       {
-        kim: 7, tier: "Средний", weight: 2.5, topic: "Выражения",
-        text: "Найдите значение выражения log₂(32) − log₂(2).",
-        answers: ["4"]
+        kim: 4, tier: "Круглый стол", weight: 1.8, topic: "Вероятность",
+        text: "За круглый стол на 11 стульев садятся 9 мальчиков и 2 девочки. Найдите вероятность того, что между девочками окажется ровно один мальчик.",
+        answers: ["0.2", "0,2"]
       },
       {
-        kim: 10, tier: "Продвинутый", weight: 2.5, topic: "Текстовые задачи",
-        text: "Катер прошёл 30 км по течению реки за 1 час и 24 км против течения за 1 час. Найдите скорость течения реки (в км/ч).",
-        answers: ["3"]
+        kim: 5, tier: "Пересечение событий", weight: 2.0, topic: "Сложная вероятность",
+        text: "В двух автоматах кофе заканчивается с вероятностью 0,3 в каждом. Вероятность, что кофе останется в обоих, равна 0,55. Найдите вероятность, что он закончится в обоих.",
+        answers: ["0.15", "0,15"]
       },
       {
-        kim: 12, tier: "Продвинутый", weight: 2.5, topic: "Производная",
-        text: "Найдите точку минимума функции y = x² − 6x + 11.",
-        answers: ["3"]
+        kim: 6, tier: "Ловушка ОДЗ", weight: 2.2, topic: "Уравнения",
+        text: "Решите log₃(0,25 − x) = log₃(x² − x). Если корней несколько, запишите больший.",
+        answers: ["-0.5", "-0,5"]
+      },
+      {
+        kim: 7, tier: "Обратный логарифм", weight: 2.0, topic: "Выражения",
+        text: "Найдите log_a(b⁶ · √a), если log_b(a) = −2.",
+        answers: ["-2.5", "-2,5"]
+      },
+      {
+        kim: 9, tier: "Ловушка вопроса", weight: 2.2, topic: "Прикладные задачи",
+        text: "Энергия Q = mv²·sin²α (m = 10, v = 8). При каком наименьшем угле 2α (в градусах!) выделится не менее 480 Дж?",
+        answers: ["120"]
+      },
+      {
+        kim: 10, tier: "Весь рейс", weight: 2.5, topic: "Текстовые задачи",
+        text: "Катер (28 км/ч) прошёл по течению (2 км/ч), постоял 4 ч и вернулся обратно за 18 ч всего. Сколько км он прошёл за ВЕСЬ рейс (туда и обратно)?",
+        answers: ["390"]
+      },
+      {
+        kim: 12, tier: "Точка экстремума", weight: 2.5, topic: "Производная",
+        text: "Найдите точку минимума функции y = (77 − x)·e^(77 − x).",
+        answers: ["78"]
       }
     ];
 
@@ -4012,10 +4131,10 @@
     }
 
     function finishDiagnostic() {
-      // Считаем стартовые первичные баллы на основе решённых уровней (минимум 3 первичных = 17 б.)
+      // Считаем стартовые первичные баллы по 10 каверзным заданиям (сумма весов = 20)
       const earnedWeight = diagAnswersLog.reduce((sum, item) => sum + (item.ok ? item.weight : 0), 0);
-      const basePrimary = Math.max(3, Math.min(16, Math.round(2 + earnedWeight)));
-      const startSec = EGE_PROF_SCALE[Math.min(basePrimary, EGE_PROF_SCALE.length - 1)] || 27;
+      const basePrimary = Math.max(1, Math.min(16, Math.round(1 + earnedWeight * 0.72)));
+      const startSec = EGE_PROF_SCALE[Math.min(basePrimary, EGE_PROF_SCALE.length - 1)] || 11;
 
       let lvl = "Начальный уровень (укрепляем базу)";
       if (startSec >= 72) lvl = "Сильная база (целимся в 85–100 б.)";
@@ -4027,7 +4146,7 @@
       state.diagStartScore = startSec;
       state.diagLevel = lvl;
 
-      recalcRealScore();
+      recalcRealScore(true);
       saveState();
       renderHUD();
       renderRoadmap();
@@ -4047,10 +4166,13 @@
       spawnConfetti();
     }
 
-    // Честный пересчёт прогноза баллов по владению каждым номером КИМ
-    function recalcRealScore() {
+    // Честный двусторонний пересчёт прогноза баллов: растёт при безошибочных решениях и падает при ошибках
+    function recalcRealScore(silent = false) {
+      const prevScore = state.score || 0;
       let practicedPrimary = 0;
       let practicedWeightSum = 0;
+      let recentErrors = 0;
+      let recentChecks = 0;
 
       Object.entries(state.kimStats).forEach(([kKey, st]) => {
         const kimNum = Number(kKey);
@@ -4059,25 +4181,43 @@
         const acc = rec
           ? rec.reduce((a, b) => a + b, 0) / rec.length
           : (st.total > 0 ? st.ok / st.total : 0);
-        // Уверенность растёт с количеством попыток: 1 попытка = 0.55, 2 = 0.85, 3+ = 1.0
+
+        if (rec) {
+          recentChecks += rec.length;
+          recentErrors += rec.filter((x) => x < 0.5).length;
+        }
+
         const attempts = rec ? rec.length : st.total;
-        const conf = attempts >= 3 ? 1 : (attempts === 2 ? 0.85 : 0.55);
+        const conf = attempts >= 3 ? 1 : (attempts === 2 ? 0.85 : 0.6);
 
         practicedPrimary += w * acc * conf;
         practicedWeightSum += w * conf;
       });
 
-      // Если диагностика пройдена, комбинируем стартовую базу и реальную практику
       let effectivePrimary = practicedPrimary;
       if (state.diagDone) {
         const base = state.diagBasePrimary || 3;
-        // Практика постепенно замещает стартовую оценку и растит балл выше базы
-        const blendFactor = Math.min(1, practicedWeightSum / 14);
-        effectivePrimary = base * (1 - blendFactor * 0.65) + practicedPrimary;
+        const blendFactor = Math.min(1, practicedWeightSum / 10);
+        // Частые ошибки тянут прогноз вниз, а чистые серии плавно поднимают выше старта
+        const errorRate = recentChecks > 0 ? recentErrors / recentChecks : 0;
+        const errorPenalty = errorRate > 0.35 ? (errorRate - 0.35) * 6 : 0;
+        effectivePrimary = Math.max(1, base * (1 - blendFactor * 0.75) + practicedPrimary - errorPenalty);
       }
 
       const clampedPrimary = Math.max(0, Math.min(EGE_PROF_SCALE.length - 1, Math.round(effectivePrimary)));
-      state.score = EGE_PROF_SCALE[clampedPrimary] || 0;
+      const newScore = EGE_PROF_SCALE[clampedPrimary] || 0;
+      state.score = newScore;
+
+      if (!silent && state.diagDone && prevScore > 0 && newScore !== prevScore) {
+        const diff = newScore - prevScore;
+        if (diff > 0) {
+          SFX.scoreUp();
+          spawnFloatText(`📈 Прогноз +${diff} б.`, "#225D49");
+        } else if (diff < 0) {
+          SFX.scoreDown();
+          spawnFloatText(`📉 Прогноз ${diff} б.`, "#DF4B3B");
+        }
+      }
       return state.score;
     }
 
@@ -4456,6 +4596,173 @@
 
       updateAiQuotaBadge();
       updateRoomStoryPill();
+      updateRoomRankPill();
+    }
+
+    // ==================== 9.2 РАНГИ, ДОСТИЖЕНИЯ И ПОГОВОРКИ-ЗАПОМИНАЛКИ ====================
+    const RANKS = [
+      { need: 0,   icon: "🌱", short: "Новичок",    title: "Новичок петли",      reward: 0 },
+      { need: 5,   icon: "🔍", short: "Ловец",      title: "Ловец ловушек",      reward: 50 },
+      { need: 15,  icon: "⚡", short: "Взломщик",   title: "Взломщик КИМ",       reward: 70 },
+      { need: 35,  icon: "🎯", short: "Мастер Ч.1", title: "Мастер Части 1",     reward: 100 },
+      { need: 65,  icon: "🔥", short: "Повелитель", title: "Повелитель ЕГЭ",     reward: 150 },
+      { need: 100, icon: "👑", short: "Легенда",    title: "Легенда 100 баллов", reward: 250 }
+    ];
+
+    const ACHIEVEMENTS = [
+      { id: "ach_diag",  icon: "🎯", title: "Калибровка",       desc: "Пройти входной тест",      reward: 40,  check: () => Boolean(state.diagDone) },
+      { id: "ach_fever", icon: "🔥", title: "Режим FEVER",      desc: "Поймать комбо x3",         reward: 50,  check: () => (state.dailyQuests && state.dailyQuests.maxCombo >= 3) },
+      { id: "ach_blitz", icon: "⚡", title: "Спидраннер",       desc: "Пройти Блиц-спидран",      reward: 60,  check: () => (state.dailyQuests && state.dailyQuests.blitzDone >= 1) },
+      { id: "ach_fix",   icon: "🩹", title: "Работа над собой", desc: "Закрыть задачу из ошибок", reward: 40,  check: () => (state.mistakesFixed || 0) >= 1 },
+      { id: "ach_10",    icon: "📚", title: "Десятка в зачёт",  desc: "Решить 10 разных задач",   reward: 80,  check: () => state.solvedIds.length >= 10 },
+      { id: "ach_50",    icon: "🚀", title: "Полтинник",        desc: "Решить 50 разных задач",   reward: 150, check: () => state.solvedIds.length >= 50 },
+      { id: "ach_story", icon: "🎬", title: "Хранитель петли",  desc: "Пройти 4 главы сюжета",    reward: 70,  check: () => (state.storyRead || []).length >= 4 },
+      { id: "ach_rich",  icon: "💎", title: "Половина пути",    desc: "Накопить 750 ₽ в копилке", reward: 50,  check: () => state.walletRub >= 750 }
+    ];
+
+    const KIM_MNEMONICS = {
+      1:  "🐭 Биссектриса — это крыса, что бегает по углам и делит угол пополам. А внешний угол равен сумме двух не смежных с ним!",
+      2:  "📏 Векторы перпендикулярны ⇔ скалярное произведение = 0. Умножай x на x, y на y и складывай!",
+      3:  "📦 Масштаб вырос в k раз? Площадь вырастет в k², а объём — аж в k³!",
+      4:  "🎲 Вероятность всегда от 0 до 1. Если получилось больше 1 — перепроверь, не перевернул ли дробь!",
+      5:  "☕ «И» — умножаем, «ИЛИ» (несовместные) — складываем, «НЕ» — вычитаем из 1.",
+      6:  "🚧 Логарифм и корень любят ОДЗ: подставил корень в исходник — спас балл!",
+      7:  "🐴 Лошадиное правило: π/2 и 3π/2 — киваем (меняем sin ↔ cos); π и 2π — мотаем (не меняем).",
+      8:  "⛰️ Горка и ямка: производная идёт с «+» на «−» — максимум (горка), с «−» на «+» — минимум (ямка).",
+      9:  "⏱ Перечитывай последний вопрос: просят α или 2α? Минуты или часы?",
+      10: "🚤 По течению — скорости складываем, против — вычитаем. И проверь, не просят ли ВЕСЬ путь туда-обратно!",
+      11: "📈 Жирные точки на сетке — это бесплатные уравнения. Подставил (x; y) — нашёл коэффициенты!",
+      12: "🎯 Точка минимума — пиши x. Наименьшее значение — подставь x в саму функцию y!"
+    };
+
+    function getMnemonicForKim(kim) {
+      return KIM_MNEMONICS[Number(kim)] || "";
+    }
+
+    function showKimMnemonic() {
+      const t = currentTask();
+      SFX.penClick();
+      if (!t) return;
+      const m = getMnemonicForKim(t.kim);
+      if (m) {
+        setStudyEmotion("happy", m);
+      } else {
+        setStudyEmotion("idle", "💡 Совет по задаче: сначала выпиши всё, что дано, и проверь знаки на каждом шаге!");
+      }
+    }
+
+    function getRankIndex(solvedCount) {
+      let idx = 0;
+      for (let i = 0; i < RANKS.length; i++) {
+        if (solvedCount >= RANKS[i].need) idx = i;
+      }
+      return idx;
+    }
+
+    function updateRoomRankPill() {
+      const idx = getRankIndex(state.solvedIds.length);
+      const r = RANKS[idx] || RANKS[0];
+      const ic = document.getElementById("roomRankIcon");
+      const tx = document.getElementById("roomRankText");
+      if (ic) ic.textContent = r.icon;
+      if (tx) tx.textContent = r.short;
+    }
+
+    function checkRankUp() {
+      const newIdx = getRankIndex(state.solvedIds.length);
+      if (newIdx > (state.rankIdx || 0)) {
+        let totalBonus = 0;
+        for (let i = (state.rankIdx || 0) + 1; i <= newIdx; i++) {
+          totalBonus += RANKS[i].reward || 0;
+        }
+        state.rankIdx = newIdx;
+        state.walletRub += totalBonus;
+        saveState();
+        const r = RANKS[newIdx];
+        setTimeout(() => {
+          SFX.rankUp();
+          spawnConfetti();
+          showSpoilerBanner(
+            `🎖 НОВЫЙ РАНГ: ${r.icon} ${r.title.toUpperCase()}!`,
+            `Отличный темп! Бонус за звание: +${totalBonus} ₽ в Кошелёк дисциплины.`,
+            "fox",
+            null
+          );
+        }, 300);
+      }
+    }
+
+    function renderRankAndAchievements() {
+      const solved = state.solvedIds.length;
+      const idx = getRankIndex(solved);
+      const cur = RANKS[idx];
+      const next = RANKS[idx + 1] || null;
+
+      const icEl = document.getElementById("roadmapRankIcon");
+      const ttlEl = document.getElementById("roadmapRankTitle");
+      const rewEl = document.getElementById("roadmapRankNextReward");
+      const barEl = document.getElementById("roadmapRankBar");
+      const subEl = document.getElementById("roadmapRankSub");
+
+      if (icEl) icEl.textContent = cur.icon;
+      if (ttlEl) ttlEl.textContent = cur.title;
+      if (next) {
+        const span = Math.max(1, next.need - cur.need);
+        const pct = Math.min(100, Math.round(((solved - cur.need) / span) * 100));
+        const left = Math.max(0, next.need - solved);
+        if (rewEl) rewEl.textContent = `+${next.reward} ₽`;
+        if (barEl) barEl.style.width = `${pct}%`;
+        if (subEl) subEl.textContent = `Ещё ${left} зад. до звания «${next.icon} ${next.title}»`;
+      } else {
+        if (rewEl) rewEl.textContent = "MAX 👑";
+        if (barEl) barEl.style.width = "100%";
+        if (subEl) subEl.textContent = "Максимальное звание достигнуто! Ты готов рвать ЕГЭ!";
+      }
+
+      const grid = document.getElementById("achievementsGrid");
+      const badge = document.getElementById("achProgressBadge");
+      if (!grid) return;
+
+      const claimed = state.claimedAchievements || [];
+      let unlockedCount = 0;
+
+      grid.innerHTML = ACHIEVEMENTS.map((a) => {
+        const isClaimed = claimed.includes(a.id);
+        const isDone = isClaimed || a.check();
+        if (isDone) unlockedCount++;
+        return `
+          <div class="comic-card-alt p-2.5 flex flex-col justify-between gap-1.5 ${isDone ? "bg-[#FFFDF8]" : "opacity-65"}">
+            <div>
+              <div class="flex items-center justify-between gap-1 mb-0.5">
+                <span class="text-base leading-none">${a.icon}</span>
+                <span class="text-[10px] font-black ${isClaimed ? "text-[#225D49]" : "text-[#DF4B3B]"}">${isClaimed ? "✓" : `+${a.reward}₽`}</span>
+              </div>
+              <p class="text-[11px] font-black leading-tight">${a.title}</p>
+              <p class="text-[9.5px] font-bold opacity-75 leading-tight mt-0.5">${a.desc}</p>
+            </div>
+            ${isClaimed
+              ? `<span class="text-[10px] font-black text-[#225D49]">Забрано ✓</span>`
+              : (isDone
+                ? `<button onclick="claimAchievement('${a.id}', ${a.reward})" class="comic-btn w-full py-1 text-[10px] font-black bg-[#F5A623] text-[#241C15]">Забрать +${a.reward} ₽</button>`
+                : `<span class="text-[9.5px] font-black opacity-55">В процессе...</span>`)}
+          </div>
+        `;
+      }).join("");
+
+      if (badge) badge.textContent = `${unlockedCount} / ${ACHIEVEMENTS.length}`;
+    }
+
+    function claimAchievement(id, reward) {
+      if (!Array.isArray(state.claimedAchievements)) state.claimedAchievements = [];
+      if (state.claimedAchievements.includes(id)) return;
+      state.claimedAchievements.push(id);
+      state.walletRub += reward;
+      saveState();
+      SFX.rankUp();
+      spawnConfetti();
+      spawnFloatText(`🎖 +${reward} ₽`, "#F5A623");
+      renderHUD();
+      renderRoadmap();
     }
 
     function cycleMood() {
@@ -4901,15 +5208,16 @@
       } else {
         scoreValEl.textContent = "?";
         barEl.style.width = "8%";
-        metaEl.innerHTML = `<span>Пройди входной тест (6 задач), чтобы точно определить стартовый балл ЕГЭ.</span>`;
-        diagBtn.textContent = "🎯 Пройти входной тест (2 мин)";
+        metaEl.innerHTML = `<span>Пройди входной тест (10 каверзных задач), чтобы точно определить стартовый балл ЕГЭ.</span>`;
+        diagBtn.textContent = "🎯 Пройти входной тест (10 задач)";
         diagBtn.className = "comic-btn w-full py-2 text-xs font-black bg-[#F5A623] text-[#241C15]";
       }
       document.getElementById("roadmapSolvedCount").textContent = `Решено: ${state.solvedIds.length}`;
 
       const dq = state.dailyQuests;
       const quests = [
-        { id: "q3", title: "Решить 3 задачи за день", cur: dq.solved, need: 3, reward: 50 },
+        { id: "q3", title: "Разминка: решить 3 задачи", cur: dq.solved, need: 3, reward: 50 },
+        { id: "q5", title: "Цель дня: решить 5 задач", cur: dq.solved, need: 5, reward: 70 },
         { id: "qc3", title: "Поймать комбо x3 (Fever Mode)", cur: dq.maxCombo, need: 3, reward: 60 },
         { id: "qb1", title: "Пройти 1 Блиц-спидран", cur: dq.blitzDone, need: 1, reward: 80 }
       ];
@@ -4949,6 +5257,7 @@
       }).join("") : `<p class="text-xs font-bold opacity-70 text-center py-2">Реши пару задач в тетради — здесь появится карта точности по КИМ!</p>`;
 
       renderStoryChaptersList();
+      renderRankAndAchievements();
     }
 
     function claimDailyQuest(id, reward) {
@@ -5907,7 +6216,12 @@
             { t: "Векторы", b: "|a| = √(x² + y²); a · b = x₁x₂ + y₁y₂ = |a||b|cos α." },
             { t: "Логарифмы", b: "log_a(bc) = log_a b + log_a c; log_a(b/c) = log_a b − log_a c; a^(log_a b) = b." },
             { t: "Тригонометрия", b: "sin²α + cos²α = 1; sin 2α = 2sin α cos α; cos 2α = cos²α − sin²α = 1 − 2sin²α." },
-            { t: "Стереометрия", b: "V_цил = πR²h; V_кон = ⅓πR²h; V_пир = ⅓S_осн·h; S_шара = 4πR²." }
+            { t: "Стереометрия", b: "V_цил = πR²h; V_кон = ⅓πR²h; V_пир = ⅓S_осн·h; S_шара = 4πR²." },
+            { t: "🐴 Лошадиное правило (приведение)", b: "Если в скобке π/2 или 3π/2 — киваем головой (вертикаль): «Да, меняем sin ↔ cos». Если π или 2π — мотаем головой (горизонталь): «Нет, не меняем»." },
+            { t: "⛰️ Горка и ямка (производная)", b: "Производная идёт с «+» на «−» — это вершина горки (максимум). С «−» на «+» — дно ямки (минимум)." },
+            { t: "🐭 Биссектриса — это крыса", b: "Которая бегает по углам и делит угол пополам. А медиана — обезьяна, которая прыгает по сторонам и делит сторону пополам." },
+            { t: "📐 Тангенс — «Сверху Красиво»", b: "tg α = sin α / cos α: Синус (С) сверху, Косинус (К) снизу. Котангенс — ровно наоборот." },
+            { t: "🔄 Обратный логарифм", b: "Поменял местами основание и аргумент — переверни дробь: log_a(b) = 1 / log_b(a)." }
           ];
       document.getElementById("formulasList").innerHTML = items.map((x) => `
         <div class="comic-card-alt p-2.5">
@@ -6081,6 +6395,19 @@
       const el = document.getElementById(id);
       if (el) el.classList.add("open");
       if (id === "modalProfile") updateProfileButtons();
+      if (id === "modalTutor") {
+        const pct = Math.min(100, Math.round((state.walletRub / 1500) * 100));
+        const txt = document.getElementById("tutorProgressText");
+        const bar = document.getElementById("tutorProgressBar");
+        const btn = document.getElementById("btnBookTutor");
+        if (txt) txt.textContent = `${state.walletRub} / 1 500 ₽ (${pct}%)`;
+        if (bar) bar.style.width = `${pct}%`;
+        if (btn) {
+          btn.textContent = state.walletRub >= 1500
+            ? "🎉 Забрать БЕСПЛАТНЫЙ разбор 1-на-1 →"
+            : `Записаться сейчас (или докопи ${1500 - state.walletRub} ₽)`;
+        }
+      }
     }
 
     function closeModal(id) {
