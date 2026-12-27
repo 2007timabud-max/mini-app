@@ -429,6 +429,38 @@
       transform: translateY(0) scale(1);
     }
 
+    .speech-bubble.is-cat {
+      border-color: #241C15;
+      background: #FFFDF8;
+    }
+
+    .speech-bubble.is-fox {
+      border-color: #241C15;
+      background: #FFF6E0;
+    }
+
+    .speech-tag {
+      display: inline-block;
+      font-size: 9px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 1px 6px;
+      border-radius: 6px;
+      border: 1.5px solid var(--ink);
+      margin-bottom: 3px;
+    }
+
+    .speech-tag.cat {
+      background: #225D49;
+      color: #FDF6E7;
+    }
+
+    .speech-tag.fox {
+      background: #F5A623;
+      color: #241C15;
+    }
+
     .steam-wisp {
       position: absolute;
       width: 10px;
@@ -1542,7 +1574,7 @@
         </div>
 
         <img id="roomImage" src="./room_idle.jpg" class="room-media" alt="Комната Компаньона" />
-        <video id="roomIdleVideo" class="room-media hidden" muted loop playsinline webkit-playsinline preload="auto"></video>
+        <video id="roomIdleVideo" class="room-media opacity-0 transition-opacity duration-500" autoplay muted loop playsinline webkit-playsinline preload="auto" poster="./room_idle.jpg"></video>
 
         <!-- Живой свет из окна и мерцание гирлянды -->
         <div class="sun-beam"></div>
@@ -1615,6 +1647,8 @@
 
       <!-- ОБЛАЧКО РЕПЛИКИ ПЕРСОНАЖА -->
       <div id="roomBubble" class="speech-bubble" style="left: 12px; top: 86px;"></div>
+      <div id="roomBubbleCat" class="speech-bubble is-cat" style="left: 10px; top: 86px; max-width: 215px;"></div>
+      <div id="roomBubbleFox" class="speech-bubble is-fox" style="right: 10px; top: 158px; max-width: 215px;"></div>
 
       <!-- СЛОЙ КИНОПЕРЕХОДОВ -->
       <div id="transitionLayer" onclick="skipTransition()">
@@ -4407,63 +4441,193 @@
       showRoomBubble(msg);
     }
 
-    function tapCharacter(who) {
-      SFX.penClick();
-      const stage = getStoryStage();
-      const catByStage = {
-        0: [
-          "Посмотри на будильник. Он стоит на 19:30 уже больше часа...",
-          "У меня кофе в кружке вообще не остывает. Нажми на «Главу 1» сверху.",
-          "Мне кажется, или мы уже решали этот вариант вчера? Открой сюжет 🎬"
-        ],
-        1: [
-          "Записка на полях точно написана твоим почерком. Реши 2 задачи — проверим будильник!",
-          "Лис слишком нервничает, когда я смотрю на его куртку...",
-          "Каждая решённая задача сдвигает стрелку. Погнали в тетрадь!"
-        ],
-        2: [
-          "Пропуск на 30 мая у Лиса... Значит, выход из петли реально существует.",
-          "Формулы на стене начали тускнеть — время петли на исходе, решаем дальше!",
-          "Не отвлекайся: ещё пара задач, и мы поймём, кто запер комнату."
-        ],
-        3: [
-          "Ноутбук сам поймал сигнал из 30 мая! Ещё чуть-чуть до полуночи.",
-          "Последний рывок до Кода выхода — откроем Главу 4 и выберемся отсюда."
-        ],
-        4: [
-          "Кофе наконец остыл, а на календаре 30 мая. Мы сделали это!",
-          "Петля закрыта. Теперь спокойно добиваем слабые номера перед реальным ЕГЭ."
-        ]
-      };
-      const foxByStage = {
-        0: [
-          "Да забей ты на часы, Кот, просто батарейка села! Открой лучше Главу 1.",
-          "Опять эта же птица за окном пролетела... Ладно, это реально странно."
-        ],
-        1: [
-          "Нет у меня ничего в кармане! Давай лучше пару задач решим, ок?",
-          "Если будильник сдвинется после двух задач — я всё объясню. Честно."
-        ],
-        2: [
-          "Я правда хотел как лучше, бро! Я видел, как ты перенервничал 30 мая...",
-          "Помоги добить задачи до Главы 3 — я чувствую, как петля начинает сыпаться!"
-        ],
-        3: [
-          "Ноут светится сам по себе! Там реальный препод с той стороны, прикинь?!",
-          "Осталось совсем чуть-чуть — взломаем финал и выходим в 30 мая!"
-        ],
-        4: [
-          "We did it, bro! Никаких больше повторов — теперь только сотка на экзамене!",
-          "Го в Блиц на 90 секунд, закрепим формулы перед Сезоном 2!"
-        ]
-      };
+    // ==================== ЖИВЫЕ ИИ-ДИАЛОГИ КОТА И ЛИСА В КОМНАТЕ ====================
+    let charTalkBusy = false;
+    let roomBanterHistory = [];
+    let roomBanterTimers = [];
 
-      const pool = who === "cat" ? (catByStage[stage] || catByStage[0]) : (foxByStage[stage] || foxByStage[0]);
-      const msg = pool[Math.floor(Math.random() * pool.length)];
-      showRoomBubble(msg, who === "cat" ? "12px" : "auto", who === "fox" ? "12px" : "auto");
+    function clearRoomBanter() {
+      roomBanterTimers.forEach((t) => clearTimeout(t));
+      roomBanterTimers = [];
+      stopTypewriter("roomBubbleCatText", false);
+      stopTypewriter("roomBubbleFoxText", false);
+      const bCat = document.getElementById("roomBubbleCat");
+      const bFox = document.getElementById("roomBubbleFox");
+      if (bCat) bCat.classList.remove("visible");
+      if (bFox) bFox.classList.remove("visible");
+    }
+
+    function showCharacterBubble(who, text, useTypewriter = true) {
+      const id = who === "cat" ? "roomBubbleCat" : "roomBubbleFox";
+      const textId = who === "cat" ? "roomBubbleCatText" : "roomBubbleFoxText";
+      const el = document.getElementById(id);
+      if (!el) return;
+
+      const label = who === "cat" ? "🐱 Кот" : "🦊 Лего-лис";
+      el.innerHTML = `<span class="speech-tag ${who}">${label}</span><div id="${textId}"></div>`;
+      el.classList.add("visible");
+
+      if (useTypewriter) {
+        runTypewriter(textId, text, who, 20);
+      } else {
+        const tEl = document.getElementById(textId);
+        if (tEl) tEl.textContent = text;
+      }
+    }
+
+    function parseBanterReply(raw) {
+      if (!raw) return null;
+      const lines = raw
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean);
+
+      let first = "";
+      let second = "";
+
+      for (const line of lines) {
+        const m1 = line.match(/^(?:1[\.\):\-]|кот\s*[:\-]|лис\s*[:\-])\s*(.+)$/i);
+        if (!first && m1) {
+          first = m1[1].trim();
+          continue;
+        }
+        const m2 = line.match(/^(?:2[\.\):\-]|кот\s*[:\-]|лис\s*[:\-])\s*(.+)$/i);
+        if (first && !second && m2) {
+          second = m2[1].trim();
+          break;
+        }
+      }
+
+      if (!first && lines.length >= 2) {
+        first = lines[0].replace(/^[\d\.\)\-\s]+/, "").trim();
+        second = lines[1].replace(/^[\d\.\)\-\s]+/, "").trim();
+      }
+
+      const clean = (s) => s.replace(/^["«“]|["»”]$/g, "").replace(/\*/g, "").trim();
+      first = clean(first);
+      second = clean(second);
+
+      if (!first || !second) return null;
+      return { first, second };
+    }
+
+    function getFallbackBanter(firstWho) {
+      const stage = getStoryStage();
+      const pairs = {
+        0: [
+          { cat: "Лис, будильник на 19:30 уже час не двигается...", fox: "Да батарейка села! Открой лучше тетрадь, проверим." },
+          { cat: "Пар над кружкой вообще не исчезает. Тебе не жутко?", fox: "Зато кофе вечно горячий, бро! Решим пару задач?" }
+        ],
+        1: [
+          { cat: "Записка на полях точно не сама появилась. Признавайся!", fox: "Кот, давай без допросов — ещё пара задач и всё увидишь." },
+          { cat: "Ты опять на свою куртку косишься, Лис.", fox: "Просто проверяю, не отвалилась ли лего-пуговица!" }
+        ],
+        2: [
+          { cat: "Пропуск на 30 мая всё ещё у меня в голове не укладывается.", fox: "Главное, что петля уже трещит. Добьём ещё пару номеров!" },
+          { cat: "В 16-м витке мы тоже спорили вместо решения.", fox: "Ладно-ладно, молчу! Тапай по тетради, бро." }
+        ],
+        3: [
+          { cat: "Ноут сам ловит сигнал из 30 мая. До полуночи чуть-чуть!", fox: "Держим темп, я уже почти чувствую свежий воздух снаружи!" }
+        ],
+        4: [
+          { cat: "Кофе наконец остыл. Странно, но я рад этому.", fox: "Петля закрыта! Теперь спокойно тащим ЕГЭ на максимум." }
+        ]
+      };
+      const list = pairs[stage] || pairs[0];
+      const pick = list[Math.floor(Math.random() * list.length)];
+      return firstWho === "cat"
+        ? { first: pick.cat, second: pick.fox }
+        : { first: pick.fox, second: pick.cat };
+    }
+
+    async function tapCharacter(who) {
+      if (charTalkBusy) return;
+      charTalkBusy = true;
+      haptic("light");
+      SFX.penClick();
+
+      // Прячем общее облачко, если оно открыто
+      const genericBubble = document.getElementById("roomBubble");
+      if (genericBubble) genericBubble.classList.remove("visible");
+
+      clearRoomBanter();
+
+      const other = who === "cat" ? "fox" : "cat";
+      const firstName = who === "cat" ? "Кот" : "Лего-лис";
+      const secondName = other === "cat" ? "Кот" : "Лего-лис";
+
+      // Мгновенно показываем индикатор, что персонаж «собирается с мыслями»
+      showCharacterBubble(who, "💭 ...", false);
+
+      const stage = getStoryStage();
+      const stageDesc = {
+        0: "пролог: будильник застыл на 19:30, герои ещё только замечают временную петлю 29 мая",
+        1: "глава 1 пройдена: на полях найдена записка из Витка №17, Кот подозревает, что Лис что-то скрывает",
+        2: "глава 2 пройдена: выяснилось, что Лис откатил день по пропуску наблюдателя из 30 мая, петля трещит",
+        3: "финальная прямая до полуночи: ноутбук ловит сигнал из 30 мая, петля почти разрушена",
+        4: "петля 29 мая разорвана, герои спокойно готовятся к реальному экзамену"
+      }[stage] || "подготовка к экзамену";
+
+      const moodDesc = state.mood === "toxic"
+        ? "дерзкий подкалывающий (режим Токсик, но по-дружески, без оскорблений)"
+        : (state.mood === "sad" ? "слегка грустный и скучающий, просят вернуться к задачам" : "уютный, весёлый и живой (режим Чилл)");
+
+      const recentMemo = roomBanterHistory.length
+        ? `\nНе повторяй темы из прошлых реплик:\n${roomBanterHistory.slice(-4).join("\n")}`
+        : "";
+
+      const sysPrompt = `Ты пишешь живые мини-диалоги для двух персонажей в комнате приложения подготовки к ЕГЭ:
+- Кот: умный, чуть саркастичный и внимательный напарник в зелёном худи с кружкой π.
+- Лего-лис: энергичный, немного суетливый друг из деталей Lego в синей куртке, любит шутить и подбадривать.
+
+Текущее состояние:
+- Настроение комнаты: ${moodDesc}.
+- Сюжет: ${stageDesc}.
+- Прогресс ученика: экзамен ${state.exam}, серия ${state.streak} дней, решено задач ${state.solvedIds.length}, в копилке ${state.walletRub} ₽.
+
+Правила:
+1. Придумай НОВУЮ короткую перепалку ровно из 2 реплик: сначала говорит ${firstName} (ученик только что ткнул по нему), а затем ему отвечает ${secondName}.
+2. Каждая реплика — строго 1 короткое предложение (до 85 символов), естественный разговорный русский, с юмором или деталью из комнаты/учёбы.
+3. СТРОГИЙ ФОРМАТ ОТВЕТА (только 2 строки, без лишнего текста и звёздочек):
+1: <реплика ${firstName}>
+2: <ответ ${secondName}>${recentMemo}`;
+
+      const userPrompt = `Ученик тапнул по персонажу: ${firstName}. Сгенерируй свежую перепалку с ${secondName}.`;
+
+      let banter = null;
+      try {
+        const raw = await callGeminiAPI([{ role: "user", parts: [{ text: userPrompt }] }], sysPrompt);
+        banter = parseBanterReply(raw);
+      } catch (e) {}
+
+      if (!banter) {
+        banter = getFallbackBanter(who);
+      } else {
+        roomBanterHistory.push(`${firstName}: ${banter.first} | ${secondName}: ${banter.second}`);
+        if (roomBanterHistory.length > 8) roomBanterHistory.shift();
+      }
+
+      // 1-я реплика (персонаж, по которому тапнули)
+      showCharacterBubble(who, banter.first, true);
+
+      // 2-я реплика (ответ собеседника) — вылетает сразу после допечатывания первой
+      const firstDur = Math.min(2400, Math.max(950, banter.first.length * 22 + 350));
+      const tReply = setTimeout(() => {
+        showCharacterBubble(other, banter.second, true);
+        charTalkBusy = false;
+
+        const secondDur = Math.min(2600, Math.max(1000, banter.second.length * 22));
+        const tHide = setTimeout(() => {
+          clearRoomBanter();
+        }, secondDur + 4800);
+        roomBanterTimers.push(tHide);
+      }, firstDur);
+
+      roomBanterTimers.push(tReply);
     }
 
     function showRoomBubble(text, left = "12px", right = "auto") {
+      clearRoomBanter();
       const b = document.getElementById("roomBubble");
       b.style.left = left;
       b.style.right = right;
@@ -6003,23 +6167,57 @@
     }
 
     // Оживление главного экрана: автоподхват бесшовного room_idle.mp4 + микро-параллакс
-    async function initRoomLivingScene() {
+    function initRoomLivingScene() {
       const vid = document.getElementById("roomIdleVideo");
       if (vid) {
-        try {
-          const res = await fetchWithTimeout("./room_idle.mp4", {}, 8000);
-          const ct = (res.headers.get("content-type") || "").toLowerCase();
-          if (res.ok && !ct.includes("text/html")) {
-            const blob = await res.blob();
-            if (blob && blob.size > 4096) {
-              vid.src = URL.createObjectURL(blob);
-              vid.oncanplay = () => {
-                vid.classList.remove("hidden");
-                vid.play().catch(() => {});
+        vid.muted = true;
+        vid.defaultMuted = true;
+        vid.playsInline = true;
+        vid.loop = true;
+        vid.autoplay = true;
+        vid.setAttribute("muted", "");
+        vid.setAttribute("playsinline", "");
+        vid.setAttribute("webkit-playsinline", "");
+
+        let unlocked = false;
+        const showAndPlay = () => {
+          const p = vid.play();
+          if (p && typeof p.then === "function") {
+            p.then(() => {
+              unlocked = true;
+              vid.classList.remove("opacity-0");
+            }).catch(() => {
+              // На iOS (особенно в режиме энергосбережения) видео стартует после первого касания
+              const unlockOnTap = () => {
+                if (unlocked) return;
+                vid.muted = true;
+                vid.play().then(() => {
+                  unlocked = true;
+                  vid.classList.remove("opacity-0");
+                }).catch(() => {});
               };
-            }
+              document.addEventListener("touchstart", unlockOnTap, { once: true, passive: true });
+              document.addEventListener("pointerdown", unlockOnTap, { once: true, passive: true });
+            });
+          } else {
+            vid.classList.remove("opacity-0");
           }
-        } catch (e) {}
+        };
+
+        vid.addEventListener("loadeddata", showAndPlay, { once: true });
+        vid.addEventListener("canplay", showAndPlay, { once: true });
+        vid.addEventListener("playing", () => {
+          unlocked = true;
+          vid.classList.remove("opacity-0");
+        });
+        vid.addEventListener("error", () => {
+          vid.classList.add("opacity-0");
+        });
+
+        // Прямая ссылка вместо Blob — обязательное требование iOS WKWebView для MP4
+        vid.src = "./room_idle.mp4?v=2";
+        vid.load();
+        showAndPlay();
       }
 
       const stage = document.getElementById("screenRoom");
