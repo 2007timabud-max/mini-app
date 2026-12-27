@@ -439,6 +439,33 @@
       background: #FFF6E0;
     }
 
+    .room-banter-stack {
+      position: absolute;
+      top: 86px;
+      left: 10px;
+      right: 10px;
+      z-index: 26;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .room-banter-stack .speech-bubble {
+      position: relative;
+      max-width: 78%;
+      padding: 7px 11px;
+      font-size: 11.5px;
+    }
+
+    .room-banter-stack .speech-bubble.is-cat {
+      align-self: flex-start;
+    }
+
+    .room-banter-stack .speech-bubble.is-fox {
+      align-self: flex-end;
+    }
+
     .speech-tag {
       display: inline-block;
       font-size: 9px;
@@ -1574,7 +1601,7 @@
         </div>
 
         <img id="roomImage" src="./room_idle.jpg" class="room-media" alt="Комната Компаньона" />
-        <video id="roomIdleVideo" class="room-media opacity-0 transition-opacity duration-500" autoplay muted loop playsinline webkit-playsinline preload="auto" poster="./room_idle.jpg"></video>
+        <video id="roomIdleVideo" class="room-media opacity-0 transition-opacity duration-500" autoplay muted loop playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="auto" poster="./room_idle.jpg"></video>
 
         <!-- Живой свет из окна и мерцание гирлянды -->
         <div class="sun-beam"></div>
@@ -1647,8 +1674,10 @@
 
       <!-- ОБЛАЧКО РЕПЛИКИ ПЕРСОНАЖА -->
       <div id="roomBubble" class="speech-bubble" style="left: 12px; top: 86px;"></div>
-      <div id="roomBubbleCat" class="speech-bubble is-cat" style="left: 10px; top: 86px; max-width: 215px;"></div>
-      <div id="roomBubbleFox" class="speech-bubble is-fox" style="right: 10px; top: 158px; max-width: 215px;"></div>
+      <div id="roomBanterStack" class="room-banter-stack">
+        <div id="roomBubbleCat" class="speech-bubble is-cat hidden"></div>
+        <div id="roomBubbleFox" class="speech-bubble is-fox hidden"></div>
+      </div>
 
       <!-- СЛОЙ КИНОПЕРЕХОДОВ -->
       <div id="transitionLayer" onclick="skipTransition()">
@@ -4453,19 +4482,24 @@
       stopTypewriter("roomBubbleFoxText", false);
       const bCat = document.getElementById("roomBubbleCat");
       const bFox = document.getElementById("roomBubbleFox");
-      if (bCat) bCat.classList.remove("visible");
-      if (bFox) bFox.classList.remove("visible");
+      if (bCat) { bCat.classList.remove("visible"); bCat.classList.add("hidden"); }
+      if (bFox) { bFox.classList.remove("visible"); bFox.classList.add("hidden"); }
     }
 
     function showCharacterBubble(who, text, useTypewriter = true) {
       const id = who === "cat" ? "roomBubbleCat" : "roomBubbleFox";
       const textId = who === "cat" ? "roomBubbleCatText" : "roomBubbleFoxText";
       const el = document.getElementById(id);
+      const stack = document.getElementById("roomBanterStack");
       if (!el) return;
 
       const label = who === "cat" ? "🐱 Кот" : "🦊 Лего-лис";
       el.innerHTML = `<span class="speech-tag ${who}">${label}</span><div id="${textId}"></div>`;
-      el.classList.add("visible");
+      if (stack && el.classList.contains("hidden")) {
+        stack.appendChild(el);
+      }
+      el.classList.remove("hidden");
+      requestAnimationFrame(() => el.classList.add("visible"));
 
       if (useTypewriter) {
         runTypewriter(textId, text, who, 20);
