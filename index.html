@@ -62,7 +62,7 @@
     .app-frame {
       width: 100%;
       max-width: 430px;
-      height: 100dvh;
+      height: var(--app-h, 100dvh);
       margin: 0 auto;
       position: relative;
       display: flex;
@@ -70,6 +70,7 @@
       background: #E7CEAA;
       overflow: hidden;
       box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+      transition: height 0.12s ease;
     }
 
     @media (min-width: 460px) {
@@ -1007,13 +1008,14 @@
     /* ==================== ПРОЛОГ 0.1: СЦЕНА У ТУРНИКЕТА ППЭ ==================== */
     .p01-stage {
       position: relative;
-      height: 250px;
+      height: clamp(160px, 28dvh, 224px);
       border: 2.5px solid #241C15;
       border-radius: 16px;
       overflow: hidden;
       background: #273444;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       flex-shrink: 0;
+      transition: height 0.2s ease, margin 0.2s ease;
     }
 
     .p01-camera {
@@ -1023,8 +1025,8 @@
       transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
     }
 
-    .p01-camera.zoom-in { transform: scale(1.08) translateY(-4px); }
-    .p01-camera.zoom-deep { transform: scale(1.16) translateY(-8px); }
+    .p01-camera.zoom-in { transform: scale(1.04) translateY(-2px); }
+    .p01-camera.zoom-deep { transform: scale(1.08) translateY(-3px); }
     .p01-camera.panic-tint { filter: contrast(1.12) saturate(0.82); }
 
     .p01-corridor-bg {
@@ -1055,16 +1057,17 @@
 
     .p01-hud-clock {
       position: absolute;
-      top: 10px;
-      left: 10px;
+      top: 8px;
+      left: 8px;
       z-index: 8;
-      background: var(--cream-paper);
+      background: rgba(253, 246, 231, 0.94);
       border: 2px solid var(--ink);
-      border-radius: 10px;
-      padding: 4px 8px;
+      border-radius: 9px;
+      padding: 2px 7px;
       box-shadow: var(--shadow-sm);
       font-weight: 900;
-      font-size: 11px;
+      font-size: 10px;
+      line-height: 1.25;
     }
 
     .p01-hud-clock span { color: var(--alarm-red); }
@@ -1130,10 +1133,11 @@
       left: 50%;
       bottom: 2%;
       transform: translateX(-50%);
-      width: 155px;
-      height: 175px;
+      width: 132px;
+      height: 150px;
       z-index: 5;
       animation: p01Breathe 2.6s ease-in-out infinite;
+      transition: transform 0.2s ease;
     }
 
     @keyframes p01Breathe {
@@ -1255,13 +1259,13 @@
     }
     .sc-board {
       position: absolute;
-      top: 16px;
+      top: 32px;
       left: 50%;
       transform: translateX(-50%);
-      width: 210px;
-      height: 76px;
+      width: 192px;
+      height: 62px;
       background: #1E4638;
-      border: 3px solid var(--ink);
+      border: 2.5px solid var(--ink);
       border-radius: 10px;
       box-shadow: var(--shadow-sm);
       display: flex;
@@ -1272,34 +1276,35 @@
       font-family: 'Rubik', monospace;
     }
     .sc-board-timer {
-      font-size: 24px;
+      font-size: 20px;
       font-weight: 900;
       color: #FF6B5B;
       letter-spacing: 0.08em;
       text-shadow: 0 0 10px rgba(255, 107, 91, 0.6);
+      line-height: 1.1;
     }
     .sc-blank-paper {
       position: absolute;
-      right: 16px;
-      bottom: 14px;
-      width: 112px;
-      height: 82px;
+      right: 10px;
+      bottom: 10px;
+      width: 104px;
+      height: 70px;
       background: #FFFDF8;
       border: 2.5px solid var(--ink);
       border-radius: 8px;
       box-shadow: var(--shadow-sm);
-      transform: rotate(6deg);
-      padding: 6px;
+      transform: rotate(5deg);
+      padding: 5px;
       z-index: 4;
     }
     .sc-blank-err {
-      margin-top: 6px;
+      margin-top: 4px;
       height: 18px;
       border: 2px solid var(--alarm-red);
       border-radius: 4px;
       background: rgba(223, 75, 59, 0.16);
       color: var(--alarm-red);
-      font-size: 10px;
+      font-size: 9px;
       font-weight: 900;
       display: flex;
       align-items: center;
@@ -1431,6 +1436,63 @@
 
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* ==================== АДАПТАЦИЯ ПОД ТЕЛЕФОН И КЛАВИАТУРУ (iOS / Android) ==================== */
+    .safe-bottom-nav {
+      padding-bottom: max(6px, env(safe-area-inset-bottom));
+    }
+
+    body.kb-open .modal-backdrop.open {
+      align-items: flex-start;
+      padding: 6px;
+    }
+
+    body.kb-open .p01-stage {
+      height: 92px;
+      margin-bottom: 6px;
+    }
+
+    body.kb-open .p01-cat-rig {
+      width: 82px;
+      height: 90px;
+    }
+
+    body.kb-open .sc-board {
+      top: 24px;
+      width: 148px;
+      height: 44px;
+    }
+
+    body.kb-open .sc-board-timer {
+      font-size: 15px;
+    }
+
+    body.kb-open .sc-blank-paper {
+      display: none;
+    }
+
+    body.kb-open .vn-stage {
+      height: 112px;
+      margin-bottom: 6px;
+    }
+
+    body.kb-open .study-char-header {
+      display: none;
+    }
+
+    body.kb-open #modalStudy .notebook-sheet {
+      padding: 8px 10px 8px 24px;
+    }
+
+    body.kb-open #modalStudy .handwriting {
+      font-size: 18px;
+      line-height: 1.15;
+    }
+
+    body.kb-open #aiMessages {
+      min-height: 110px;
+      max-height: 165px;
+    }
   </style>
 </head>
 <body>
@@ -1623,7 +1685,7 @@
     </section>
 
     <!-- ==================== НИЖНЯЯ НАВИГАЦИЯ ==================== -->
-    <nav class="relative z-30 grid grid-cols-4 bg-[#FDF6E7] border-t-[2.5px] border-[#241C15] px-2 py-1.5 shrink-0">
+    <nav class="safe-bottom-nav relative z-30 grid grid-cols-4 bg-[#FDF6E7] border-t-[2.5px] border-[#241C15] px-2 py-1.5 shrink-0">
       <button id="navRoom" onclick="switchView('room')" class="nav-item active flex flex-col items-center gap-0.5 py-0.5">
         <span class="nav-pill px-3.5 py-1 rounded-xl border-2 border-transparent transition">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -1775,9 +1837,9 @@
 
     <!-- ==================== МОДАЛКА 2: 3D ТЕТРАДЬ + ЧЕРНОВИК + БЛАНК ==================== -->
     <div id="modalStudy" class="modal-backdrop">
-      <div class="w-full h-full max-h-[96%] flex flex-col justify-start">
-        <div class="flex items-end gap-2.5 px-1 mb-2 shrink-0">
-          <div class="relative w-16 h-16 rounded-2xl border-[2.5px] border-[#241C15] bg-[#FDF6E7] shadow-[3px_3px_0_#241C15] overflow-hidden shrink-0">
+      <div class="w-full h-full max-h-[98%] flex flex-col justify-start">
+        <div class="study-char-header flex items-end gap-2.5 px-1 mb-2 shrink-0">
+          <div class="relative w-14 h-14 rounded-2xl border-[2.5px] border-[#241C15] bg-[#FDF6E7] shadow-[3px_3px_0_#241C15] overflow-hidden shrink-0">
             <img id="studyCharImg" src="./cat_idle.png?v=6" alt="Компаньон" class="w-full h-full object-cover object-[50%_14%]" onerror="this.style.opacity='0.2'" />
           </div>
           <div class="flex-1 bg-[#FFFDF8] border-[2.5px] border-[#241C15] rounded-2xl shadow-[3px_3px_0_#241C15] px-3 py-2">
@@ -2130,8 +2192,8 @@
 
     <!-- ==================== МОДАЛКА 11: АНИМИРОВАННЫЕ СЦЕНЫ (0.1, 0.2, 0.3, 1.5) ==================== -->
     <div id="modalPrologue01" class="modal-backdrop">
-      <div class="comic-card w-full max-h-[92%] flex flex-col p-3.5 bg-[#FDF6E7] overflow-hidden">
-        <div class="flex items-center justify-between gap-2 mb-2">
+      <div class="comic-card w-full max-h-[96%] flex flex-col p-3 bg-[#FDF6E7] overflow-hidden">
+        <div class="flex items-center justify-between gap-2 mb-2 shrink-0">
           <div class="min-w-0">
             <p id="p01StepPill" class="text-[10px] font-black uppercase tracking-wider text-[#DF4B3B]">ПРОЛОГ 0.1 • 1/5</p>
             <h3 id="p01SceneTitle" class="text-base font-black leading-tight truncate">Турникет и холодные руки</h3>
@@ -2139,94 +2201,97 @@
           <button onclick="closeModal('modalPrologue01')" class="comic-btn bg-[#F4E6CC] w-7 h-7 flex items-center justify-center text-xs font-black shrink-0">✕</button>
         </div>
 
-        <div class="p01-stage">
-          <div id="p01HudClock" class="p01-hud-clock">ППЭ • <span id="p01ClockText">09:58</span> • пульс <span id="p01PulseText">118</span></div>
-          <div id="p01Camera" class="p01-camera">
-            <!-- Слой 1: Турникет ППЭ (0.1) -->
-            <div id="scLayerTurnstile" class="sc-layer active">
-              <div class="p01-corridor-bg"></div>
-              <div class="p01-corridor-lights"></div>
-              <div class="p01-turnstile">
-                <div class="p01-post"><div id="p01LedLeft" class="p01-led"></div></div>
-                <div id="p01Barrier" class="p01-barrier"></div>
-                <div class="p01-post"><div id="p01LedRight" class="p01-led"></div></div>
-              </div>
-            </div>
-
-            <!-- Слой 2: Аудитория ЕГЭ (0.2) -->
-            <div id="scLayerExam" class="sc-layer">
-              <div class="sc-exam-bg"></div>
-              <div class="sc-board">
-                <span class="text-[9px] font-black uppercase opacity-75">До конца экзамена</span>
-                <span id="scExamTimer" class="sc-board-timer">03:15</span>
-              </div>
-              <div class="sc-blank-paper">
-                <p class="text-[8px] font-black uppercase opacity-70">Бланк №1</p>
-                <div id="scBlankErr" class="sc-blank-err">№6: ОШИБКА!</div>
-              </div>
-            </div>
-
-            <!-- Слой 3: Дождь и телефон (0.3) -->
-            <div id="scLayerRain" class="sc-layer">
-              <div class="sc-rain-bg"></div>
-              <div class="sc-rain-drops"></div>
-              <div id="scPhonePopup" class="sc-phone-popup">
-                <p class="text-[9px] font-black text-[#F5A623]">🦊 Лис (напарник)</p>
-                <p id="scPhoneText" class="text-[10px] font-bold leading-tight mt-0.5">Пропущенный (3) • «Стой у входа, я откатываю день!»</p>
-              </div>
-            </div>
-
-            <!-- Слой 4: Архив 17 попыток (1.5) -->
-            <div id="scLayerArchive" class="sc-layer">
-              <div class="sc-archive-bg"></div>
-              <div class="sc-lamp-cone"></div>
-              <div class="sc-dossier">
-                <p class="text-[9px] font-black uppercase text-[#DF4B3B]">АРХИВ • #16</p>
-                <p class="text-[9px] font-bold leading-tight mt-1">Причина срыва: спешка в знаке</p>
-              </div>
-            </div>
-
-            <!-- Персонаж: Кот -->
-            <div id="p01CatRig" class="p01-cat-rig">
-              <img id="p01CatSprite" class="p01-cat-sprite" src="./cat_idle.png?v=6" alt="Кот" />
-              <div id="p01Sweat" class="p01-sweat"></div>
-              <div class="p01-head">
-                <div class="p01-ear left"></div>
-                <div class="p01-ear right"></div>
-                <div class="p01-eyes">
-                  <div class="p01-eye"><div class="p01-pupil" id="p01PupilL"></div></div>
-                  <div class="p01-eye"><div class="p01-pupil" id="p01PupilR"></div></div>
+        <div class="flex-1 min-h-0 overflow-y-auto no-scrollbar flex flex-col">
+          <div class="p01-stage">
+            <div id="p01HudClock" class="p01-hud-clock">ППЭ • <span id="p01ClockText">09:58</span> • пульс <span id="p01PulseText">118</span></div>
+            <div id="p01Camera" class="p01-camera">
+              <!-- Слой 1: Турникет ППЭ (0.1) -->
+              <div id="scLayerTurnstile" class="sc-layer active">
+                <div class="p01-corridor-bg"></div>
+                <div class="p01-corridor-lights"></div>
+                <div class="p01-turnstile">
+                  <div class="p01-post"><div id="p01LedLeft" class="p01-led"></div></div>
+                  <div id="p01Barrier" class="p01-barrier"></div>
+                  <div class="p01-post"><div id="p01LedRight" class="p01-led"></div></div>
                 </div>
               </div>
-              <div class="p01-hoodie"></div>
+
+              <!-- Слой 2: Аудитория ЕГЭ (0.2) -->
+              <div id="scLayerExam" class="sc-layer">
+                <div class="sc-exam-bg"></div>
+                <div class="sc-board">
+                  <span class="text-[9px] font-black uppercase opacity-75">До конца экзамена</span>
+                  <span id="scExamTimer" class="sc-board-timer">03:15</span>
+                </div>
+                <div class="sc-blank-paper">
+                  <p class="text-[8px] font-black uppercase opacity-70">Бланк №1</p>
+                  <div id="scBlankErr" class="sc-blank-err">№6: ОШИБКА!</div>
+                </div>
+              </div>
+
+              <!-- Слой 3: Дождь и телефон (0.3) -->
+              <div id="scLayerRain" class="sc-layer">
+                <div class="sc-rain-bg"></div>
+                <div class="sc-rain-drops"></div>
+                <div id="scPhonePopup" class="sc-phone-popup">
+                  <p class="text-[9px] font-black text-[#F5A623]">🦊 Лис (напарник)</p>
+                  <p id="scPhoneText" class="text-[10px] font-bold leading-tight mt-0.5">Пропущенный (3) • «Стой у входа, я откатываю день!»</p>
+                </div>
+              </div>
+
+              <!-- Слой 4: Архив 17 попыток (1.5) -->
+              <div id="scLayerArchive" class="sc-layer">
+                <div class="sc-archive-bg"></div>
+                <div class="sc-lamp-cone"></div>
+                <div class="sc-dossier">
+                  <p class="text-[9px] font-black uppercase text-[#DF4B3B]">АРХИВ • #16</p>
+                  <p class="text-[9px] font-bold leading-tight mt-1">Причина срыва: спешка в знаке</p>
+                </div>
+              </div>
+
+              <!-- Персонаж: Кот -->
+              <div id="p01CatRig" class="p01-cat-rig">
+                <img id="p01CatSprite" class="p01-cat-sprite" src="./cat_idle.png?v=6" alt="Кот" />
+                <div id="p01Sweat" class="p01-sweat"></div>
+                <div class="p01-head">
+                  <div class="p01-ear left"></div>
+                  <div class="p01-ear right"></div>
+                  <div class="p01-eyes">
+                    <div class="p01-eye"><div class="p01-pupil" id="p01PupilL"></div></div>
+                    <div class="p01-eye"><div class="p01-pupil" id="p01PupilR"></div></div>
+                  </div>
+                </div>
+                <div class="p01-hoodie"></div>
+              </div>
+
+              <!-- Персонаж: Лего-лис (друг по математике) -->
+              <img id="p01FoxSprite" class="p01-fox-sprite hidden-fox" src="./fox_idle.png?v=6" alt="Лис" onerror="this.style.display='none'" />
             </div>
-
-            <!-- Персонаж: Лего-лис (друг по математике) -->
-            <img id="p01FoxSprite" class="p01-fox-sprite hidden-fox" src="./fox_idle.png?v=6" alt="Лис" onerror="this.style.display='none'" />
+            <div id="scGlitchOverlay" class="sc-glitch-overlay">⏪ 19:30 • ВИТОК №17</div>
+            <div id="p01SfxPop" class="vn-sfx-pop">ПИК!</div>
+            <div class="p01-vignette"></div>
           </div>
-          <div id="scGlitchOverlay" class="sc-glitch-overlay">⏪ 19:30 • ВИТОК №17</div>
-          <div id="p01SfxPop" class="vn-sfx-pop">ПИК!</div>
-          <div class="p01-vignette"></div>
-        </div>
 
-        <div onclick="onP01BoxTap()" class="comic-card-alt p-2.5 mb-2 flex flex-col gap-1.5 cursor-pointer">
-          <span id="p01Speaker" class="inline-block w-fit px-2 py-0.5 rounded-lg bg-[#F5A623] border-[1.5px] border-[#241C15] text-[10px] font-black">Кот (напарник)</span>
-          <p id="p01LineText" class="text-[13px] font-extrabold leading-snug text-[#241C15] min-h-[42px]"></p>
-          <p id="p01SpoilerText" class="text-[11px] font-black text-[#DF4B3B] min-h-[15px]"></p>
-        </div>
-
-        <div id="p01TaskBox" class="hidden comic-card-alt p-2.5 mb-2 bg-[#FFFDF8]">
-          <p id="p01TaskTitle" class="text-[11px] font-black text-[#225D49] mb-1">Разминка перед входом:</p>
-          <p id="p01TaskQuestion" class="text-xs font-extrabold mb-2"></p>
-          <div class="flex gap-2">
-            <input id="p01AnsInput" type="text" inputmode="decimal" placeholder="Впиши ответ" onkeydown="if(event.key==='Enter') checkP01Warmup()" class="flex-1 bg-[#FDF6E7] border-2 border-[#241C15] rounded-xl px-3 py-1.5 text-sm font-black outline-none" />
-            <button onclick="checkP01Warmup()" class="comic-btn px-3.5 py-1.5 text-xs font-black bg-[#F5A623] text-[#241C15]">Проверить</button>
+          <div onclick="onP01BoxTap()" class="comic-card-alt p-2.5 mb-2 flex flex-col gap-1 cursor-pointer shrink-0">
+            <span id="p01Speaker" class="inline-block w-fit px-2 py-0.5 rounded-lg bg-[#F5A623] border-[1.5px] border-[#241C15] text-[10px] font-black">Кот (напарник)</span>
+            <p id="p01LineText" class="text-[12.5px] font-extrabold leading-snug text-[#241C15] min-h-[34px]"></p>
+            <p id="p01SpoilerText" class="text-[10.5px] font-black text-[#DF4B3B] min-h-[14px]"></p>
           </div>
+
+          <div id="p01TaskBox" class="hidden comic-card-alt p-2.5 mb-2 bg-[#FFFDF8] shrink-0">
+            <p id="p01TaskTitle" class="text-[11px] font-black text-[#225D49] mb-1">Разминка перед входом:</p>
+            <p id="p01TaskQuestion" class="text-xs font-extrabold mb-2"></p>
+            <div class="flex gap-1.5">
+              <button type="button" onclick="toggleMinusSign('p01AnsInput')" class="comic-btn px-2.5 py-1.5 text-sm font-black bg-[#F4E6CC] text-[#241C15] shrink-0" title="Знак минус">±</button>
+              <input id="p01AnsInput" type="text" inputmode="text" autocomplete="off" placeholder="Ответ (напр. -7)" onkeydown="if(event.key==='Enter') checkP01Warmup()" class="flex-1 min-w-0 bg-[#FDF6E7] border-2 border-[#241C15] rounded-xl px-2.5 py-1.5 text-sm font-black outline-none" />
+              <button onclick="checkP01Warmup()" class="comic-btn px-3 py-1.5 text-xs font-black bg-[#F5A623] text-[#241C15] shrink-0">ОК</button>
+            </div>
+          </div>
+
+          <div id="p01ChoiceBox" class="hidden flex flex-col gap-1.5 mb-2 shrink-0"></div>
         </div>
 
-        <div id="p01ChoiceBox" class="hidden flex flex-col gap-1.5 mb-2"></div>
-
-        <button id="p01NextBtn" onclick="nextP01Beat()" class="comic-btn w-full py-2.5 text-xs font-black bg-[#225D49] text-[#FDF6E7]">
+        <button id="p01NextBtn" onclick="nextP01Beat()" class="comic-btn w-full py-2.5 text-xs font-black bg-[#225D49] text-[#FDF6E7] shrink-0 mt-1">
           Дальше →
         </button>
       </div>
@@ -5867,6 +5932,63 @@
     }
 
     // ==================== 12. ИНИЦИАЛИЗАЦИЯ ПРИ ЗАПУСКЕ ====================
+    function toggleMinusSign(inputId) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      const val = inp.value.trim();
+      inp.value = val.startsWith("-") ? val.slice(1) : "-" + val;
+      inp.focus();
+      SFX.penClick();
+    }
+
+    function initMobileViewportAdaptation() {
+      const root = document.documentElement;
+      const isDesktop = window.innerWidth >= 460;
+      if (isDesktop) return;
+
+      let baseHeight = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+
+      const syncViewport = () => {
+        const vvH = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+        const tgH = tg && tg.viewportHeight ? tg.viewportHeight : vvH;
+        const h = Math.round(Math.min(vvH, tgH));
+        if (h > baseHeight) baseHeight = h;
+
+        root.style.setProperty("--app-h", `${h}px`);
+
+        const activeTag = document.activeElement ? document.activeElement.tagName : "";
+        const isTypingField = activeTag === "INPUT" || activeTag === "TEXTAREA";
+        const kbOpen = (h < baseHeight - 110) || (isTypingField && h < baseHeight - 40);
+        document.body.classList.toggle("kb-open", kbOpen);
+        window.scrollTo(0, 0);
+      };
+
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", syncViewport);
+        window.visualViewport.addEventListener("scroll", syncViewport);
+      }
+      window.addEventListener("resize", syncViewport);
+      if (tg && typeof tg.onEvent === "function") {
+        tg.onEvent("viewportChanged", syncViewport);
+      }
+
+      document.addEventListener("focusin", (e) => {
+        if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) {
+          document.body.classList.add("kb-open");
+          setTimeout(() => {
+            syncViewport();
+            try { e.target.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (_) {}
+          }, 180);
+        }
+      });
+
+      document.addEventListener("focusout", () => {
+        setTimeout(syncViewport, 120);
+      });
+
+      syncViewport();
+    }
+
     function initRoomFallback() {
       const img = document.getElementById("roomImage");
       const fallbacks = ["./room_idle.png", "./room_empty.jpg"];
@@ -5919,6 +6041,7 @@
     }
 
     document.addEventListener("DOMContentLoaded", () => {
+      initMobileViewportAdaptation();
       initRoomFallback();
       initRoomLivingScene();
       initP01CatSprite();
