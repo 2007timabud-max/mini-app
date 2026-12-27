@@ -314,6 +314,37 @@
       transform: scale(0.95);
     }
 
+    .hotspot-zone {
+      border: 2px solid rgba(255, 244, 204, 0.72);
+      background: rgba(245, 166, 35, 0.08);
+      box-shadow:
+        0 0 12px rgba(245, 166, 35, 0.55),
+        inset 0 0 10px rgba(255, 248, 224, 0.22);
+      border-radius: 18px;
+      animation: zoneGlow 2.6s ease-in-out infinite;
+      transition: transform 0.14s ease, background 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .hotspot-zone:hover,
+    .hotspot-zone:active {
+      background: rgba(245, 166, 35, 0.22);
+      border-color: #FDF6E7;
+      box-shadow:
+        0 0 18px rgba(245, 166, 35, 0.9),
+        inset 0 0 12px rgba(255, 248, 224, 0.42);
+    }
+
+    @keyframes zoneGlow {
+      0%, 100% {
+        border-color: rgba(255, 244, 204, 0.5);
+        box-shadow: 0 0 8px rgba(245, 166, 35, 0.32), inset 0 0 6px rgba(255, 248, 224, 0.12);
+      }
+      50% {
+        border-color: rgba(255, 248, 224, 0.95);
+        box-shadow: 0 0 16px rgba(245, 166, 35, 0.75), inset 0 0 12px rgba(255, 248, 224, 0.3);
+      }
+    }
+
     .hotspot-dot {
       position: absolute;
       top: 4px;
@@ -1435,29 +1466,20 @@
         <div class="room-dust" style="left: 34%; top: 44%; animation-delay: 4.4s;"></div>
 
         <!-- Кликабельные зоны персонажей -->
-        <div onclick="tapCharacter('cat')" class="hotspot" style="left: 14%; top: 24%; width: 28%; height: 40%;" aria-label="Кот"></div>
-        <div onclick="tapCharacter('fox')" class="hotspot" style="right: 12%; top: 26%; width: 28%; height: 38%;" aria-label="Лего-лис"></div>
+        <div onclick="tapCharacter('cat')" class="hotspot" style="left: 8%; top: 24%; width: 33%; height: 22%;" aria-label="Кот"></div>
+        <div onclick="tapCharacter('fox')" class="hotspot" style="left: 47%; top: 23%; width: 38%; height: 41%;" aria-label="Лего-лис"></div>
 
-        <!-- 1. ТЕТРАДЬ В ЦЕНТРЕ -->
-        <div onclick="triggerAction('notebook', 50, 74)" class="hotspot" style="left: 32%; top: 64%; width: 34%; height: 22%;" aria-label="Тетрадь">
-          <span class="hotspot-dot"></span>
-          <span class="hotspot-badge">Тетрадь</span>
-        </div>
+        <!-- 1. ТЕТРАДЬ НА СТОЛЕ -->
+        <div onclick="triggerAction('notebook', 31, 53)" class="hotspot hotspot-zone" style="left: 18%; top: 47%; width: 26%; height: 12%;" aria-label="Тетрадь"></div>
 
-        <!-- 2. БУДИЛЬНИК -->
-        <div onclick="triggerAction('watch', 18, 84)" class="hotspot" style="left: 8%; top: 76%; width: 22%; height: 18%;" aria-label="Будильник">
-          <span id="badgeAlarmTime" class="hotspot-badge text-[#DF4B3B]">19:30</span>
-        </div>
+        <!-- 2. ЗЛОЙ БУДИЛЬНИК -->
+        <div onclick="triggerAction('watch', 14, 83)" class="hotspot hotspot-zone" style="left: 4%; top: 74%; width: 21%; height: 19%; animation-delay: 0.6s;" aria-label="Будильник"></div>
 
-        <!-- 3. КОШЕЛЁК / КОПИЛКА -->
-        <div onclick="triggerAction('wallet', 84, 76)" class="hotspot" style="right: 4%; top: 69%; width: 20%; height: 17%;" aria-label="Кошелёк">
-          <span id="badgeWalletSum" class="hotspot-badge">640 ₽</span>
-        </div>
+        <!-- 3. КОПИЛКА ДИСЦИПЛИНЫ -->
+        <div onclick="triggerAction('wallet', 81, 73)" class="hotspot hotspot-zone" style="left: 74%; top: 65%; width: 15%; height: 16%; animation-delay: 1.2s;" aria-label="Копилка дисциплины"></div>
 
-        <!-- 4. НОУТБУК (РАЗБОР 1-НА-1) -->
-        <div onclick="openModal('modalTutor')" class="hotspot" style="left: 56%; top: 82%; width: 32%; height: 14%;" aria-label="Разбор 1-на-1">
-          <span class="hotspot-badge text-[#225D49]">Разбор 1-на-1</span>
-        </div>
+        <!-- 4. НОУТБУК И КАЛЕНДАРЬ (РАЗБОР 1-НА-1) -->
+        <div onclick="openModal('modalTutor')" class="hotspot hotspot-zone" style="left: 48%; top: 80%; width: 38%; height: 18%; animation-delay: 1.8s;" aria-label="Разбор 1-на-1"></div>
       </div>
 
       <!-- ПЛАВАЮЩИЙ HUD СВЕРХУ -->
@@ -2016,6 +2038,15 @@
 
     <!-- ==================== МОДАЛКА 9: ШПАРГАЛКА ==================== -->
     <div id="modalFormulas" class="modal-backdrop" onclick="closeOnBackdrop(event, 'modalFormulas')">
+      <div class="comic-card w-full max-h-[82%] flex flex-col p-4 overflow-hidden">
+        <div class="flex items-center justify-between mb-2.5 shrink-0">
+          <h3 id="formulasTitle" class="text-base font-black">Шпаргалка • Математика</h3>
+          <button onclick="closeModal('modalFormulas')" class="comic-btn bg-[#F4E6CC] w-8 h-8 flex items-center justify-center text-xs font-black">✕</button>
+        </div>
+        <div id="formulasList" class="flex-1 overflow-y-auto no-scrollbar flex flex-col gap-2"></div>
+      </div>
+    </div>
+
     <!-- ==================== МОДАЛКА 10: ВИЗУАЛЬНАЯ НОВЕЛЛА (ГЛАВЫ 1–8) ==================== -->
     <div id="modalStory" class="modal-backdrop">
       <div class="comic-card w-full max-h-[90%] flex flex-col p-3.5 bg-[#FDF6E7] overflow-hidden">
@@ -4237,8 +4268,10 @@
         document.getElementById("hudScore").textContent = "Тест";
         document.getElementById("hudScoreBar").style.width = "12%";
       }
-      document.getElementById("badgeWalletSum").textContent = `${state.walletRub} ₽`;
-      document.getElementById("badgeAlarmTime").textContent = state.alarmTime;
+      const walletBadgeEl = document.getElementById("badgeWalletSum");
+      if (walletBadgeEl) walletBadgeEl.textContent = `${state.walletRub} ₽`;
+      const alarmBadgeEl = document.getElementById("badgeAlarmTime");
+      if (alarmBadgeEl) alarmBadgeEl.textContent = state.alarmTime;
 
       const moodLabels = { chill: "Чилл", toxic: "Токсик", sad: "Скучал" };
       document.getElementById("moodBtn").textContent = moodLabels[state.mood] || "Чилл";
