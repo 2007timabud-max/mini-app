@@ -1714,6 +1714,218 @@
       min-height: 110px;
       max-height: 165px;
     }
+
+    /* ==================== v11: PACK OF COMIC ANIMATIONS ==================== */
+    /* 1. Модалки: упругий комикс-вылет */
+    .modal-backdrop.open > .comic-card,
+    .modal-backdrop.open > div {
+      animation: modalCardPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+    @keyframes modalCardPop {
+      0% { transform: translateY(22px) scale(0.92); opacity: 0; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    /* 2. Тетрадь: перелистывание страницы */
+    .notebook-sheet.page-flip-out {
+      animation: pageFlipOut 0.22s cubic-bezier(0.4, 0, 1, 1) forwards;
+    }
+    .notebook-sheet.page-flip-in {
+      animation: pageFlipIn 0.30s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes pageFlipOut {
+      0% { transform: translateX(0) rotate(0deg) scale(1); opacity: 1; }
+      100% { transform: translateX(-34px) rotate(-2.5deg) scale(0.96); opacity: 0.15; }
+    }
+    @keyframes pageFlipIn {
+      0% { transform: translateX(36px) rotate(2deg) scale(0.96); opacity: 0.2; }
+      100% { transform: translateX(0) rotate(0deg) scale(1); opacity: 1; }
+    }
+
+    /* 3. Живой бланк ответов №1: поп буквы и зелёная волна */
+    .blank-cell.cell-pop {
+      animation: cellPop 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes cellPop {
+      0% { transform: scale(0.68); }
+      65% { transform: scale(1.18); }
+      100% { transform: scale(1); }
+    }
+    .blank-cell.cell-wave-ok {
+      animation: cellWaveOk 0.42s ease forwards;
+    }
+    @keyframes cellWaveOk {
+      0% { transform: scale(1); background: #FFF3D1; border-color: #241C15; }
+      45% { transform: scale(1.16) translateY(-3px); background: #56C271; border-color: #1E7E4E; color: #FFFDF8; }
+      100% { transform: scale(1); background: #DFF7E5; border-color: #1E7E4E; color: #1E7E4E; }
+    }
+
+    /* 4. Полёт монет в Кошелёк */
+    .flying-coin {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 35% 35%, #FFE885, #F5A623 65%, #D97706 100%);
+      border: 2px solid #241C15;
+      box-shadow: 2px 2px 0 #241C15;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Rubik', sans-serif;
+      font-weight: 900;
+      font-size: 12px;
+      color: #241C15;
+      pointer-events: none;
+      z-index: 75;
+      animation: flyCoinArc 0.78s cubic-bezier(0.22, 0.85, 0.36, 1) forwards;
+    }
+    @keyframes flyCoinArc {
+      0% { transform: translate(0, 0) scale(0.5) rotate(0deg); opacity: 0; }
+      15% { opacity: 1; transform: translate(var(--mx), var(--my)) scale(1.15) rotate(90deg); }
+      85% { opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(0.55) rotate(360deg); opacity: 0; }
+    }
+
+    /* 5. Эффект Щита от ошибки */
+    .shield-dome-wave {
+      position: absolute;
+      inset: 0;
+      border-radius: 18px;
+      pointer-events: none;
+      z-index: 35;
+      border: 4px solid #3B82F6;
+      background: radial-gradient(circle at center, rgba(59, 130, 246, 0.28) 0%, rgba(41, 82, 143, 0.08) 65%, rgba(41, 82, 143, 0) 100%);
+      animation: shieldWaveAnim 0.65s ease-out forwards;
+    }
+    @keyframes shieldWaveAnim {
+      0% { opacity: 0; transform: scale(0.92); }
+      30% { opacity: 1; transform: scale(1.01); }
+      100% { opacity: 0; transform: scale(1.05); }
+    }
+    .shield-flash-icon {
+      position: absolute;
+      left: 50%;
+      top: 46%;
+      transform: translate(-50%, -50%);
+      font-size: 56px;
+      z-index: 36;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 0 #241C15);
+      animation: shieldIconPop 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes shieldIconPop {
+      0% { transform: translate(-50%, -50%) scale(0.35); opacity: 0; }
+      35% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+      100% { transform: translate(-50%, -62%) scale(1.45); opacity: 0; }
+    }
+
+    /* 6. Новелла и прологи: подскок говорящего + комикс-эмоции */
+    .vn-hop {
+      animation: vnCharHop 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+    }
+    @keyframes vnCharHop {
+      0% { transform: scale(1, 1) translateY(0); }
+      30% { transform: scale(1.08, 0.90) translateY(4px); }
+      65% { transform: scale(0.95, 1.07) translateY(-10px); }
+      100% { transform: scale(1, 1) translateY(0); }
+    }
+    .comic-emote-pop {
+      position: absolute;
+      z-index: 14;
+      background: #FFFDF8;
+      color: #241C15;
+      border: 2.5px solid #241C15;
+      border-radius: 12px;
+      box-shadow: 2.5px 2.5px 0 #241C15;
+      padding: 2px 7px;
+      font-family: 'Rubik', sans-serif;
+      font-weight: 900;
+      font-size: 14px;
+      pointer-events: none;
+      animation: comicEmoteAnim 1.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    @keyframes comicEmoteAnim {
+      0% { transform: translate(-50%, 10px) scale(0.3) rotate(-14deg); opacity: 0; }
+      22% { transform: translate(-50%, -6px) scale(1.18) rotate(6deg); opacity: 1; }
+      78% { transform: translate(-50%, -10px) scale(1) rotate(2deg); opacity: 1; }
+      100% { transform: translate(-50%, -22px) scale(0.82) rotate(-4deg); opacity: 0; }
+    }
+
+    /* 7. Киношная диагональная шторка смены сцен */
+    #sceneWipeCurtain {
+      position: absolute;
+      inset: 0;
+      z-index: 80;
+      pointer-events: none;
+      opacity: 0;
+      background: linear-gradient(118deg, transparent 20%, #1C2B3E 20%, #1C2B3E 47%, #F5A623 47%, #F5A623 53%, #1C2B3E 53%, #1C2B3E 80%, transparent 80%);
+      transform: translateX(-115%);
+    }
+    #sceneWipeCurtain.wiping {
+      opacity: 1;
+      animation: sceneWipeSweep 0.46s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+    }
+    @keyframes sceneWipeSweep {
+      0% { transform: translateX(-105%); }
+      100% { transform: translateX(105%); }
+    }
+
+    /* 8. Комната: комикс-искра при тапе на Кота/Лиса */
+    .tap-spark {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      pointer-events: none;
+      z-index: 28;
+      transform: translate(-50%, -50%);
+      animation: tapSparkPop 0.42s ease-out forwards;
+    }
+    @keyframes tapSparkPop {
+      0% { transform: translate(-50%, -50%) scale(0.3) rotate(0deg); opacity: 1; }
+      60% { transform: translate(-50%, -50%) scale(1.15) rotate(28deg); opacity: 0.95; }
+      100% { transform: translate(-50%, -50%) scale(1.45) rotate(45deg); opacity: 0; }
+    }
+
+    /* 9. Живой HUD: мерцание огонька стрика и блик шкалы баллов */
+    .hud-flame-svg {
+      transform-origin: 50% 80%;
+      animation: flameFlicker 2.1s ease-in-out infinite;
+    }
+    @keyframes flameFlicker {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      35% { transform: scale(1.08, 0.96) rotate(-3deg); }
+      70% { transform: scale(0.96, 1.07) rotate(3deg); }
+    }
+    #hudScoreBar {
+      position: relative;
+      overflow: hidden;
+    }
+    #hudScoreBar::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 22px;
+      left: -26px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+      transform: skewX(-20deg);
+      animation: barSheenSweep 3.4s ease-in-out infinite;
+    }
+    @keyframes barSheenSweep {
+      0%, 62% { left: -28px; }
+      100% { left: 115%; }
+    }
+
+    /* 10. Каскадное появление строк в итогах */
+    .res-row-cascade {
+      opacity: 0;
+      animation: resRowIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes resRowIn {
+      0% { opacity: 0; transform: translateX(-14px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
   </style>
 </head>
 <body>
@@ -1782,8 +1994,8 @@
         <div id="roomRainOverlay" class="hidden room-rain-overlay"></div>
 
         <!-- Кликабельные зоны персонажей -->
-        <div onclick="tapCharacter('cat')" class="hotspot" style="left: 8%; top: 24%; width: 33%; height: 22%;" aria-label="Кот"></div>
-        <div onclick="tapCharacter('fox')" class="hotspot" style="left: 47%; top: 23%; width: 38%; height: 41%;" aria-label="Лего-лис"></div>
+        <div onclick="tapCharacter('cat', event)" class="hotspot" style="left: 8%; top: 24%; width: 33%; height: 22%;" aria-label="Кот"></div>
+        <div onclick="tapCharacter('fox', event)" class="hotspot" style="left: 47%; top: 23%; width: 38%; height: 41%;" aria-label="Лего-лис"></div>
 
         <!-- 1. ТЕТРАДЬ НА СТОЛЕ -->
         <div onclick="triggerAction('notebook', 33, 52)" class="hotspot" style="left: 20%; top: 47%; width: 26%; height: 11%;" aria-label="Тетрадь">
@@ -1809,7 +2021,7 @@
       <!-- ПЛАВАЮЩИЙ HUD СВЕРХУ -->
       <div class="absolute top-3 left-3 right-3 z-20 flex items-center justify-between pointer-events-none">
         <div class="flex items-center gap-1.5">
-          <svg class="w-6 h-6 drop-shadow-[0_2px_0_#241C15]" viewBox="0 0 32 32">
+          <svg class="hud-flame-svg w-6 h-6 drop-shadow-[0_2px_0_#241C15]" viewBox="0 0 32 32">
             <path d="M16 3C16 3 25 10.5 25 19C25 24.5 21 29 16 29C11 29 7 24.5 7 19C7 14 10.5 10.5 11.5 9.5C11.5 12 13 13.5 13 13.5C13 13.5 13.5 7.5 16 3Z" fill="#F5A623" stroke="#241C15" stroke-width="2.4" stroke-linejoin="round"/>
             <path d="M16 14C16 14 20.5 17.5 20.5 21.5C20.5 24.2 18.5 26 16 26C13.5 26 11.5 24.2 11.5 21.5C11.5 18.5 14 16 16 14Z" fill="#DF4B3B"/>
           </svg>
@@ -2824,6 +3036,9 @@
         <p id="spoilerText" class="text-xs font-extrabold leading-tight"></p>
       </div>
     </div>
+
+    <!-- КИНОШНАЯ ШТОРКА СМЕНЫ СЦЕН -->
+    <div id="sceneWipeCurtain"></div>
 
     <!-- ТОСТ -->
     <div id="toast" class="hidden absolute top-14 left-1/2 -translate-x-1/2 z-[60] bg-[#FDF6E7] border-2 border-[#241C15] shadow-[3px_3px_0_#241C15] rounded-xl px-3.5 py-1.5 text-xs font-black whitespace-nowrap"></div>
@@ -4554,17 +4769,21 @@
       return raw.replace(/\./g, ",").replace(/\s+/g, "").toUpperCase();
     }
 
+    let _prevBlankLen = 0;
     function syncBlankCells() {
       const t = currentTask();
       if (!t || t.answerType === "part2") return;
       const inp = document.getElementById("answerInput");
       const formatted = formatBlankValue(inp.value, t);
       const row = document.getElementById("blankCellsRow");
+      const poppedIdx = (ANIM_FX.liveBlank && formatted.length > _prevBlankLen) ? formatted.length - 1 : -1;
+      _prevBlankLen = formatted.length;
 
       if (t.answerType === "match" && Array.isArray(t.matchLabels)) {
         row.innerHTML = t.matchLabels.map((lbl, i) => {
           const ch = formatted[i] || "";
-          return `<div class="blank-match-col"><span class="blank-match-label">${lbl}</span><div class="blank-cell ${ch ? "filled" : ""}">${ch}</div></div>`;
+          const popCls = i === poppedIdx ? " cell-pop" : "";
+          return `<div class="blank-match-col"><span class="blank-match-label">${lbl}</span><div class="blank-cell ${ch ? "filled" : ""}${popCls}">${ch}</div></div>`;
         }).join("");
         return;
       }
@@ -4573,7 +4792,8 @@
       let html = "";
       for (let i = 0; i < cellCount; i++) {
         const ch = formatted[i] || "";
-        html += `<div class="blank-cell ${ch ? "filled" : ""}">${ch}</div>`;
+        const popCls = i === poppedIdx ? " cell-pop" : "";
+        html += `<div class="blank-cell ${ch ? "filled" : ""}${popCls}">${ch}</div>`;
       }
       row.innerHTML = html;
     }
@@ -4653,12 +4873,17 @@
         }
         setTimeout(() => SFX.stamp(), 140);
         spawnFloatText(x2Used ? `⚡x2 +${reward} ₽` : `+${reward} ₽`, (sessionCombo >= 3 || x2Used) ? "#F5A623" : "#225D49");
+        spawnFlyingCoins(sessionCombo >= 3 ? 6 : 4);
+        playBlankSuccessWave();
         updateStudyStatusBadges();
 
-        const stamp = document.getElementById("stampBadge");
-        stamp.classList.remove("show");
-        void stamp.offsetWidth;
-        stamp.classList.add("show");
+        setTimeout(() => {
+          const stamp = document.getElementById("stampBadge");
+          if (!stamp) return;
+          stamp.classList.remove("show");
+          void stamp.offsetWidth;
+          stamp.classList.add("show");
+        }, ANIM_FX.liveBlank ? 170 : 0);
 
         checkRankUp();
         checkStoryTriggerAfterSolve(prevSolved, state.solvedIds.length);
@@ -4693,6 +4918,7 @@
           renderHUD();
           updateStudyStatusBadges();
           SFX.coins();
+          playShieldDomeEffect();
           spawnFloatText("🛡️ Щит спас!", "#29528F");
           setStudyEmotion("idle", "🛡️ Щит от ошибки сработал! Комбо, сердечки и прогноз баллов спасены — попробуй ещё раз.");
           return;
@@ -5059,6 +5285,20 @@ ${t.text}
       sessionIndex++;
       if (sessionIndex >= sessionTasks.length) {
         finishStudySession();
+        return;
+      }
+      const sheet = document.getElementById("notebookSheetEl");
+      if (ANIM_FX.pageFlip && sheet) {
+        sheet.classList.remove("page-flip-in", "page-flip-out");
+        void sheet.offsetWidth;
+        sheet.classList.add("page-flip-out");
+        setTimeout(() => {
+          renderCurrentTask();
+          sheet.classList.remove("page-flip-out");
+          void sheet.offsetWidth;
+          sheet.classList.add("page-flip-in");
+          setTimeout(() => sheet.classList.remove("page-flip-in"), 340);
+        }, 190);
       } else {
         renderCurrentTask();
       }
@@ -5342,10 +5582,16 @@ ${t.text}
         secDisplay = String(EGE_PROF_SCALE[Math.min(gotSum, EGE_PROF_SCALE.length - 1)] || Math.round((gotSum / Math.max(1, maxSum)) * 100));
       }
 
-      document.getElementById("resPrimaryVal").textContent = `${gotSum} / ${maxSum}`;
-      document.getElementById("resSecondaryVal").textContent = secDisplay;
-      document.getElementById("resTableList").innerHTML = sessionResults.map((r) => `
-        <div class="comic-card-alt px-3 py-2 flex items-center justify-between text-xs font-black">
+      const pEl = document.getElementById("resPrimaryVal");
+      const sEl = document.getElementById("resSecondaryVal");
+      animateCountUp(pEl, 0, gotSum, ` / ${maxSum}`, 520);
+      if (/^\d+$/.test(secDisplay)) {
+        animateCountUp(sEl, 0, Number(secDisplay), "", 640);
+      } else {
+        sEl.textContent = secDisplay;
+      }
+      document.getElementById("resTableList").innerHTML = sessionResults.map((r, idx) => `
+        <div class="comic-card-alt res-row-cascade px-3 py-2 flex items-center justify-between text-xs font-black" style="animation-delay:${Math.min(idx, 12) * 55}ms;">
           <span class="truncate">№${r.kim} • ${r.topic}</span>
           <span class="${r.ok ? "text-[#1E7E4E]" : "text-[#DF4B3B]"} shrink-0 ml-2">${r.got}/${r.max} б. (${r.rightAns})</span>
         </div>
@@ -6166,11 +6412,12 @@ ${t.text}
         : { first: pick.fox, second: pick.cat };
     }
 
-    async function tapCharacter(who) {
+    async function tapCharacter(who, ev) {
       if (charTalkBusy) return;
       charTalkBusy = true;
       haptic("light");
       SFX.penClick();
+      spawnTapSpark(ev);
 
       // Прячем общее облачко, если оно открыто
       const genericBubble = document.getElementById("roomBubble");
@@ -6888,11 +7135,15 @@ ${t.text}
         catImg.src = `./cat_${line.emo || "idle"}.png?v=6`;
         catSlot.className = "vn-char-slot speaking";
         foxSlot.className = line.solo ? "vn-char-slot offstage" : "vn-char-slot dimmed";
+        triggerCharHop(catImg);
       } else {
         foxImg.src = `./fox_${line.emo || "idle"}.png?v=6`;
         foxSlot.className = "vn-char-slot speaking";
         catSlot.className = line.solo ? "vn-char-slot offstage" : "vn-char-slot dimmed";
+        triggerCharHop(foxImg);
       }
+      const vnEmote = line.emote || pickEmoteForLine(line.text, line.emo, line.shake);
+      if (vnEmote) showStageEmote(stage, vnEmote, who === "cat" ? 30 : 70, 12);
 
       if (line.sfx && SFX[line.sfx]) SFX[line.sfx]();
       if (line.fx) {
@@ -7248,6 +7499,7 @@ ${t.text}
     function openAnimatedScene(sceneId) {
       const sc = ANIMATED_SCENES[sceneId];
       if (!sc) return;
+      triggerSceneWipe();
       activeAnimScene = sc;
       p01Step = 0;
       p01WarmupSolved = false;
@@ -7291,10 +7543,15 @@ ${t.text}
         if (b.showFox) {
           foxEl.src = `./fox_${b.foxEmo || "idle"}.png?v=6`;
           foxEl.classList.remove("hidden-fox");
+          if (isFoxSpeaking) triggerCharHop(foxEl);
         } else {
           foxEl.classList.add("hidden-fox");
         }
       }
+      if (!isFoxSpeaking && sprite) triggerCharHop(sprite);
+      const p01StageEl = document.querySelector(".p01-stage");
+      const p01Emote = b.emote || pickEmoteForLine(b.text, b.emo, b.shake);
+      if (p01Emote) showStageEmote(p01StageEl, p01Emote, isFoxSpeaking ? 76 : 42, 16);
 
       const cam = document.getElementById("p01Camera");
       cam.className = `p01-camera ${b.cam || ""}`;
@@ -7730,7 +7987,7 @@ ${t.text}
     // ==================== 10. КОШЕЛЁК, БУДИЛЬНИК, ПРОФИЛЬ, ШПАРГАЛКА, ИИ ====================
     function renderWalletModal() {
       const bal = state.walletRub;
-      document.getElementById("walletBalanceDisplay").textContent = `${bal} ₽`;
+      animateCountUp(document.getElementById("walletBalanceDisplay"), Math.max(0, bal - 60), bal, " ₽", 420);
       const isRich = bal > 0;
       document.getElementById("walletMothBox").classList.toggle("hidden", isRich);
       document.getElementById("walletGlowIcon").classList.toggle("hidden", !isRich);
@@ -8105,6 +8362,19 @@ ${t.text}
       window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2400);
     }
 
+    const ANIM_FX = {
+      pageFlip: true,
+      liveBlank: true,
+      flyingCoins: true,
+      countUp: true,
+      shieldDome: true,
+      vnHop: true,
+      comicEmotes: true,
+      sceneWipe: true,
+      tapSpark: true,
+      gyroParallax: true
+    };
+
     function spawnFloatText(text, color = "#F5A623") {
       const host = document.getElementById("appFrame");
       const el = document.createElement("div");
@@ -8113,6 +8383,137 @@ ${t.text}
       el.textContent = text;
       host.appendChild(el);
       setTimeout(() => el.remove(), 1100);
+    }
+
+    function spawnFlyingCoins(count = 5) {
+      if (!ANIM_FX.flyingCoins) return;
+      const host = document.getElementById("appFrame");
+      if (!host) return;
+      const n = Math.min(8, Math.max(3, count));
+      for (let i = 0; i < n; i++) {
+        setTimeout(() => {
+          const c = document.createElement("div");
+          c.className = "flying-coin";
+          c.textContent = "₽";
+          c.style.left = `${44 + (Math.random() - 0.5) * 18}%`;
+          c.style.top = `${56 + (Math.random() - 0.5) * 8}%`;
+          const midX = (Math.random() - 0.5) * 90;
+          const midY = -30 - Math.random() * 45;
+          const endX = 85 + (Math.random() - 0.5) * 40;
+          const endY = -210 - Math.random() * 55;
+          c.style.setProperty("--mx", `${midX.toFixed(0)}px`);
+          c.style.setProperty("--my", `${midY.toFixed(0)}px`);
+          c.style.setProperty("--tx", `${endX.toFixed(0)}px`);
+          c.style.setProperty("--ty", `${endY.toFixed(0)}px`);
+          host.appendChild(c);
+          setTimeout(() => c.remove(), 840);
+        }, i * 65);
+      }
+    }
+
+    function animateCountUp(el, fromVal, toVal, suffix = "", duration = 480) {
+      if (!el) return;
+      if (!ANIM_FX.countUp || fromVal === toVal) {
+        el.textContent = `${toVal}${suffix}`;
+        return;
+      }
+      const start = performance.now();
+      const step = (now) => {
+        const p = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - p, 3);
+        const cur = Math.round(fromVal + (toVal - fromVal) * eased);
+        el.textContent = `${cur}${suffix}`;
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+
+    function playShieldDomeEffect() {
+      if (!ANIM_FX.shieldDome) return;
+      const sheet = document.getElementById("notebookSheetEl");
+      if (!sheet) return;
+      const wave = document.createElement("div");
+      wave.className = "shield-dome-wave";
+      const ico = document.createElement("div");
+      ico.className = "shield-flash-icon";
+      ico.textContent = "🛡️";
+      sheet.appendChild(wave);
+      sheet.appendChild(ico);
+      setTimeout(() => { wave.remove(); ico.remove(); }, 760);
+    }
+
+    function triggerSceneWipe(onMid) {
+      if (!ANIM_FX.sceneWipe) {
+        if (onMid) onMid();
+        return;
+      }
+      const cur = document.getElementById("sceneWipeCurtain");
+      if (!cur) {
+        if (onMid) onMid();
+        return;
+      }
+      cur.classList.remove("wiping");
+      void cur.offsetWidth;
+      cur.classList.add("wiping");
+      setTimeout(() => { if (onMid) onMid(); }, 180);
+      setTimeout(() => cur.classList.remove("wiping"), 500);
+    }
+
+    function spawnTapSpark(ev) {
+      if (!ANIM_FX.tapSpark || !ev) return;
+      const room = document.getElementById("screenRoom");
+      if (!room) return;
+      const rect = room.getBoundingClientRect();
+      const x = ev.clientX - rect.left;
+      const y = ev.clientY - rect.top;
+      const sp = document.createElement("div");
+      sp.className = "tap-spark";
+      sp.style.left = `${x}px`;
+      sp.style.top = `${y}px`;
+      sp.innerHTML = `<svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M22 2 L26 16 L42 22 L26 28 L22 42 L18 28 L2 22 L18 16 Z" fill="#F5A623" stroke="#241C15" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
+      room.appendChild(sp);
+      setTimeout(() => sp.remove(), 450);
+    }
+
+    function pickEmoteForLine(text, emo, shake) {
+      const s = String(text || "");
+      if (shake || /!!|БАМ|СТОЙ|ОЙ|ЧЁРТ/i.test(s)) return "💢";
+      if (/\?/.test(s)) return "❓";
+      if (emo === "upset") return "💧";
+      if (emo === "happy") return "✨";
+      if (/иде|запис|подсказ|смотри/i.test(s)) return "💡";
+      if (/!/.test(s)) return "❗";
+      return "";
+    }
+
+    function showStageEmote(stageEl, emote, leftPct, topPct = 14) {
+      if (!ANIM_FX.comicEmotes || !stageEl || !emote) return;
+      stageEl.querySelectorAll(".comic-emote-pop").forEach((el) => el.remove());
+      const badge = document.createElement("div");
+      badge.className = "comic-emote-pop";
+      badge.style.left = `${leftPct}%`;
+      badge.style.top = `${topPct}%`;
+      badge.textContent = emote;
+      stageEl.appendChild(badge);
+      setTimeout(() => badge.remove(), 1300);
+    }
+
+    function triggerCharHop(el) {
+      if (!ANIM_FX.vnHop || !el) return;
+      el.classList.remove("vn-hop");
+      void el.offsetWidth;
+      el.classList.add("vn-hop");
+    }
+
+    function playBlankSuccessWave() {
+      if (!ANIM_FX.liveBlank) return;
+      const cells = document.querySelectorAll("#blankCellsRow .blank-cell.filled");
+      cells.forEach((c, idx) => {
+        c.classList.remove("cell-wave-ok");
+        c.style.animationDelay = `${idx * 45}ms`;
+        void c.offsetWidth;
+        c.classList.add("cell-wave-ok");
+      });
     }
 
     function spawnConfetti() {
@@ -8272,6 +8673,15 @@ ${t.text}
             cam.style.transform = "";
           }
         });
+        if (ANIM_FX.gyroParallax && window.DeviceOrientationEvent) {
+          window.addEventListener("deviceorientation", (e) => {
+            if (cam.classList.contains("push-in") || cam.classList.contains("zooming")) return;
+            if (e.gamma == null || e.beta == null) return;
+            const nx = Math.max(-1, Math.min(1, e.gamma / 28));
+            const ny = Math.max(-1, Math.min(1, (e.beta - 45) / 28));
+            cam.style.transform = `scale(1.025) translate(${(-nx * 5).toFixed(1)}px, ${(-ny * 4).toFixed(1)}px)`;
+          }, { passive: true });
+        }
       }
     }
 
