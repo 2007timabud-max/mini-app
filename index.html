@@ -1527,6 +1527,60 @@
       animation: screenShake 0.45s ease infinite;
     }
 
+    /* Темы уюта для комнаты */
+    .room-stage.theme-night #roomImage,
+    .room-stage.theme-night #roomIdleVideo {
+      filter: brightness(0.62) contrast(1.12) saturate(1.15) hue-rotate(-10deg);
+    }
+    .room-stage.theme-night .fairy-light {
+      width: 24px;
+      height: 24px;
+      box-shadow: 0 0 18px rgba(245, 166, 35, 0.95);
+    }
+    .room-stage.theme-rain #roomImage,
+    .room-stage.theme-rain #roomIdleVideo {
+      filter: brightness(0.76) saturate(0.75) hue-rotate(12deg);
+    }
+    .room-stage.theme-neon #roomImage,
+    .room-stage.theme-neon #roomIdleVideo {
+      filter: brightness(0.75) contrast(1.18) saturate(1.45) hue-rotate(-26deg);
+    }
+    .room-stage.theme-neon .fairy-light {
+      width: 22px;
+      height: 22px;
+      background: radial-gradient(circle, #FFF 0%, #FF4FD8 45%, rgba(124, 58, 237, 0) 75%);
+    }
+    .room-rain-overlay {
+      position: absolute;
+      inset: -40px 0 0 0;
+      z-index: 13;
+      pointer-events: none;
+      background-image: repeating-linear-gradient(
+        104deg,
+        rgba(180, 220, 255, 0.32) 0px,
+        rgba(180, 220, 255, 0.32) 1.5px,
+        transparent 1.5px,
+        transparent 18px
+      );
+      animation: rainFall 0.45s linear infinite;
+    }
+    .cat-acc-badge {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: #F5A623;
+      border: 2px solid #241C15;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      box-shadow: 1px 1px 0 #241C15;
+      z-index: 5;
+    }
+
     .p01-fox-sprite {
       position: absolute;
       right: 8px;
@@ -1669,6 +1723,7 @@
         <div class="room-dust" style="left: 48%; top: 30%; animation-delay: 1.8s;"></div>
         <div class="room-dust" style="left: 72%; top: 25%; animation-delay: 3.1s;"></div>
         <div class="room-dust" style="left: 34%; top: 44%; animation-delay: 4.4s;"></div>
+        <div id="roomRainOverlay" class="hidden room-rain-overlay"></div>
 
         <!-- Кликабельные зоны персонажей -->
         <div onclick="tapCharacter('cat')" class="hotspot" style="left: 8%; top: 24%; width: 33%; height: 22%;" aria-label="Кот"></div>
@@ -1916,10 +1971,16 @@
           <span id="mistakesCountBadge" class="px-2 py-0.5 rounded-lg bg-[#241C15] text-[#F5A623]">0</span>
         </button>
 
-        <button onclick="startDuelSession()" class="comic-btn w-full p-2 mb-2.5 bg-[#1C2B3E] text-[#FDF6E7] flex items-center justify-between text-xs font-black shrink-0">
-          <span>⚔️ Дуэль с Котом (3 задачи • ❤️❤️❤️)</span>
-          <span class="px-2 py-0.5 rounded-lg bg-[#F5A623] text-[#241C15] text-[10px]">Куш +30 ₽</span>
-        </button>
+        <div class="grid grid-cols-2 gap-1.5 mb-2.5 shrink-0">
+          <button onclick="startDuelSession()" class="comic-btn p-2 bg-[#1C2B3E] text-[#FDF6E7] text-left">
+            <p class="text-[11px] font-black leading-tight">⚔️ Дуэль с Котом</p>
+            <p class="text-[9.5px] font-bold text-[#F5A623] mt-0.5">3 зад. • ❤️❤️❤️ • +30₽</p>
+          </button>
+          <button onclick="openTruthTrap()" class="comic-btn p-2 bg-[#29528F] text-[#FDF6E7] text-left">
+            <p class="text-[11px] font-black leading-tight">⚡ Правда / Ловушка</p>
+            <p class="text-[9.5px] font-bold text-[#F5A623] mt-0.5">30 сек • без ввода • +2₽</p>
+          </button>
+        </div>
 
         <div class="grid grid-cols-4 gap-1.5 mb-3 shrink-0">
           <button id="tabProbnik" onclick="setCoverMode('probnik')" class="comic-btn py-1.5 text-xs font-black bg-[#F5A623] text-[#241C15]">Пробник</button>
@@ -2004,8 +2065,11 @@
     <div id="modalStudy" class="modal-backdrop">
       <div class="w-full h-full max-h-[98%] flex flex-col justify-start">
         <div class="study-char-header flex items-end gap-2.5 px-1 mb-2 shrink-0">
-          <div class="relative w-14 h-14 rounded-2xl border-[2.5px] border-[#241C15] bg-[#FDF6E7] shadow-[3px_3px_0_#241C15] overflow-hidden shrink-0">
-            <img id="studyCharImg" src="./cat_idle.png?v=6" alt="Компаньон" class="w-full h-full object-cover object-[50%_14%]" onerror="this.style.opacity='0.2'" />
+          <div class="relative w-14 h-14 shrink-0">
+            <div class="w-14 h-14 rounded-2xl border-[2.5px] border-[#241C15] bg-[#FDF6E7] shadow-[3px_3px_0_#241C15] overflow-hidden">
+              <img id="studyCharImg" src="./cat_idle.png?v=6" alt="Компаньон" class="w-full h-full object-cover object-[50%_14%]" onerror="this.style.opacity='0.2'" />
+            </div>
+            <span id="studyCatAccBadge" class="hidden cat-acc-badge">🕶️</span>
           </div>
           <div class="flex-1 bg-[#FFFDF8] border-[2.5px] border-[#241C15] rounded-2xl shadow-[3px_3px_0_#241C15] px-3 py-2">
             <p id="studyCharSpeech" class="text-xs font-black leading-snug text-[#241C15]">
@@ -2144,7 +2208,14 @@
           <div id="walletGlowIcon" class="w-12 h-12 rounded-2xl bg-[#F5A623] border-2 border-[#241C15] flex items-center justify-center text-xl font-black shadow-[0_0_20px_#F5A623]">₽</div>
         </div>
 
-        <div class="flex flex-col gap-2 mb-3 max-h-[260px] overflow-y-auto no-scrollbar">
+        <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#1C2B3E] border-2 border-[#241C15] mb-2.5">
+          <button id="wTabBoosters" onclick="setWalletTab('boosters')" class="py-1.5 rounded-lg text-xs font-black bg-[#FDF6E7] text-[#241C15] transition">🛡️ Бустеры</button>
+          <button id="wTabCozy" onclick="setWalletTab('cozy')" class="py-1.5 rounded-lg text-xs font-black text-[#FDF6E7] transition">🛋️ Уют и стиль</button>
+        </div>
+
+        <div id="walletCozyPanel" class="hidden flex flex-col gap-2 mb-3 max-h-[250px] overflow-y-auto no-scrollbar"></div>
+
+        <div id="walletBoostersPanel" class="flex flex-col gap-2 mb-3 max-h-[250px] overflow-y-auto no-scrollbar">
           <div class="comic-card-alt p-2.5 flex items-center justify-between gap-2">
             <div>
               <p class="text-xs font-black">🛡️ Щит от ошибки <span id="walletShieldCount" class="text-[#225D49]">(0)</span></p>
@@ -2603,6 +2674,59 @@
       </div>
     </div>
 
+    <!-- ==================== МОДАЛКА 14: МИНИ-ИГРА «ПРАВДА ИЛИ ЛОВУШКА» ==================== -->
+    <div id="modalTruthTrap" class="modal-backdrop">
+      <div class="comic-card w-full p-4 bg-[#FDF6E7] flex flex-col">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div>
+            <p class="text-[10px] font-black uppercase tracking-wider text-[#29528F]">БЫСТРЫЙ РЕЖИМ • 30 СЕКУНД</p>
+            <h3 class="text-base font-black leading-tight">⚡ Правда или Ловушка?</h3>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span id="totTimerBadge" class="px-2 py-0.5 rounded-lg bg-[#DF4B3B] text-[#FDF6E7] border border-[#241C15] text-xs font-black">30с</span>
+            <button onclick="closeTruthTrap()" class="comic-btn bg-[#F4E6CC] w-7 h-7 flex items-center justify-center text-xs font-black">✕</button>
+          </div>
+        </div>
+
+        <div class="blitz-bar-wrap mb-2.5">
+          <div id="totBarFill" class="blitz-bar-fill" style="width: 100%;"></div>
+        </div>
+
+        <div id="totPlayView">
+          <div class="flex items-center justify-between text-[11px] font-black mb-1.5">
+            <span id="totScoreText" class="text-[#225D49]">Верно: 0</span>
+            <span id="totComboText" class="text-[#F5A623]">Серия: 0</span>
+          </div>
+
+          <div id="totCardBox" class="comic-card-alt p-4 mb-2.5 bg-[#FFFDF8] min-h-[120px] flex flex-col items-center justify-center text-center">
+            <span id="totTagBadge" class="px-2 py-0.5 rounded-lg bg-[#FFF3D1] border border-[#241C15] text-[10px] font-black mb-2">Производная</span>
+            <p id="totStatement" class="text-[15px] font-black leading-snug text-[#241C15]"></p>
+          </div>
+
+          <p id="totFeedback" class="text-[11px] font-extrabold text-center min-h-[30px] mb-2.5 text-[#241C15]"></p>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="answerTot(true)" class="comic-btn py-3 text-sm font-black bg-[#225D49] text-[#FDF6E7]">
+              ✅ ПРАВДА
+            </button>
+            <button onclick="answerTot(false)" class="comic-btn py-3 text-sm font-black bg-[#DF4B3B] text-[#FDF6E7]">
+              ❌ ЛОВУШКА
+            </button>
+          </div>
+        </div>
+
+        <div id="totResultView" class="hidden text-center py-2">
+          <div class="text-4xl mb-1">⚡🏆</div>
+          <h4 class="text-lg font-black mb-1">Раунд завершён!</h4>
+          <p id="totFinalSummary" class="text-xs font-bold opacity-85 mb-3"></p>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="openTruthTrap()" class="comic-btn py-2.5 text-xs font-black bg-[#F5A623] text-[#241C15]">Ещё раунд ↺</button>
+            <button onclick="closeTruthTrap()" class="comic-btn py-2.5 text-xs font-black bg-[#1C2B3E] text-[#FDF6E7]">В комнату</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- ПРОЛЕТАЮЩИЙ СПОЙЛЕР-УВЕДОМЛЕНИЕ -->
     <div id="spoilerBanner" class="spoiler-banner" onclick="onSpoilerBannerClick()">
       <img id="spoilerAvatar" src="./cat_idle.png?v=6" class="char-avatar !w-8 !h-8" alt="" onerror="this.style.display='none'" />
@@ -2663,7 +2787,11 @@
       x2Left: 0,
       lootLastDate: "",
       lootOpenedCount: 0,
-      duelsWon: 0
+      duelsWon: 0,
+      roomTheme: "day",
+      ownedThemes: ["day"],
+      catAcc: "",
+      ownedAcc: []
     };
 
     let state = { ...DEFAULT_STATE };
@@ -2683,6 +2811,10 @@
       if (typeof state.lootLastDate !== "string") state.lootLastDate = "";
       if (typeof state.lootOpenedCount !== "number") state.lootOpenedCount = 0;
       if (typeof state.duelsWon !== "number") state.duelsWon = 0;
+      if (typeof state.roomTheme !== "string") state.roomTheme = "day";
+      if (!Array.isArray(state.ownedThemes)) state.ownedThemes = ["day"];
+      if (typeof state.catAcc !== "string") state.catAcc = "";
+      if (!Array.isArray(state.ownedAcc)) state.ownedAcc = [];
       if (!state.storyChoices || typeof state.storyChoices !== "object") state.storyChoices = {};
       if (!state.kimStats || typeof state.kimStats !== "object") state.kimStats = {};
       const todayKey = new Date().toISOString().slice(0, 10);
@@ -6530,6 +6662,276 @@
       }
     }
 
+    // ==================== 9.7 МАГАЗИН УЮТА И СТИЛЯ КОТА ====================
+    const ROOM_THEMES = [
+      { id: "day",   icon: "☀️", name: "Уютный день",     desc: "Тёплый солнечный свет в комнате", price: 0 },
+      { id: "night", icon: "🌙", name: "Ночной вайб",     desc: "Вечерний свет и яркая гирлянда",  price: 80 },
+      { id: "rain",  icon: "🌧️", name: "Дождь за окном",  desc: "Атмосферный дождь на фоне",       price: 120 },
+      { id: "neon",  icon: "💜", name: "Неон-кибер",      desc: "Яркая неоновая гирлянда",         price: 180 }
+    ];
+
+    const CAT_ACCESSORIES = [
+      { id: "",       icon: "🐱", name: "Без аксессуара",   desc: "Классический Кот в худи",        price: 0 },
+      { id: "🕶️",     icon: "🕶️", name: "Очки «Босс ЕГЭ»",  desc: "+100 к уверенности на бланке",   price: 100 },
+      { id: "🎧",     icon: "🎧", name: "Наушники Lo-Fi",   desc: "Для чилловых тренировок",        price: 140 },
+      { id: "👑",     icon: "👑", name: "Корона 100 б.",    desc: "Стиль легенды математики",       price: 250 }
+    ];
+
+    let walletActiveTab = "boosters";
+
+    function applyRoomCosmetics() {
+      const room = document.getElementById("screenRoom");
+      const rain = document.getElementById("roomRainOverlay");
+      if (room) {
+        room.classList.remove("theme-day", "theme-night", "theme-rain", "theme-neon");
+        room.classList.add("theme-" + (state.roomTheme || "day"));
+      }
+      if (rain) {
+        rain.classList.toggle("hidden", state.roomTheme !== "rain");
+      }
+      const accBadge = document.getElementById("studyCatAccBadge");
+      if (accBadge) {
+        if (state.catAcc) {
+          accBadge.textContent = state.catAcc;
+          accBadge.classList.remove("hidden");
+        } else {
+          accBadge.classList.add("hidden");
+        }
+      }
+    }
+
+    function setWalletTab(tab) {
+      walletActiveTab = tab;
+      SFX.penClick();
+      const bTab = document.getElementById("wTabBoosters");
+      const cTab = document.getElementById("wTabCozy");
+      const bPanel = document.getElementById("walletBoostersPanel");
+      const cPanel = document.getElementById("walletCozyPanel");
+      if (bTab) bTab.className = tab === "boosters"
+        ? "py-1.5 rounded-lg text-xs font-black bg-[#FDF6E7] text-[#241C15] transition"
+        : "py-1.5 rounded-lg text-xs font-black text-[#FDF6E7] transition";
+      if (cTab) cTab.className = tab === "cozy"
+        ? "py-1.5 rounded-lg text-xs font-black bg-[#FDF6E7] text-[#241C15] transition"
+        : "py-1.5 rounded-lg text-xs font-black text-[#FDF6E7] transition";
+      if (bPanel) bPanel.classList.toggle("hidden", tab !== "boosters");
+      if (cPanel) cPanel.classList.toggle("hidden", tab !== "cozy");
+      if (tab === "cozy") renderCozyShop();
+    }
+
+    function renderCozyShop() {
+      const box = document.getElementById("walletCozyPanel");
+      if (!box) return;
+      const ownedT = state.ownedThemes || ["day"];
+      const ownedA = state.ownedAcc || [];
+
+      const themesHtml = ROOM_THEMES.map((t) => {
+        const isOwned = ownedT.includes(t.id) || t.price === 0;
+        const isActive = (state.roomTheme || "day") === t.id;
+        return `
+          <div class="comic-card-alt p-2.5 flex items-center justify-between gap-2 ${isActive ? "bg-[#FFF3D1]" : ""}">
+            <div class="min-w-0">
+              <p class="text-xs font-black truncate">${t.icon} ${t.name}</p>
+              <p class="text-[10px] font-bold opacity-75 truncate">${t.desc}</p>
+            </div>
+            ${isActive
+              ? `<span class="px-2 py-1 rounded-lg bg-[#225D49] text-[#FDF6E7] text-[10px] font-black shrink-0">Надето ✓</span>`
+              : `<button onclick="buyOrEquipTheme('${t.id}', ${t.price})" class="comic-btn px-2.5 py-1 text-[11px] font-black shrink-0 ${isOwned ? "bg-[#FDF6E7]" : "bg-[#F5A623]"}">${isOwned ? "Выбрать" : t.price + " ₽"}</button>`}
+          </div>
+        `;
+      }).join("");
+
+      const accHtml = CAT_ACCESSORIES.map((a) => {
+        const isOwned = ownedA.includes(a.id) || a.price === 0;
+        const isActive = (state.catAcc || "") === a.id;
+        return `
+          <div class="comic-card-alt p-2.5 flex items-center justify-between gap-2 ${isActive ? "bg-[#FFF3D1]" : ""}">
+            <div class="min-w-0">
+              <p class="text-xs font-black truncate">${a.icon} ${a.name}</p>
+              <p class="text-[10px] font-bold opacity-75 truncate">${a.desc}</p>
+            </div>
+            ${isActive
+              ? `<span class="px-2 py-1 rounded-lg bg-[#225D49] text-[#FDF6E7] text-[10px] font-black shrink-0">Надето ✓</span>`
+              : `<button onclick="buyOrEquipAcc('${a.id}', ${a.price})" class="comic-btn px-2.5 py-1 text-[11px] font-black shrink-0 ${isOwned ? "bg-[#FDF6E7]" : "bg-[#F5A623]"}">${isOwned ? "Надеть" : a.price + " ₽"}</button>`}
+          </div>
+        `;
+      }).join("");
+
+      box.innerHTML = `
+        <p class="text-[10px] font-black uppercase tracking-wider text-[#225D49]">Атмосфера комнаты</p>
+        ${themesHtml}
+        <p class="text-[10px] font-black uppercase tracking-wider text-[#29528F] mt-1">Стиль для Кота</p>
+        ${accHtml}
+      `;
+    }
+
+    function buyOrEquipTheme(id, price) {
+      if (!Array.isArray(state.ownedThemes)) state.ownedThemes = ["day"];
+      const isOwned = state.ownedThemes.includes(id) || price === 0;
+      if (!isOwned) {
+        if (state.walletRub < price) {
+          SFX.wrong();
+          return showToast(`Нужно ${price} ₽ в Кошельке!`);
+        }
+        state.walletRub -= price;
+        state.ownedThemes.push(id);
+        SFX.rankUp();
+        spawnConfetti();
+      } else {
+        SFX.penClick();
+      }
+      state.roomTheme = id;
+      saveState();
+      applyRoomCosmetics();
+      renderHUD();
+      renderWalletModal();
+      renderCozyShop();
+      showToast("✨ Атмосфера комнаты обновлена!");
+    }
+
+    function buyOrEquipAcc(id, price) {
+      if (!Array.isArray(state.ownedAcc)) state.ownedAcc = [];
+      const isOwned = state.ownedAcc.includes(id) || price === 0;
+      if (!isOwned) {
+        if (state.walletRub < price) {
+          SFX.wrong();
+          return showToast(`Нужно ${price} ₽ в Кошельке!`);
+        }
+        state.walletRub -= price;
+        state.ownedAcc.push(id);
+        SFX.rankUp();
+        spawnConfetti();
+      } else {
+        SFX.penClick();
+      }
+      state.catAcc = id;
+      saveState();
+      applyRoomCosmetics();
+      renderHUD();
+      renderWalletModal();
+      renderCozyShop();
+      showToast(id ? `Кот примерил ${id}!` : "Классический образ Кота");
+    }
+
+    // ==================== 9.8 МИНИ-ИГРА «ПРАВДА ИЛИ ЛОВУШКА» (30 СЕК) ====================
+    const TRUTH_TRAP_CARDS = [
+      { tag: "Корни",        text: "√(x²) = x верно для ЛЮБОГО числа x.", isTrue: false, why: "Ловушка! √(x²) = |x|, при отрицательном x будет −x." },
+      { tag: "Производная",  text: "Если f'(x) > 0 на интервале, то сама функция f(x) там возрастает.", isTrue: true, why: "Верно! Положительная производная = рост функции." },
+      { tag: "Логарифмы",    text: "log₂(a + b) = log₂a + log₂b.", isTrue: false, why: "Ловушка! Сумма логарифмов равна логарифму ПРОИЗВЕДЕНИЯ." },
+      { tag: "Тригонометрия",text: "sin(π/2 + x) = cos x.", isTrue: true, why: "Верно! По лошадиному правилу sin меняется на cos, во 2-й четверти sin > 0." },
+      { tag: "Стереометрия", text: "Если радиус шара увеличить в 2 раза, его объём вырастет в 8 раз.", isTrue: true, why: "Верно! Объём растёт как куб масштаба: 2³ = 8." },
+      { tag: "Планиметрия",  text: "Сумма противоположных углов вписанного четырёхугольника равна 180°.", isTrue: true, why: "Верно! Это главное свойство вписанного четырёхугольника." },
+      { tag: "Знаки",        text: "−3² равно 9.", isTrue: false, why: "Ловушка! Минус без скобок не возводится в квадрат: −3² = −9." },
+      { tag: "Векторы",      text: "Если скалярное произведение векторов равно 0, они перпендикулярны.", isTrue: true, why: "Верно! cos 90° = 0 ⇒ a·b = 0." },
+      { tag: "Вероятность",  text: "Вероятность события может быть равна 1,2.", isTrue: false, why: "Ловушка! Вероятность всегда лежит строго от 0 до 1." },
+      { tag: "Производная",  text: "В точке максимума производная меняет знак с «−» на «+».", isTrue: false, why: "Ловушка! Это минимум (ямка). В максимуме (горке) — с «+» на «−»." },
+      { tag: "Логарифмы",    text: "log_a(1) = 0 при любом допустимом основании a.", isTrue: true, why: "Верно! Любое число a > 0 (a ≠ 1) в нулевой степени равно 1." },
+      { tag: "Неравенства",  text: "При умножении неравенства на −1 знак неравенства меняется на противоположный.", isTrue: true, why: "Верно! Про это чаще всего забывают в №15." },
+      { tag: "Стереометрия", text: "Объём конуса в 2 раза меньше объёма цилиндра с тем же основанием и высотой.", isTrue: false, why: "Ловушка! В 3 раза меньше (V = ⅓πR²h)." },
+      { tag: "Тригонометрия",text: "cos(−x) = −cos x.", isTrue: false, why: "Ловушка! Косинус — чётная функция, он «съедает» минус: cos(−x) = cos x." },
+      { tag: "Планиметрия",  text: "Внешний угол треугольника равен сумме двух внутренних углов, не смежных с ним.", isTrue: true, why: "Верно! Экономит время в №1." },
+      { tag: "ОДЗ",          text: "Под знаком логарифма может стоять число 0.", isTrue: false, why: "Ловушка! Аргумент логарифма строго больше 0." }
+    ];
+
+    let totDeck = [];
+    let totIdx = 0;
+    let totRight = 0;
+    let totCombo = 0;
+    let totSec = 30;
+    let totTimer = null;
+
+    function openTruthTrap() {
+      closeModal("modalCover");
+      totDeck = shuffleArr(TRUTH_TRAP_CARDS);
+      totIdx = 0;
+      totRight = 0;
+      totCombo = 0;
+      totSec = 30;
+      clearInterval(totTimer);
+
+      document.getElementById("totPlayView").classList.remove("hidden");
+      document.getElementById("totResultView").classList.add("hidden");
+      document.getElementById("totFeedback").textContent = "Тапай быстро — не попадись в ловушку ЕГЭ!";
+      openModal("modalTruthTrap");
+      renderTotCard();
+      updateTotTimerUi();
+
+      totTimer = setInterval(() => {
+        totSec--;
+        updateTotTimerUi();
+        if (totSec <= 5 && totSec > 0) SFX.watchTick();
+        if (totSec <= 0) finishTruthTrap();
+      }, 1000);
+    }
+
+    function updateTotTimerUi() {
+      const b = document.getElementById("totTimerBadge");
+      const f = document.getElementById("totBarFill");
+      if (b) b.textContent = `${Math.max(0, totSec)}с`;
+      if (f) f.style.width = `${Math.max(0, Math.min(100, (totSec / 30) * 100))}%`;
+    }
+
+    function renderTotCard() {
+      if (totIdx >= totDeck.length) {
+        totDeck = shuffleArr(TRUTH_TRAP_CARDS);
+        totIdx = 0;
+      }
+      const c = totDeck[totIdx];
+      document.getElementById("totTagBadge").textContent = c.tag;
+      document.getElementById("totStatement").textContent = c.text;
+      document.getElementById("totScoreText").textContent = `Верно: ${totRight}`;
+      document.getElementById("totComboText").textContent = `Серия: ${totCombo}`;
+    }
+
+    function answerTot(userSaysTrue) {
+      if (totSec <= 0) return;
+      const c = totDeck[totIdx];
+      const fb = document.getElementById("totFeedback");
+      const card = document.getElementById("totCardBox");
+
+      if (c.isTrue === userSaysTrue) {
+        totRight++;
+        totCombo++;
+        SFX.correct();
+        haptic("success");
+        fb.className = "text-[11px] font-extrabold text-center min-h-[30px] mb-2.5 text-[#1E7E4E]";
+        fb.textContent = "✓ " + c.why;
+      } else {
+        totCombo = 0;
+        SFX.wrong();
+        haptic("error");
+        card.classList.remove("shake-hit");
+        void card.offsetWidth;
+        card.classList.add("shake-hit");
+        fb.className = "text-[11px] font-extrabold text-center min-h-[30px] mb-2.5 text-[#DF4B3B]";
+        fb.textContent = "✗ " + c.why;
+      }
+
+      totIdx++;
+      renderTotCard();
+    }
+
+    function finishTruthTrap() {
+      clearInterval(totTimer);
+      const reward = Math.min(24, totRight * 2);
+      if (reward > 0) {
+        state.walletRub += reward;
+        saveState();
+        renderHUD();
+      }
+      document.getElementById("totPlayView").classList.add("hidden");
+      document.getElementById("totResultView").classList.remove("hidden");
+      document.getElementById("totFinalSummary").textContent =
+        `Ты поймал(а) ${totRight} верных ответов за 30 секунд! Награда: +${reward} ₽ в Кошелёк дисциплины.`;
+      SFX.fever();
+      spawnConfetti();
+      if (reward > 0) spawnFloatText(`+${reward} ₽`, "#F5A623");
+    }
+
+    function closeTruthTrap() {
+      clearInterval(totTimer);
+      closeModal("modalTruthTrap");
+    }
+
     // ==================== 10. КОШЕЛЁК, БУДИЛЬНИК, ПРОФИЛЬ, ШПАРГАЛКА, ИИ ====================
     function renderWalletModal() {
       const bal = state.walletRub;
@@ -7072,6 +7474,7 @@
       initRoomFallback();
       initRoomLivingScene();
       initRoomEasterEggs();
+      applyRoomCosmetics();
       initP01CatSprite();
       updateSoundIcons();
       renderHUD();
