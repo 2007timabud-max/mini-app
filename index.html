@@ -1760,7 +1760,7 @@
       100% { transform: scale(1); background: #DFF7E5; border-color: #1E7E4E; color: #1E7E4E; }
     }
 
-    /* 4. Полёт монет в Кошелёк */
+    /* 4. Полёт монет в Копилку */
     .flying-coin {
       position: absolute;
       width: 24px;
@@ -1970,7 +1970,7 @@
         <div id="roomFallbackBg" class="room-media flex items-center justify-center bg-gradient-to-b from-[#F4DFC0] via-[#E8C89E] to-[#C88E5B]">
           <div class="text-center px-6 opacity-75">
             <p class="comic-title text-lg font-black">Комната Компаньона</p>
-            <p class="text-xs font-bold mt-1">Тапни по тетради, будильнику или кошельку</p>
+            <p class="text-xs font-bold mt-1">Тапни по тетради, будильнику или копилке</p>
           </div>
         </div>
 
@@ -2025,7 +2025,7 @@
             <path d="M16 3C16 3 25 10.5 25 19C25 24.5 21 29 16 29C11 29 7 24.5 7 19C7 14 10.5 10.5 11.5 9.5C11.5 12 13 13.5 13 13.5C13 13.5 13.5 7.5 16 3Z" fill="#F5A623" stroke="#241C15" stroke-width="2.4" stroke-linejoin="round"/>
             <path d="M16 14C16 14 20.5 17.5 20.5 21.5C20.5 24.2 18.5 26 16 26C13.5 26 11.5 24.2 11.5 21.5C11.5 18.5 14 16 16 14Z" fill="#DF4B3B"/>
           </svg>
-          <span id="hudStreak" class="hud-stroke text-lg">14 дней</span>
+          <span id="hudStreak" class="hud-stroke text-lg">1 день</span>
         </div>
 
         <button id="hudScoreBox" onclick="onHudScoreClick()" class="flex items-center gap-1.5 pointer-events-auto cursor-pointer active:scale-95 transition" title="Уровень знаний и диагностика">
@@ -2060,7 +2060,7 @@
       </button>
 
       <!-- СЛУЧАЙНАЯ МОНЕТКА-ПАСХАЛКА В КОМНАТЕ -->
-      <button id="roomEasterEgg" onclick="collectEasterEgg()" class="hidden easter-coin" style="left: 42%; top: 62%;">✨ +3 ₽</button>
+      <button id="roomEasterEgg" onclick="collectEasterEgg()" class="hidden easter-coin" style="left: 42%; top: 62%;">✨ +3 🪙</button>
 
       <!-- ОБЛАЧКО РЕПЛИКИ ПЕРСОНАЖА -->
       <div id="roomBubble" class="speech-bubble" style="left: 12px; top: 86px;"></div>
@@ -2094,7 +2094,7 @@
               <h3 id="roadmapRankTitle" class="text-base font-black leading-tight truncate">Новичок петли</h3>
             </div>
           </div>
-          <span id="roadmapRankNextReward" class="px-2 py-1 rounded-lg bg-[#1C2B3E] text-[#F5A623] text-[10px] font-black shrink-0">+50 ₽</span>
+          <span id="roadmapRankNextReward" class="px-2 py-1 rounded-lg bg-[#1C2B3E] text-[#F5A623] text-[10px] font-black shrink-0">+50 🪙</span>
         </div>
         <div class="w-full h-3 bg-[#241C15]/15 border-2 border-[#241C15] rounded-full overflow-hidden mb-1">
           <div id="roadmapRankBar" class="h-full bg-[#F5A623] transition-all duration-500" style="width: 0%;"></div>
@@ -2407,8 +2407,8 @@
             <div class="flex items-center justify-between mb-1 gap-1 flex-wrap">
               <span id="blankHeaderLabel" class="text-[10px] font-black uppercase tracking-wider opacity-75">Бланк ответов №1</span>
               <div class="flex items-center gap-1.5">
-                <button id="btnBoosterDigit" onclick="buyFirstDigitBooster()" class="px-2 py-0.5 rounded-lg bg-[#FFF3D1] text-[#241C15] border border-[#241C15] text-[10px] font-black" title="Открыть первый символ ответа за 15 ₽">
-                  🎯 Символ (15₽)
+                <button id="btnBoosterDigit" onclick="buyFirstDigitBooster()" class="px-2 py-0.5 rounded-lg bg-[#FFF3D1] text-[#241C15] border border-[#241C15] text-[10px] font-black" title="Открыть первый символ ответа за 15 🪙">
+                  🎯 Символ (15🪙)
                 </button>
                 <button onclick="showLocalHint()" class="text-[11px] font-black text-[#29528F] underline">Подсказка</button>
                 <button onclick="openAiChat(currentTask())" class="px-2 py-0.5 rounded-lg bg-[#225D49] text-[#FDF6E7] border border-[#241C15] text-[10px] font-black">
@@ -2481,18 +2481,18 @@
     <div id="modalWallet" class="modal-backdrop" onclick="closeOnBackdrop(event, 'modalWallet')">
       <div class="comic-card w-full p-4 relative overflow-hidden">
         <div class="flex items-center justify-between mb-3">
-          <h3 class="text-lg font-black">Кошелёк дисциплины</h3>
+          <h3 class="text-lg font-black">Копилка монет</h3>
           <button onclick="closeModal('modalWallet')" class="comic-btn bg-[#F4E6CC] w-8 h-8 flex items-center justify-center text-xs font-black">✕</button>
         </div>
 
         <div id="walletVisualCard" class="relative comic-card-alt p-4 mb-3 flex items-center justify-between overflow-hidden">
           <div>
             <p class="text-[11px] font-extrabold uppercase opacity-75">Накоплено</p>
-            <p id="walletBalanceDisplay" class="text-3xl font-black text-[#241C15]">0 ₽</p>
-            <p id="walletStatusHint" class="text-[11px] font-bold text-[#225D49] mt-0.5">+5 ₽ за новую задачу • копи на разбор 1-на-1</p>
+            <p id="walletBalanceDisplay" class="text-3xl font-black text-[#241C15]">0 🪙</p>
+            <p id="walletStatusHint" class="text-[11px] font-bold text-[#225D49] mt-0.5">+5 🪙 за новую задачу • копи на разбор 1-на-1</p>
           </div>
           <div id="walletMothBox" class="hidden moth-fly" style="right: 28px; bottom: 10px;">🦋</div>
-          <div id="walletGlowIcon" class="w-12 h-12 rounded-2xl bg-[#F5A623] border-2 border-[#241C15] flex items-center justify-center text-xl font-black shadow-[0_0_20px_#F5A623]">₽</div>
+          <div id="walletGlowIcon" class="w-12 h-12 rounded-2xl bg-[#F5A623] border-2 border-[#241C15] flex items-center justify-center text-2xl font-black shadow-[0_0_20px_#F5A623]">🪙</div>
         </div>
 
         <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#1C2B3E] border-2 border-[#241C15] mb-2.5">
@@ -2508,34 +2508,32 @@
               <p class="text-xs font-black">🛡️ Щит от ошибки <span id="walletShieldCount" class="text-[#225D49]">(0)</span></p>
               <p class="text-[10.5px] font-bold opacity-75">Спасёт комбо, сердечко в Дуэли и баллы</p>
             </div>
-            <button onclick="buyShieldBooster()" class="comic-btn px-2.5 py-1 text-[11px] font-black bg-[#F5A623] shrink-0">40 ₽</button>
+            <button onclick="buyShieldBooster()" class="comic-btn px-2.5 py-1 text-[11px] font-black bg-[#F5A623] shrink-0">40 🪙</button>
           </div>
           <div class="comic-card-alt p-2.5 flex items-center justify-between gap-2">
             <div>
               <p class="text-xs font-black">⚡ Множитель x2 <span id="walletX2Count" class="text-[#225D49]">(0)</span></p>
               <p class="text-[10.5px] font-bold opacity-75">Удвоит награду за следующие 5 задач</p>
             </div>
-            <button onclick="buyX2Booster()" class="comic-btn px-2.5 py-1 text-[11px] font-black bg-[#F5A623] shrink-0">25 ₽</button>
+            <button onclick="buyX2Booster()" class="comic-btn px-2.5 py-1 text-[11px] font-black bg-[#F5A623] shrink-0">25 🪙</button>
           </div>
           <div class="comic-card-alt p-2.5 flex items-center justify-between gap-2">
             <div>
               <p class="text-xs font-black">❄️ Заморозка стрика (1 день)</p>
               <p class="text-[10.5px] font-bold opacity-75">Спасёт серию при пропуске</p>
             </div>
-            <button onclick="buyStreakFreeze()" class="comic-btn px-2.5 py-1 text-[11px] font-black bg-[#F4E6CC] shrink-0">150 ₽</button>
+            <button onclick="buyStreakFreeze()" class="comic-btn px-2.5 py-1 text-[11px] font-black bg-[#F4E6CC] shrink-0">150 🪙</button>
           </div>
           <div class="comic-card-alt p-2.5 flex items-center justify-between gap-2 bg-[#FFF3D1]">
             <div>
               <p class="text-xs font-black">🎓 Бесплатный разбор 1-на-1</p>
-              <p class="text-[10.5px] font-bold opacity-75">Цель: 3 000 ₽ (открой ноут в комнате)</p>
+              <p class="text-[10.5px] font-bold opacity-75">Цель: 3 000 🪙 (открой ноут в комнате)</p>
             </div>
             <span id="walletProgress1500" class="px-2 py-1 rounded-lg border-2 border-[#241C15] text-[11px] font-black bg-[#FDF6E7] shrink-0">43%</span>
           </div>
         </div>
 
-        <button onclick="toggleTestWalletBalance()" class="comic-btn w-full py-2.5 text-xs font-black bg-[#1C2B3E] text-[#FDF6E7]">
-          🎬 Тест для TikTok: переключить 0 ₽ / 640 ₽
-        </button>
+
       </div>
     </div>
 
@@ -2656,25 +2654,28 @@
           <button onclick="closeModal('modalSettings')" class="comic-btn bg-[#F4E6CC] w-8 h-8 flex items-center justify-center text-xs font-black">✕</button>
         </div>
 
-        <p class="text-[11px] font-black uppercase opacity-70 mb-1.5">Скорость видео-переходов</p>
-        <div class="grid grid-cols-2 gap-2 mb-4">
-          <button id="speedFastBtn" onclick="setTransSpeed(2.1)" class="comic-btn py-2 text-xs font-black bg-[#F5A623]">2.1x Быстро</button>
-          <button id="speedTiktokBtn" onclick="setTransSpeed(1.0)" class="comic-btn py-2 text-xs font-black bg-[#F4E6CC]">1.0x Для TikTok</button>
-        </div>
-
-        <p class="text-[11px] font-black uppercase opacity-70 mb-1.5">ИИ-репетитор</p>
-        <div class="comic-card-alt p-2.5 mb-2 flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <p class="text-xs font-black text-[#225D49]">🟢 Подключён (Gemini Flash)</p>
-            <p id="settingsAiQuota" class="text-[10px] font-bold opacity-75">Работает без VPN и ключей</p>
+        <div class="comic-card-alt p-3 mb-2.5 flex items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-black">🔊 Звук и эффекты</p>
+            <p class="text-[10px] font-bold opacity-75">Клики ручки, штамп «Зачёт» и музыка</p>
           </div>
-          <button onclick="testAiServer()" class="comic-btn px-2.5 py-1 bg-[#F5A623] text-[#241C15] text-[10px] font-black shrink-0">🔍 Тест</button>
+          <button id="settingsSoundBtn" onclick="toggleSound()" class="comic-btn px-3 py-1.5 text-xs font-black bg-[#225D49] text-[#FDF6E7] shrink-0">ВКЛ</button>
         </div>
-        <div id="aiTestResult" class="hidden text-[10px] font-bold bg-[#FFFDF8] border-2 border-[#241C15] rounded-xl p-2 mb-3 break-words whitespace-pre-line"></div>
 
-        <div id="videoProbeStatus" class="text-[10px] font-bold opacity-75 bg-[#F4E6CC] border border-[#241C15] rounded-xl p-2">
-          Проверка видео-переходов...
+        <div class="comic-card-alt p-3 mb-2.5 flex items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-black">🐱 Характер Компаньона</p>
+            <p class="text-[10px] font-bold opacity-75">Чилл, Токсик или Скучал</p>
+          </div>
+          <button id="settingsMoodBtn" onclick="cycleMood()" class="comic-btn px-3 py-1.5 text-xs font-black bg-[#F5A623] text-[#241C15] shrink-0">Чилл</button>
         </div>
+
+        <div class="comic-card-alt p-3 mb-3">
+          <p class="text-xs font-black text-[#225D49]">🤖 ИИ-репетитор активен</p>
+          <p id="settingsAiQuota" class="text-[10px] font-bold opacity-75 mt-0.5">Помогает с подсказками и проверкой Части 2</p>
+        </div>
+
+        <button onclick="closeModal('modalSettings')" class="comic-btn w-full py-2.5 text-xs font-black bg-[#F5A623] text-[#241C15]">Готово</button>
       </div>
     </div>
 
@@ -2696,21 +2697,43 @@
           <p>• <b>10 мин — личный план:</b> собираем пошаговый маршрут до твоих целевых баллов без воды.</p>
         </div>
 
-        <div class="comic-card-alt p-3 mb-3 bg-[#FFF3D1]">
+        <div class="comic-card-alt p-2.5 mb-2.5 bg-[#FFF3D1]">
           <div class="flex items-center justify-between text-xs font-black mb-1">
-            <span>🎯 Как получить БЕСПЛАТНО:</span>
-            <span id="tutorProgressText" class="text-[#225D49]">0 / 3 000 ₽</span>
+            <span>🎯 Бесплатный разбор:</span>
+            <span id="tutorProgressText" class="text-[#225D49]">0 / 3 000 🪙</span>
           </div>
-          <div class="w-full h-3 bg-[#241C15]/15 border-2 border-[#241C15] rounded-full overflow-hidden mb-1.5">
-            <div id="tutorProgressBar" class="h-full bg-[#225D49] transition-all duration-500" style="width: 43%;"></div>
+          <div class="w-full h-2.5 bg-[#241C15]/15 border-2 border-[#241C15] rounded-full overflow-hidden mb-1">
+            <div id="tutorProgressBar" class="h-full bg-[#225D49] transition-all duration-500" style="width: 0%;"></div>
           </div>
-          <p class="text-[11px] font-bold opacity-85 leading-snug">
-            Накопи <b>3 000 ₽</b> в Кошельке дисциплины: решай новые задачи (+5 ₽), закрывай квесты дня (+10–15 ₽), побеждай в Дуэли (+30 ₽) и поднимай ранги. Бесплатный урок достаётся самым упорным!
+          <p class="text-[10.5px] font-bold opacity-85 leading-snug">
+            Накопи <b>3 000 🪙</b> в Копилке монет (баланс и статистика автоматически проверяются на сервере).
           </p>
         </div>
 
+        <div id="tutorWeakBox" class="comic-card-alt p-2.5 mb-2.5 bg-[#FFFDF8]">
+          <p class="text-[10px] font-black uppercase tracking-wider text-[#DF4B3B] mb-0.5">📊 Твои проблемные темы (прикрепятся к заявке):</p>
+          <p id="tutorWeakPreview" class="text-[11px] font-bold opacity-85">Пока мало данных — просто опиши запрос ниже.</p>
+        </div>
+
+        <div class="mb-3">
+          <label for="tutorProblemInput" class="block text-[11px] font-black text-[#241C15] mb-1">
+            ✍️ Напиши, какую проблему хочешь разобрать 1-на-1: <span class="text-[#DF4B3B]">*</span>
+          </label>
+          <div class="flex gap-1 mb-1.5 overflow-x-auto no-scrollbar">
+            <button type="button" onclick="fillTutorChip('Сыплюсь в Части 1 на знаках и ОДЗ, хочу закрыть слабые номера КИМ')" class="shrink-0 px-2 py-1 rounded-lg bg-[#F4E6CC] border border-[#241C15] text-[10px] font-black">Слабые КИМ</button>
+            <button type="button" onclick="fillTutorChip('Хочу разобраться с оформлением Части 2 (№14, 16, 17) по критериям ФИПИ')" class="shrink-0 px-2 py-1 rounded-lg bg-[#F4E6CC] border border-[#241C15] text-[10px] font-black">Часть 2 (80 б.)</button>
+            <button type="button" onclick="fillTutorChip('Нужен чёткий план подготовки до экзамена и разбор моих ошибок')" class="shrink-0 px-2 py-1 rounded-lg bg-[#F4E6CC] border border-[#241C15] text-[10px] font-black">План до экзамена</button>
+          </div>
+          <textarea
+            id="tutorProblemInput"
+            rows="3"
+            placeholder="Например: путаюсь в №14 и №16, не понимаю, как оформлять ОДЗ и отбор корней на окружности..."
+            class="w-full bg-[#FFFDF8] border-[2.5px] border-[#241C15] rounded-xl px-3 py-2 text-xs font-bold outline-none resize-none"
+          ></textarea>
+        </div>
+
         <button id="btnBookTutor" onclick="bookTutor()" class="comic-btn w-full py-3 text-sm font-black bg-[#225D49] text-[#FDF6E7]">
-          Записаться в Telegram
+          Отправить заявку и перейти в Telegram →
         </button>
       </div>
     </div>
@@ -3064,7 +3087,8 @@
       exam: "ЕГЭ Профиль",
       subject: "math",
       mood: "chill",
-      streak: 14,
+      streak: 1,
+      lastVisitDate: "",
       score: 0,
       diagDone: false,
       diagBasePrimary: 0,
@@ -3074,7 +3098,7 @@
       alarmTime: "19:30",
       alarmEnabled: true,
       soundEnabled: true,
-      transSpeed: 2.1,
+      transSpeed: 2.0,
       aiProvider: "gemini",
       aiKey: "",
       mistakes: [],
@@ -3126,6 +3150,16 @@
       if (!state.storyChoices || typeof state.storyChoices !== "object") state.storyChoices = {};
       if (!state.kimStats || typeof state.kimStats !== "object") state.kimStats = {};
       const todayKey = new Date().toISOString().slice(0, 10);
+      if (!state.lastVisitDate) {
+        state.lastVisitDate = todayKey;
+      } else if (state.lastVisitDate !== todayKey) {
+        const prev = new Date(state.lastVisitDate + "T00:00:00Z");
+        const cur = new Date(todayKey + "T00:00:00Z");
+        const diffDays = Math.round((cur - prev) / 86400000);
+        if (diffDays === 1) state.streak = (state.streak || 1) + 1;
+        else if (diffDays > 1) state.streak = 1;
+        state.lastVisitDate = todayKey;
+      }
       if (!state.dailyQuests || state.dailyQuests.date !== todayKey) {
         state.dailyQuests = { date: todayKey, solved: 0, maxCombo: 0, blitzDone: 0, claimed: [] };
       }
@@ -3134,10 +3168,108 @@
       }
     } catch (e) {}
 
+    function getClientUserIdentity() {
+      let tgUser = null;
+      try {
+        tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+      } catch (e) {}
+      if (tgUser && tgUser.id) {
+        return {
+          userId: "tg_" + String(tgUser.id),
+          tgId: String(tgUser.id),
+          username: tgUser.username ? "@" + tgUser.username : "",
+          fullName: [tgUser.first_name || "", tgUser.last_name || ""].join(" ").trim() || "Ученик TG",
+          source: "telegram"
+        };
+      }
+      let cid = "";
+      try {
+        cid = localStorage.getItem("companion_client_id") || "";
+        if (!cid) {
+          cid = "web_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+          localStorage.setItem("companion_client_id", cid);
+        }
+      } catch (e) {
+        cid = "web_guest";
+      }
+      return { userId: cid, tgId: "", username: "", fullName: "Гость (браузер)", source: "web" };
+    }
+
+    function getWeakKimsList(limit = 5) {
+      const entries = Object.entries(state.kimStats || {})
+        .map(([kim, st]) => {
+          const total = Number(st.total) || 0;
+          const ok = Number(st.ok) || 0;
+          const pct = total > 0 ? Math.round((ok / total) * 100) : 0;
+          return { kim: Number(kim), topic: st.topic || ("КИМ №" + kim), ok: Number(ok.toFixed(1)), total, pct };
+        })
+        .filter((x) => x.total > 0);
+      entries.sort((a, b) => (a.pct - b.pct) || (b.total - a.total));
+      return entries.slice(0, limit);
+    }
+
+    function buildSyncPayload(extra = {}) {
+      const ident = getClientUserIdentity();
+      return {
+        ...ident,
+        exam: state.exam,
+        subject: state.subject,
+        track: state.track,
+        score: state.score || 0,
+        diagDone: Boolean(state.diagDone),
+        diagStartScore: state.diagStartScore || 0,
+        streak: state.streak || 1,
+        walletCoins: state.walletRub || 0,
+        solvedCount: Array.isArray(state.solvedIds) ? state.solvedIds.length : 0,
+        mistakesCount: Array.isArray(state.mistakes) ? state.mistakes.length : 0,
+        mistakesFixed: state.mistakesFixed || 0,
+        duelsWon: state.duelsWon || 0,
+        storyReadCount: Array.isArray(state.storyRead) ? state.storyRead.length : 0,
+        shields: state.shields || 0,
+        x2Left: state.x2Left || 0,
+        ownedThemes: state.ownedThemes || ["day"],
+        ownedAcc: state.ownedAcc || [],
+        weakKims: getWeakKimsList(6),
+        kimStats: state.kimStats || {},
+        updatedAt: new Date().toISOString(),
+        ...extra
+      };
+    }
+
+    let _syncTimer = null;
+    function scheduleUserSync(immediate = false) {
+      clearTimeout(_syncTimer);
+      const run = () => {
+        try {
+          const base = (typeof AI_PROXY_URL === "string" && AI_PROXY_URL) ? AI_PROXY_URL.replace(/\/+$/, "") : "";
+          if (!base) return;
+          fetch(base + "/api/sync", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(buildSyncPayload())
+          })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((data) => {
+              if (data && Number(data.deductCoins) > 0) {
+                const amt = Number(data.deductCoins);
+                state.walletRub = Math.max(0, (state.walletRub || 0) - amt);
+                try { localStorage.setItem("companion_v3", JSON.stringify(state)); } catch (e) {}
+                renderHUD();
+                showToast(`🎓 Списано ${amt} 🪙 за разбор 1-на-1!`);
+              }
+            })
+            .catch(() => {});
+        } catch (e) {}
+      };
+      if (immediate) run();
+      else _syncTimer = setTimeout(run, 3500);
+    }
+
     function saveState() {
       try {
         localStorage.setItem("companion_v3", JSON.stringify(state));
       } catch (e) {}
+      scheduleUserSync(false);
     }
 
     // ==================== 2. WEB AUDIO API (ASMR / FOLEY SFX) ====================
@@ -3231,6 +3363,13 @@
     function updateSoundIcons() {
       document.getElementById("iconSoundOn").classList.toggle("hidden", !state.soundEnabled);
       document.getElementById("iconSoundOff").classList.toggle("hidden", state.soundEnabled);
+      const sb = document.getElementById("settingsSoundBtn");
+      if (sb) {
+        sb.textContent = state.soundEnabled ? "ВКЛ" : "ВЫКЛ";
+        sb.className = state.soundEnabled
+          ? "comic-btn px-3 py-1.5 text-xs font-black bg-[#225D49] text-[#FDF6E7] shrink-0"
+          : "comic-btn px-3 py-1.5 text-xs font-black bg-[#DF4B3B] text-[#FDF6E7] shrink-0";
+      }
     }
 
     // ==================== 3. КИНОПЕРЕХОДЫ (3-УРОВНЕВЫЙ ФОЛЛБЭК + BLOB POOL) ====================
@@ -3401,7 +3540,7 @@
         kfImg.classList.add("hidden");
 
         try { vid.currentTime = 0; } catch (e) {}
-        vid.playbackRate = state.transSpeed || 2.1;
+        vid.playbackRate = 2.0;
         layer.classList.add("active");
         requestAnimationFrame(() => layer.classList.add("visible"));
 
@@ -4362,7 +4501,7 @@
             <button onclick="startDuelSession()" class="comic-btn w-full p-3 bg-[#1C2B3E] text-[#FDF6E7] flex items-center justify-between text-left">
               <div>
                 <p class="text-sm font-black leading-tight">⚔️ Дуэль с Котом</p>
-                <p class="text-[11px] font-bold text-[#F5A623] mt-0.5">3 задачи • 3 сердечка ❤️❤️❤️ • приз +30 ₽</p>
+                <p class="text-[11px] font-bold text-[#F5A623] mt-0.5">3 задачи • 3 сердечка ❤️❤️❤️ • приз +30 🪙</p>
               </div>
               <span class="text-xl shrink-0">🐱</span>
             </button>
@@ -4370,7 +4509,7 @@
             <button onclick="openTruthTrap()" class="comic-btn w-full p-3 bg-[#29528F] text-[#FDF6E7] flex items-center justify-between text-left">
               <div>
                 <p class="text-sm font-black leading-tight">⚡ Правда или Ловушка</p>
-                <p class="text-[11px] font-bold text-[#F5A623] mt-0.5">30 сек • без ввода • на знание правил (+2 ₽)</p>
+                <p class="text-[11px] font-bold text-[#F5A623] mt-0.5">30 сек • без ввода • на знание правил (+2 🪙)</p>
               </div>
               <span class="text-xl shrink-0">🎯</span>
             </button>
@@ -4722,7 +4861,7 @@
       setStudyEmotion("idle", isPart2
         ? "Вторая часть! Накидай ход решения на черновике — потом сверим по критериям ФИПИ."
         : (sessionIsDuel
-          ? "⚔️ Дуэль! У тебя 3 сердечка — пройдёшь все 3 задачи, заберёшь куш +30 ₽!"
+          ? "⚔️ Дуэль! У тебя 3 сердечка — пройдёшь все 3 задачи, заберёшь куш +30 🪙!"
           : (sessionIsBlitz ? "Блиц! Не тормози, петля сжимает время!" : getStoryNotebookLine())));
     }
 
@@ -4872,7 +5011,7 @@
           SFX.correct();
         }
         setTimeout(() => SFX.stamp(), 140);
-        spawnFloatText(x2Used ? `⚡x2 +${reward} ₽` : `+${reward} ₽`, (sessionCombo >= 3 || x2Used) ? "#F5A623" : "#225D49");
+        spawnFloatText(x2Used ? `⚡x2 +${reward} 🪙` : `+${reward} 🪙`, (sessionCombo >= 3 || x2Used) ? "#F5A623" : "#225D49");
         spawnFlyingCoins(sessionCombo >= 3 ? 6 : 4);
         playBlankSuccessWave();
         updateStudyStatusBadges();
@@ -4893,8 +5032,8 @@
         });
 
         setStudyEmotion("happy", sessionCombo >= 3
-          ? `🔥 FEVER x2! +${reward} ₽ в копилку, отличный темп!`
-          : `Чётко! +${reward} ₽ в Кошелёк дисциплины.`);
+          ? `🔥 FEVER x2! +${reward} 🪙 в копилку, отличный темп!`
+          : `Чётко! +${reward} 🪙 в Копилку монет.`);
 
         const solBox = document.getElementById("studySolutionBox");
         solBox.innerHTML = `<span class="text-[#1E7E4E]">✓ Верно (${t.answer[0]})!</span><br/>${t.solution || ""}`;
@@ -5101,9 +5240,9 @@
         const solBox = document.getElementById("studySolutionBox");
         solBox.innerHTML = `
           <p class="text-[#DF4B3B] font-black mb-1">⚡ Не хватает вопросов ИИ (нужно 2, осталось ${getAiRemaining()})</p>
-          <p class="mb-2">Можно докупить +10 вопросов ИИ за 25 ₽ из Копилки или сверить решение самостоятельно по критериям ФИПИ.</p>
+          <p class="mb-2">Можно докупить +10 вопросов ИИ за 25 🪙 из Копилки или сверить решение самостоятельно по критериям ФИПИ.</p>
           <button onclick="buyExtraAiQuestions(); document.getElementById('studySolutionBox').classList.add('hidden');" class="comic-btn px-3 py-1.5 text-[11px] font-black bg-[#F5A623] text-[#241C15]">
-            ⚡ Купить +10 вопросов ИИ (25 ₽)
+            ⚡ Купить +10 вопросов ИИ (25 🪙)
           </button>
         `;
         solBox.classList.remove("hidden");
@@ -5263,7 +5402,7 @@ ${t.text}
         state.walletRub += reward;
         if (!state.solvedIds.includes(t.id)) state.solvedIds.push(t.id);
         state.dailyQuests.solved++;
-        spawnFloatText(`+${reward} ₽`, "#225D49");
+        spawnFloatText(`+${reward} 🪙`, "#225D49");
         checkRankUp();
         checkStoryTriggerAfterSolve(prevSolved, state.solvedIds.length);
       } else {
@@ -5557,8 +5696,8 @@ ${t.text}
         renderHUD();
         setTimeout(() => {
           SFX.rankUp();
-          spawnFloatText("⚔️ ПОБЕДА +30 ₽!", "#F5A623");
-          showToast("⚔️ Ты выиграл Дуэль с Котом! +30 ₽ в копилку!");
+          spawnFloatText("⚔️ ПОБЕДА +30 🪙!", "#F5A623");
+          showToast("⚔️ Ты выиграл Дуэль с Котом! +30 🪙 в копилку!");
         }, 250);
       }
       closeModal("modalStudy");
@@ -5625,7 +5764,7 @@ ${t.text}
     function buyExtraAiQuestions() {
       if (state.walletRub < 25) {
         SFX.wrong();
-        return showToast("Нужно 25 ₽ в Кошельке!");
+        return showToast("Нужно 25 🪙 в Копилке!");
       }
       state.walletRub -= 25;
       getAiRemaining();
@@ -5640,9 +5779,9 @@ ${t.text}
     function updateAiQuotaBadge() {
       const left = getAiRemaining();
       const badge = document.getElementById("aiProviderBadge");
-      if (badge) badge.textContent = `Gemini Flash • осталось ${left} вопр. сегодня`;
+      if (badge) badge.textContent = `ИИ-помощник • осталось ${left} вопр. сегодня`;
       const setEl = document.getElementById("settingsAiQuota");
-      if (setEl) setEl.textContent = `Работает без VPN • осталось ${left} вопр. сегодня`;
+      if (setEl) setEl.textContent = `Осталось ${left} вопр. на сегодня`;
     }
 
     async function testAiServer() {
@@ -5758,7 +5897,7 @@ ${t.text}
       if (!t || !t.answer || !t.answer[0]) return;
       if (state.walletRub < 15) {
         SFX.wrong();
-        return showToast("Нужно 15 ₽ в Кошельке!");
+        return showToast("Нужно 15 🪙 в Копилке!");
       }
       state.walletRub -= 15;
       saveState();
@@ -5923,7 +6062,7 @@ ${t.text}
       const subjLabel = state.subject === "math" ? "Математика" : (state.subject === "eng" ? "Английский" : "Матем + Англ");
       const examLabel = state.subject === "eng" && state.exam.startsWith("ЕГЭ") ? "ЕГЭ" : state.exam;
       document.getElementById("profilePillText").textContent = `${examLabel} • ${subjLabel}`;
-      document.getElementById("hudStreak").textContent = `${state.streak} дней`;
+      document.getElementById("hudStreak").textContent = `${state.streak} ${state.streak % 10 === 1 && state.streak % 100 !== 11 ? "день" : (state.streak % 10 >= 2 && state.streak % 10 <= 4 && (state.streak % 100 < 10 || state.streak % 100 >= 20) ? "дня" : "дней")}`;
       const cap = getTrackCap();
       if (state.diagDone) {
         const pct = Math.min(100, Math.round((state.score / cap) * 100));
@@ -5934,7 +6073,7 @@ ${t.text}
         document.getElementById("hudScoreBar").style.width = "12%";
       }
       const walletBadgeEl = document.getElementById("badgeWalletSum");
-      if (walletBadgeEl) walletBadgeEl.textContent = `${state.walletRub} ₽`;
+      if (walletBadgeEl) walletBadgeEl.textContent = `${state.walletRub} 🪙`;
       const alarmBadgeEl = document.getElementById("badgeAlarmTime");
       if (alarmBadgeEl) alarmBadgeEl.textContent = state.alarmTime;
 
@@ -5944,12 +6083,8 @@ ${t.text}
       room.classList.toggle("mood-sad", state.mood === "sad");
       room.classList.toggle("mood-toxic", state.mood === "toxic");
 
-      document.getElementById("speedFastBtn").className = state.transSpeed > 1.5
-        ? "comic-btn py-2 text-xs font-black bg-[#F5A623]"
-        : "comic-btn py-2 text-xs font-black bg-[#F4E6CC]";
-      document.getElementById("speedTiktokBtn").className = state.transSpeed <= 1.5
-        ? "comic-btn py-2 text-xs font-black bg-[#F5A623]"
-        : "comic-btn py-2 text-xs font-black bg-[#F4E6CC]";
+      const smBtn = document.getElementById("settingsMoodBtn");
+      if (smBtn) smBtn.textContent = moodLabels[state.mood] || "Чилл";
 
       updateAiQuotaBadge();
       updateRoomStoryPill();
@@ -6054,11 +6189,11 @@ ${t.text}
       }
 
       const pool = [
-        { emoji: "💰", title: "+15 ₽ в Копилку!", desc: "Шаг к бесплатному разбору 1-на-1!", apply: () => { state.walletRub += 15; } },
-        { emoji: "💎", title: "ДЖЕКПОТ +30 ₽!", desc: "Редкая удача от Лего-лиса!", apply: () => { state.walletRub += 30; } },
+        { emoji: "💰", title: "+15 🪙 в Копилку!", desc: "Шаг к бесплатному разбору 1-на-1!", apply: () => { state.walletRub += 15; } },
+        { emoji: "💎", title: "ДЖЕКПОТ +30 🪙!", desc: "Редкая удача от Лего-лиса!", apply: () => { state.walletRub += 30; } },
         { emoji: "🛡️", title: "Щит от ошибки (+1)!", desc: "Автоматически спасёт комбо и баллы при промахе.", apply: () => { state.shields = (state.shields || 0) + 1; } },
         { emoji: "⚡", title: "Бустер x2 на 3 задачи!", desc: "Следующие 3 новые задачи дадут двойную награду!", apply: () => { state.x2Left = (state.x2Left || 0) + 3; } },
-        { emoji: "🤖", title: "+5 вопросов ИИ-репетитору!", desc: "Добавлено к сегодняшнему лимиту Gemini Flash.", apply: () => { getAiRemaining(); state.aiUsage.extra = (state.aiUsage.extra || 0) + 5; } }
+        { emoji: "🤖", title: "+5 вопросов ИИ-репетитору!", desc: "Добавлено к сегодняшнему лимиту ИИ-помощника.", apply: () => { getAiRemaining(); state.aiUsage.extra = (state.aiUsage.extra || 0) + 5; } }
       ];
       const prize = pool[Math.floor(Math.random() * pool.length)];
 
@@ -6125,7 +6260,7 @@ ${t.text}
       saveState();
       renderHUD();
       SFX.coins();
-      spawnFloatText("✨ +3 ₽", "#F5A623");
+      spawnFloatText("✨ +3 🪙", "#F5A623");
       const tip = EASTER_EGG_TIPS[Math.floor(Math.random() * EASTER_EGG_TIPS.length)];
       showRoomBubble(tip);
     }
@@ -6148,7 +6283,7 @@ ${t.text}
       { id: "ach_10",    icon: "📚", title: "Десятка в зачёт",  desc: "Решить 10 разных задач",    reward: 25, check: () => state.solvedIds.length >= 10 },
       { id: "ach_50",    icon: "🚀", title: "Полтинник",        desc: "Решить 50 разных задач",    reward: 50, check: () => state.solvedIds.length >= 50 },
       { id: "ach_story", icon: "🎬", title: "Хранитель петли",  desc: "Пройти 4 главы сюжета",     reward: 25, check: () => (state.storyRead || []).length >= 4 },
-      { id: "ach_rich",  icon: "💎", title: "Половина пути",    desc: "Накопить 1 500 ₽ в копилке", reward: 40, check: () => state.walletRub >= 1500 }
+      { id: "ach_rich",  icon: "💎", title: "Половина пути",    desc: "Накопить 1 500 🪙 в копилке", reward: 40, check: () => state.walletRub >= 1500 }
     ];
 
     const KIM_MNEMONICS = {
@@ -6215,7 +6350,7 @@ ${t.text}
           spawnConfetti();
           showSpoilerBanner(
             `🎖 НОВЫЙ РАНГ: ${r.icon} ${r.title.toUpperCase()}!`,
-            `Отличный темп! Бонус за звание: +${totalBonus} ₽ в Кошелёк дисциплины.`,
+            `Отличный темп! Бонус за звание: +${totalBonus} 🪙 в Копилку монет.`,
             "fox",
             null
           );
@@ -6241,7 +6376,7 @@ ${t.text}
         const span = Math.max(1, next.need - cur.need);
         const pct = Math.min(100, Math.round(((solved - cur.need) / span) * 100));
         const left = Math.max(0, next.need - solved);
-        if (rewEl) rewEl.textContent = `+${next.reward} ₽`;
+        if (rewEl) rewEl.textContent = `+${next.reward} 🪙`;
         if (barEl) barEl.style.width = `${pct}%`;
         if (subEl) subEl.textContent = `Ещё ${left} зад. до звания «${next.icon} ${next.title}»`;
       } else {
@@ -6266,7 +6401,7 @@ ${t.text}
             <div>
               <div class="flex items-center justify-between gap-1 mb-0.5">
                 <span class="text-base leading-none">${a.icon}</span>
-                <span class="text-[10px] font-black ${isClaimed ? "text-[#225D49]" : "text-[#DF4B3B]"}">${isClaimed ? "✓" : `+${a.reward}₽`}</span>
+                <span class="text-[10px] font-black ${isClaimed ? "text-[#225D49]" : "text-[#DF4B3B]"}">${isClaimed ? "✓" : `+${a.reward}🪙`}</span>
               </div>
               <p class="text-[11px] font-black leading-tight">${a.title}</p>
               <p class="text-[9.5px] font-bold opacity-75 leading-tight mt-0.5">${a.desc}</p>
@@ -6274,7 +6409,7 @@ ${t.text}
             ${isClaimed
               ? `<span class="text-[10px] font-black text-[#225D49]">Забрано ✓</span>`
               : (isDone
-                ? `<button onclick="claimAchievement('${a.id}', ${a.reward})" class="comic-btn w-full py-1 text-[10px] font-black bg-[#F5A623] text-[#241C15]">Забрать +${a.reward} ₽</button>`
+                ? `<button onclick="claimAchievement('${a.id}', ${a.reward})" class="comic-btn w-full py-1 text-[10px] font-black bg-[#F5A623] text-[#241C15]">Забрать +${a.reward} 🪙</button>`
                 : `<span class="text-[9.5px] font-black opacity-55">В процессе...</span>`)}
           </div>
         `;
@@ -6291,7 +6426,7 @@ ${t.text}
       saveState();
       SFX.rankUp();
       spawnConfetti();
-      spawnFloatText(`🎖 +${reward} ₽`, "#F5A623");
+      spawnFloatText(`🎖 +${reward} 🪙`, "#F5A623");
       renderHUD();
       renderRoadmap();
     }
@@ -6458,7 +6593,7 @@ ${t.text}
 Текущее состояние:
 - Настроение комнаты: ${moodDesc}.
 - Сюжет: ${stageDesc}.
-- Прогресс ученика: экзамен ${state.exam}, серия ${state.streak} дней, решено задач ${state.solvedIds.length}, в копилке ${state.walletRub} ₽.
+- Прогресс ученика: экзамен ${state.exam}, серия ${state.streak} дней, решено задач ${state.solvedIds.length}, в копилке ${state.walletRub} 🪙.
 
 Правила:
 1. Придумай НОВУЮ короткую перепалку ровно из 2 реплик: сначала говорит ${firstName} (ученик только что ткнул по нему), а затем ему отвечает ${secondName}.
@@ -6576,12 +6711,12 @@ ${t.text}
         ],
         choices: [
           {
-            label: "👀 Спросить Лиса прямо: что он прячет в кармане? (+40 ₽)",
+            label: "👀 Спросить Лиса прямо: что он прячет в кармане? (+40 🪙)",
             reward: 40,
             reply: { who: "fox", name: "Лего-лис", emo: "upset", text: "Эй, я вообще не понимаю, откуда эта записка! Давай решим 2 задачи — если часы правда сдвинутся, я выверну карманы." }
           },
           {
-            label: "⏰ Сначала проверить будильник и теорию с задачами (+40 ₽)",
+            label: "⏰ Сначала проверить будильник и теорию с задачами (+40 🪙)",
             reward: 40,
             reply: { who: "cat", name: "Кот", emo: "idle", text: "Умно. Открывай тетрадь и реши 2 любые задачи — посмотрим, дрогнет ли стрелка на 19:31." }
           }
@@ -6620,12 +6755,12 @@ ${t.text}
         ],
         choices: [
           {
-            label: "🤝 «Спасибо, что прикрыл. Пробьём петлю вместе!» (+50 ₽)",
+            label: "🤝 «Спасибо, что прикрыл. Пробьём петлю вместе!» (+50 🪙)",
             reward: 50,
             reply: { who: "fox", name: "Лего-лис", emo: "happy", text: "Фух... Я думал, ты меня на детали разберёшь. Реши ещё 3 задачи — часы дойдут до финального порога!" }
           },
           {
-            label: "🧐 «Больше никаких секретов. Работаем строго по плану» (+50 ₽)",
+            label: "🧐 «Больше никаких секретов. Работаем строго по плану» (+50 🪙)",
             reward: 50,
             reply: { who: "cat", name: "Кот", emo: "happy", text: "Вот это деловой подход. Ещё 3 задачи — и дотянем время почти до полуночи." }
           }
@@ -6650,13 +6785,13 @@ ${t.text}
         ],
         choices: [
           {
-            label: "💻 Подключить живого препода (бесплатный разбор 1-на-1) (+60 ₽)",
+            label: "💻 Подключить живого препода (бесплатный разбор 1-на-1) (+60 🪙)",
             reward: 60,
             openTutorAfter: true,
             reply: { who: "cat", name: "Кот", emo: "happy", text: "Сильный ход! Открываю связь на ноутбуке, а для полного выхода из петли останется добить ещё 3 задачи." }
           },
           {
-            label: "🔥 «Мы уже близко — дожмём последние 3 задачи сами!» (+60 ₽)",
+            label: "🔥 «Мы уже близко — дожмём последние 3 задачи сами!» (+60 🪙)",
             reward: 60,
             reply: { who: "fox", name: "Лего-лис", emo: "happy", text: "Уважаю! Держим темп — 3 верных ответа, и мы выходим в 30 мая!" }
           }
@@ -6681,9 +6816,9 @@ ${t.text}
         ],
         choices: [
           {
-            label: "🏆 Забрать награду за разрыв петли (+120 ₽)",
+            label: "🏆 Забрать награду за разрыв петли (+120 🪙)",
             reward: 120,
-            reply: { who: "cat", name: "Кот", emo: "happy", text: "+120 ₽ в Кошелёк! Теперь качай точность в Пробниках и Блице — до сотки рукой подать." }
+            reply: { who: "cat", name: "Кот", emo: "happy", text: "+120 🪙 в Копилку! Теперь качай точность в Пробниках и Блице — до сотки рукой подать." }
           }
         ]
       }
@@ -6814,8 +6949,8 @@ ${t.text}
             ${claimed
               ? `<span class="text-[10px] font-black text-[#225D49]">Забрано ✓</span>`
               : (done
-                ? `<button onclick="claimDailyQuest('${q.id}', ${q.reward})" class="comic-btn px-2.5 py-1 text-[11px] font-black bg-[#F5A623]">+${q.reward} ₽</button>`
-                : `<span class="text-[10px] font-black opacity-60">+${q.reward} ₽</span>`)}
+                ? `<button onclick="claimDailyQuest('${q.id}', ${q.reward})" class="comic-btn px-2.5 py-1 text-[11px] font-black bg-[#F5A623]">+${q.reward} 🪙</button>`
+                : `<span class="text-[10px] font-black opacity-60">+${q.reward} 🪙</span>`)}
           </div>
         `;
       }).join("");
@@ -6848,7 +6983,7 @@ ${t.text}
       saveState();
       SFX.coins();
       spawnConfetti();
-      spawnFloatText(`+${reward} ₽`, "#F5A623");
+      spawnFloatText(`+${reward} 🪙`, "#F5A623");
       renderHUD();
       renderRoadmap();
     }
@@ -7265,7 +7400,7 @@ ${t.text}
         state.storyChoices[activeVnChapter.id] = idx;
         if (opt.reward) {
           state.walletRub = Math.max(0, state.walletRub + opt.reward);
-          spawnFloatText(opt.reward > 0 ? `+${opt.reward} ₽` : `${opt.reward} ₽`, opt.reward > 0 ? "#225D49" : "#DF4B3B");
+          spawnFloatText(opt.reward > 0 ? `+${opt.reward} 🪙` : `${opt.reward} 🪙`, opt.reward > 0 ? "#225D49" : "#DF4B3B");
           if (opt.reward > 0) {
             SFX.coins();
             spawnConfetti();
@@ -7341,14 +7476,14 @@ ${t.text}
             cam: "zoom-deep", sweat: false, shake: false, emo: "idle", showFox: true, foxEmo: "idle",
             choices: [
               {
-                label: "😎 «Спокойно всё напишу, погнали!» (+5 ₽)",
+                label: "😎 «Спокойно всё напишу, погнали!» (+5 🪙)",
                 deltaRub: 5,
-                nextText: "Кот усмехнулся: «Люблю уверенность! Главное — не торопись в знаках на бланке. +5 ₽ в копилку!»"
+                nextText: "Кот усмехнулся: «Люблю уверенность! Главное — не торопись в знаках на бланке. +5 🪙 в копилку!»"
               },
               {
-                label: "😅 «Немного мандраж, но прорвёмся!» (+5 ₽)",
+                label: "😅 «Немного мандраж, но прорвёмся!» (+5 🪙)",
                 deltaRub: 5,
-                nextText: "Лис хлопнул по плечу: «Это нормально, бро! Пара глубоких вдохов — и всё пойдёт. +5 ₽ за честность!»"
+                nextText: "Лис хлопнул по плечу: «Это нормально, бро! Пара глубоких вдохов — и всё пойдёт. +5 🪙 за честность!»"
               }
             ],
             spoiler: "Выбирай свой настрой — это твой первый бонус."
@@ -7436,17 +7571,17 @@ ${t.text}
             cam: "zoom-deep panic-tint", sweat: true, shake: false, emo: "upset",
             choices: [
               {
-                label: "😰 Гнать наугад без черновика (−20 ₽ за панику)",
+                label: "😰 Гнать наугад без черновика (−20 🪙 за панику)",
                 deltaRub: -20,
-                nextText: "Рука дрогнула — две ошибки в первой части улетели в бланк. Списано −20 ₽ дисциплины."
+                nextText: "Рука дрогнула — две ошибки в первой части улетели в бланк. Списано −20 🪙 дисциплины."
               },
               {
-                label: "🧊 Выдохнуть и зафиксировать ошибку (0 ₽)",
+                label: "🧊 Выдохнуть и зафиксировать ошибку (0 🪙)",
                 deltaRub: 0,
                 nextText: "Пульс упал, но времени на вторую часть уже не хватает... Звенит финальный звонок."
               }
             ],
-            spoiler: "Твой выбор влияет на Кошелёк дисциплины."
+            spoiler: "Твой выбор влияет на Копилку монет."
           },
           {
             hud: "АУД. 204", clock: "13:55", pulse: 112, examTimer: "00:00", blankText: "СДАТЬ КИМ",
@@ -7522,12 +7657,12 @@ ${t.text}
             cam: "zoom-in", sweat: false, shake: false, emo: "idle", showFox: true, foxEmo: "idle",
             choices: [
               {
-                label: "🔑 Купить архивный ключ (−30 ₽) — забрать подсказку",
+                label: "🔑 Купить архивный ключ (−30 🪙) — забрать подсказку",
                 deltaRub: -30,
                 nextText: "Ключ сработал! Заметка сохранена: «В задачах №1–12 всегда перечитывай, что именно просят найти — больший или меньший корень»."
               },
               {
-                label: "💰 Сэкономить копилку (0 ₽) — прорвёмся сами",
+                label: "💰 Сэкономить копилку (0 🪙) — прорвёмся сами",
                 deltaRub: 0,
                 nextText: "Копилка цела! Лис усмехнулся: «Ну смотри, на 150 задач до разбора 1-на-1 накопишь быстрее»."
               }
@@ -7716,7 +7851,7 @@ ${t.text}
         state.walletRub = Math.max(0, state.walletRub + delta);
         saveState();
         renderHUD();
-        spawnFloatText(delta > 0 ? `+${delta} ₽` : `${delta} ₽`, delta > 0 ? "#225D49" : "#DF4B3B");
+        spawnFloatText(delta > 0 ? `+${delta} 🪙` : `${delta} 🪙`, delta > 0 ? "#225D49" : "#DF4B3B");
         if (delta < 0) SFX.wrong(); else SFX.coins();
       } else {
         SFX.penClick();
@@ -7741,7 +7876,7 @@ ${t.text}
         state.storyRead.push(activeAnimScene.id);
         if (p01WarmupSolved) {
           state.walletRub += 5;
-          spawnFloatText("+5 ₽", "#225D49");
+          spawnFloatText("+5 🪙", "#225D49");
           spawnConfetti();
         }
         saveState();
@@ -7843,7 +7978,7 @@ ${t.text}
             </div>
             ${isActive
               ? `<span class="px-2 py-1 rounded-lg bg-[#225D49] text-[#FDF6E7] text-[10px] font-black shrink-0">Надето ✓</span>`
-              : `<button onclick="buyOrEquipTheme('${t.id}', ${t.price})" class="comic-btn px-2.5 py-1 text-[11px] font-black shrink-0 ${isOwned ? "bg-[#FDF6E7]" : "bg-[#F5A623]"}">${isOwned ? "Выбрать" : t.price + " ₽"}</button>`}
+              : `<button onclick="buyOrEquipTheme('${t.id}', ${t.price})" class="comic-btn px-2.5 py-1 text-[11px] font-black shrink-0 ${isOwned ? "bg-[#FDF6E7]" : "bg-[#F5A623]"}">${isOwned ? "Выбрать" : t.price + " 🪙"}</button>`}
           </div>
         `;
       }).join("");
@@ -7859,7 +7994,7 @@ ${t.text}
             </div>
             ${isActive
               ? `<span class="px-2 py-1 rounded-lg bg-[#225D49] text-[#FDF6E7] text-[10px] font-black shrink-0">Надето ✓</span>`
-              : `<button onclick="buyOrEquipAcc('${a.id}', ${a.price})" class="comic-btn px-2.5 py-1 text-[11px] font-black shrink-0 ${isOwned ? "bg-[#FDF6E7]" : "bg-[#F5A623]"}">${isOwned ? "Надеть" : a.price + " ₽"}</button>`}
+              : `<button onclick="buyOrEquipAcc('${a.id}', ${a.price})" class="comic-btn px-2.5 py-1 text-[11px] font-black shrink-0 ${isOwned ? "bg-[#FDF6E7]" : "bg-[#F5A623]"}">${isOwned ? "Надеть" : a.price + " 🪙"}</button>`}
           </div>
         `;
       }).join("");
@@ -7878,7 +8013,7 @@ ${t.text}
       if (!isOwned) {
         if (state.walletRub < price) {
           SFX.wrong();
-          return showToast(`Нужно ${price} ₽ в Кошельке!`);
+          return showToast(`Нужно ${price} 🪙 в Копилке!`);
         }
         state.walletRub -= price;
         state.ownedThemes.push(id);
@@ -7902,7 +8037,7 @@ ${t.text}
       if (!isOwned) {
         if (state.walletRub < price) {
           SFX.wrong();
-          return showToast(`Нужно ${price} ₽ в Кошельке!`);
+          return showToast(`Нужно ${price} 🪙 в Копилке!`);
         }
         state.walletRub -= price;
         state.ownedAcc.push(id);
@@ -8029,10 +8164,10 @@ ${t.text}
       document.getElementById("totPlayView").classList.add("hidden");
       document.getElementById("totResultView").classList.remove("hidden");
       document.getElementById("totFinalSummary").textContent =
-        `Ты поймал(а) ${totRight} верных ответов за 30 секунд! Награда: +${reward} ₽ в Кошелёк дисциплины.`;
+        `Ты поймал(а) ${totRight} верных ответов за 30 секунд! Награда: +${reward} 🪙 в Копилку монет.`;
       SFX.fever();
       spawnConfetti();
-      if (reward > 0) spawnFloatText(`+${reward} ₽`, "#F5A623");
+      if (reward > 0) spawnFloatText(`+${reward} 🪙`, "#F5A623");
     }
 
     function closeTruthTrap() {
@@ -8043,13 +8178,13 @@ ${t.text}
     // ==================== 10. КОШЕЛЁК, БУДИЛЬНИК, ПРОФИЛЬ, ШПАРГАЛКА, ИИ ====================
     function renderWalletModal() {
       const bal = state.walletRub;
-      animateCountUp(document.getElementById("walletBalanceDisplay"), Math.max(0, bal - 60), bal, " ₽", 420);
+      animateCountUp(document.getElementById("walletBalanceDisplay"), Math.max(0, bal - 60), bal, " 🪙", 420);
       const isRich = bal > 0;
       document.getElementById("walletMothBox").classList.toggle("hidden", isRich);
       document.getElementById("walletGlowIcon").classList.toggle("hidden", !isRich);
       document.getElementById("walletStatusHint").textContent = isRich
-        ? "Свет бьёт из кошелька! +5 ₽ за новую задачу"
-        : "В кошельке пусто... Только моль вылетает 🦋";
+        ? "Свет бьёт из копилки! +5 🪙 за новую задачу"
+        : "В копилке пусто... Только моль вылетает 🦋";
       document.getElementById("walletProgress1500").textContent = `${Math.min(100, Math.round((bal / 3000) * 100))}%`;
       const shEl = document.getElementById("walletShieldCount");
       if (shEl) shEl.textContent = `(${state.shields || 0})`;
@@ -8060,7 +8195,7 @@ ${t.text}
     function buyShieldBooster() {
       if (state.walletRub < 40) {
         SFX.wrong();
-        return showToast("Нужно 40 ₽ в Кошельке!");
+        return showToast("Нужно 40 🪙 в Копилке!");
       }
       state.walletRub -= 40;
       state.shields = (state.shields || 0) + 1;
@@ -8074,7 +8209,7 @@ ${t.text}
     function buyX2Booster() {
       if (state.walletRub < 25) {
         SFX.wrong();
-        return showToast("Нужно 25 ₽ в Кошельке!");
+        return showToast("Нужно 25 🪙 в Копилке!");
       }
       state.walletRub -= 25;
       state.x2Left = (state.x2Left || 0) + 5;
@@ -8088,7 +8223,7 @@ ${t.text}
     function buyStreakFreeze() {
       if (state.walletRub < 150) {
         SFX.wrong();
-        return showToast("Нужно 150 ₽!");
+        return showToast("Нужно 150 🪙!");
       }
       state.walletRub -= 150;
       saveState();
@@ -8103,7 +8238,7 @@ ${t.text}
       saveState();
       renderHUD();
       renderWalletModal();
-      showToast(`Баланс для съёмки: ${state.walletRub} ₽`);
+      showToast(`Баланс для съёмки: ${state.walletRub} 🪙`);
     }
 
     function renderAlarmModal() {
@@ -8251,7 +8386,7 @@ ${t.text}
 
     async function autoAnalyzeTaskWithAi(task) {
       if (getAiRemaining() <= 0) {
-        appendAiMsg("bot", `💡 Наводка (№${task.kim}): ${task.hint || "разбей условие на шаги"}.\n\nБесплатные вопросы ИИ на сегодня закончились — можно докупить +10 вопросов за 40 ₽.`);
+        appendAiMsg("bot", `💡 Наводка (№${task.kim}): ${task.hint || "разбей условие на шаги"}.\n\nБесплатные вопросы ИИ на сегодня закончились — можно докупить +10 вопросов за 40 🪙.`);
         appendAiBuyButton();
         return;
       }
@@ -8276,7 +8411,7 @@ ${t.text}
       const box = document.getElementById("aiMessages");
       const btn = document.createElement("button");
       btn.className = "comic-btn self-start px-3 py-1.5 text-[11px] font-black bg-[#F5A623] text-[#241C15]";
-      btn.textContent = "⚡ Открыть +10 вопросов ИИ (25 ₽)";
+      btn.textContent = "⚡ Открыть +10 вопросов ИИ (25 🪙)";
       btn.onclick = () => { btn.remove(); buyExtraAiQuestions(); };
       box.appendChild(btn);
       box.scrollTop = box.scrollHeight;
@@ -8372,10 +8507,66 @@ ${t.text}
       return `📘 Полный разбор по шагам:\n${task.solution || task.hint}\n\n✅ Ответ: ${(task.answer || [])[0] || ""}`;
     }
 
-    function bookTutor() {
+    function fillTutorChip(text) {
+      const inp = document.getElementById("tutorProblemInput");
+      if (!inp) return;
+      inp.value = text;
+      inp.focus();
+      SFX.penClick();
+    }
+
+    async function bookTutor() {
+      const inp = document.getElementById("tutorProblemInput");
+      const problem = inp ? inp.value.trim() : "";
+      if (problem.length < 5) {
+        SFX.wrong();
+        haptic("error");
+        if (inp) {
+          inp.classList.remove("shake-hit");
+          void inp.offsetWidth;
+          inp.classList.add("shake-hit");
+          inp.focus();
+        }
+        return showToast("Напиши коротко, какую проблему хочешь разобрать!");
+      }
+
       SFX.correct();
-      if (tg && tg.openTelegramLink) tg.openTelegramLink("https://t.me/");
-      else showToast("Заявка на бесплатный разбор 1-на-1 отправлена!");
+      haptic("success");
+
+      const payload = buildSyncPayload({
+        bookingProblem: problem,
+        bookingAt: new Date().toISOString(),
+        isFreeEligible: (state.walletRub || 0) >= 3000
+      });
+
+      // Отправляем заявку + проверенную статистику на сервер (Cloudflare Worker)
+      try {
+        const base = AI_PROXY_URL.replace(/\/+$/, "");
+        fetch(base + "/api/book", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        }).catch(() => {});
+      } catch (e) {}
+
+      const weakTxt = payload.weakKims.length
+        ? payload.weakKims.slice(0, 3).map((w) => `№${w.kim} (${w.pct}%)`).join(", ")
+        : "нет данных";
+      const dmText =
+        `Привет! Хочу на разбор 1-на-1 из Компаньона.
+` +
+        `📌 Проблема: ${problem}
+` +
+        `📚 Экзамен: ${state.exam} | Прогноз: ${state.diagDone ? state.score + " б." : "тест не пройден"}
+` +
+        `📊 Слабые КИМ: ${weakTxt}
+` +
+        `🪙 Копилка: ${state.walletRub} 🪙 (решено ${payload.solvedCount} зад.)`;
+
+      const url = "https://t.me/Tr1v1alny?text=" + encodeURIComponent(dmText);
+      if (tg && tg.openTelegramLink) tg.openTelegramLink(url);
+      else window.open(url, "_blank");
+      showToast("Заявка сохранена! Открываю чат в Telegram...");
       closeModal("modalTutor");
     }
 
@@ -8389,12 +8580,19 @@ ${t.text}
         const txt = document.getElementById("tutorProgressText");
         const bar = document.getElementById("tutorProgressBar");
         const btn = document.getElementById("btnBookTutor");
-        if (txt) txt.textContent = `${state.walletRub} / 3 000 ₽ (${pct}%)`;
+        const weakEl = document.getElementById("tutorWeakPreview");
+        if (txt) txt.textContent = `${state.walletRub} / 3 000 🪙 (${pct}%)`;
         if (bar) bar.style.width = `${pct}%`;
+        if (weakEl) {
+          const weak = getWeakKimsList(4);
+          weakEl.textContent = weak.length
+            ? weak.map((w) => `№${w.kim} ${w.topic} — ${w.pct}% (${w.ok}/${w.total})`).join(" • ")
+            : "Реши пару задач или пройди входной тест — слабые номера подтянутся сами.";
+        }
         if (btn) {
           btn.textContent = state.walletRub >= 3000
             ? "🎉 Забрать БЕСПЛАТНЫЙ разбор 1-на-1 →"
-            : `Записаться сейчас (или докопи ${3000 - state.walletRub} ₽)`;
+            : `Отправить заявку в Telegram (или докопи ${3000 - state.walletRub} 🪙)`;
         }
       }
     }
@@ -8450,7 +8648,7 @@ ${t.text}
         setTimeout(() => {
           const c = document.createElement("div");
           c.className = "flying-coin";
-          c.textContent = "₽";
+          c.textContent = "🪙";
           c.style.left = `${44 + (Math.random() - 0.5) * 18}%`;
           c.style.top = `${56 + (Math.random() - 0.5) * 8}%`;
           const midX = (Math.random() - 0.5) * 90;
@@ -8758,6 +8956,7 @@ ${t.text}
         if (c) dbHistory.push(c.toDataURL());
       });
       setTimeout(() => probeAssets(), 300);
+      setTimeout(() => scheduleUserSync(true), 2200);
     });
   </script>
 </body>
