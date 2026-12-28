@@ -1564,6 +1564,40 @@
       );
       animation: rainFall 0.45s linear infinite;
     }
+    .p2-thumb-wrap {
+      position: relative;
+      width: 52px;
+      height: 52px;
+      border-radius: 10px;
+      border: 2px solid #241C15;
+      overflow: hidden;
+      background: #FDF6E7;
+      box-shadow: 2px 2px 0 #241C15;
+      flex-shrink: 0;
+    }
+    .p2-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .p2-thumb-del {
+      position: absolute;
+      top: 1px;
+      right: 1px;
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: #DF4B3B;
+      color: #FDF6E7;
+      border: 1.5px solid #241C15;
+      font-size: 9px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
     .cat-acc-badge {
       position: absolute;
       top: -6px;
@@ -1842,8 +1876,15 @@
           </div>
           <div class="comic-card-alt px-3 py-1 text-center shrink-0">
             <span id="roadmapScoreVal" class="text-xl font-black text-[#225D49]">—</span>
-            <p class="text-[9px] font-black uppercase opacity-70">баллов</p>
+            <p id="roadmapScoreCapLabel" class="text-[9px] font-black uppercase opacity-70">из 80 б.</p>
           </div>
+        </div>
+        <div id="roadmapTrackBox" class="mb-2.5">
+          <div class="grid grid-cols-2 gap-1.5 mb-1">
+            <button id="rmTrackGent" onclick="setProfileTrack('gentleman')" class="comic-btn py-1.5 px-2 text-[11px] font-black bg-[#F5A623] text-[#241C15]">🎯 Джентльмен (80 б.)</button>
+            <button id="rmTrackFull" onclick="setProfileTrack('full')" class="comic-btn py-1.5 px-2 text-[11px] font-black bg-[#F4E6CC] text-[#241C15]">👑 Максимум (100 б.)</button>
+          </div>
+          <p id="roadmapTrackDesc" class="text-[10px] font-bold opacity-75">№1–13 + №14 (уравнение), №16 (неравенство), №17 (оптимизация) • потолок 80 б.</p>
         </div>
         <div class="w-full h-3.5 bg-[#241C15]/15 border-2 border-[#241C15] rounded-full overflow-hidden mb-2">
           <div id="roadmapBar" class="h-full bg-gradient-to-r from-[#DF4B3B] via-[#F5A623] to-[#225D49] transition-all duration-500" style="width: 0%;"></div>
@@ -1964,6 +2005,11 @@
           <button id="yearAllBtn" onclick="setCoverYear('all')" class="comic-btn py-1 text-[11px] font-black bg-[#F5A623] text-[#241C15]">Все годы</button>
           <button id="year2026Btn" onclick="setCoverYear(2026)" class="comic-btn py-1 text-[11px] font-black bg-[#FDF6E7] text-[#241C15]">📘 2026</button>
           <button id="year2027Btn" onclick="setCoverYear(2027)" class="comic-btn py-1 text-[11px] font-black bg-[#FDF6E7] text-[#241C15]">🔥 2027 ФИПИ</button>
+        </div>
+
+        <div id="coverTrackRow" class="grid grid-cols-2 gap-1.5 mb-2 shrink-0">
+          <button id="covTrackGent" onclick="setProfileTrack('gentleman')" class="comic-btn py-1 text-[10.5px] font-black bg-[#F5A623] text-[#241C15]">🎯 Джентльмен (до 80 б.)</button>
+          <button id="covTrackFull" onclick="setProfileTrack('full')" class="comic-btn py-1 text-[10.5px] font-black bg-[#FDF6E7] text-[#241C15]">👑 Полный (до 100 б.)</button>
         </div>
 
         <button id="btnMistakesBanner" onclick="startMistakesSession()" class="hidden comic-btn w-full p-2.5 mb-2 bg-[#DF4B3B] text-[#FDF6E7] flex items-center justify-between text-xs font-black shrink-0">
@@ -2170,18 +2216,35 @@
             </div>
 
             <div id="part2Controls" class="hidden">
-              <p class="text-[10px] font-bold opacity-75 mb-1.5">Реши на черновике (✏️) или запиши итог а/б/в ниже, затем сверь по критериям ФИПИ:</p>
+              <p class="text-[10px] font-bold opacity-75 mb-1">Впиши итоговый ответ и/или прикрепи фото решения из тетради — ИИ проверит по критериям ФИПИ:</p>
               <textarea
                 id="part2Input"
                 rows="2"
-                placeholder="Твой ответ (например: а) πk; б) -4π, -3π)..."
-                class="w-full bg-[#FDF6E7] border-[2px] border-[#241C15] rounded-xl px-2.5 py-1.5 text-xs font-bold outline-none mb-2 resize-none"
+                placeholder="Твой ответ (например: а) π/6 + πk/3; б) 19π/6, 7π/2)..."
+                class="w-full bg-[#FDF6E7] border-[2px] border-[#241C15] rounded-xl px-2.5 py-1.5 text-xs font-bold outline-none mb-1.5 resize-none"
               ></textarea>
-              <button id="btnShowCriteria" onclick="revealPart2Criteria()" class="comic-btn w-full py-2 text-xs font-black bg-[#29528F] text-[#FDF6E7]">
-                Сверить с решением и критериями ФИПИ
-              </button>
-              <div id="part2GradeBar" class="hidden">
-                <p class="text-[10px] font-black uppercase text-[#225D49] mb-1">Оцени своё решение по критериям (первичные баллы):</p>
+
+              <input id="part2PhotoInput" type="file" accept="image/*" multiple class="hidden" onchange="handlePart2PhotoSelect(event)" />
+
+              <div class="flex items-center gap-1.5 mb-2 flex-wrap">
+                <button id="btnAttachP2Photo" type="button" onclick="document.getElementById('part2PhotoInput').click()" class="comic-btn px-2.5 py-1.5 text-[11px] font-black bg-[#F4E6CC] text-[#241C15] flex items-center gap-1">
+                  <span>📷</span>
+                  <span id="p2PhotoBtnText">Фото тетради (0/2)</span>
+                </button>
+                <div id="part2PhotoPreview" class="flex items-center gap-1.5"></div>
+              </div>
+
+              <div id="part2ActionRow" class="flex flex-col gap-1.5">
+                <button id="btnCheckPart2Ai" onclick="checkPart2WithAi()" class="comic-btn w-full py-2 text-xs font-black bg-[#225D49] text-[#FDF6E7]">
+                  🤖 Проверить решение через ИИ (2 вопр.)
+                </button>
+                <button id="btnShowCriteria" onclick="revealPart2Criteria()" class="comic-btn w-full py-1.5 text-[11px] font-black bg-[#29528F] text-[#FDF6E7]">
+                  Сверить самому по критериям ФИПИ
+                </button>
+              </div>
+
+              <div id="part2GradeBar" class="hidden mt-1.5">
+                <p id="part2GradePrompt" class="text-[10px] font-black uppercase text-[#225D49] mb-1">Засчитай балл (или поправь вручную):</p>
                 <div id="part2GradeBtns" class="flex gap-1.5 flex-wrap"></div>
               </div>
             </div>
@@ -2326,6 +2389,20 @@
           <button id="profEgeProf" onclick="setProfileExam('ЕГЭ Профиль')" class="comic-btn py-2 px-1 text-[11px] font-black bg-[#F5A623]">ЕГЭ Профиль</button>
           <button id="profEgeBase" onclick="setProfileExam('ЕГЭ База')" class="comic-btn py-2 px-1 text-[11px] font-black bg-[#F4E6CC]">ЕГЭ База</button>
           <button id="profOge" onclick="setProfileExam('ОГЭ')" class="comic-btn py-2 px-1 text-[11px] font-black bg-[#F4E6CC]">ОГЭ</button>
+        </div>
+
+        <div id="profileTrackSection" class="mb-3">
+          <p class="text-[11px] font-black uppercase opacity-70 mb-1.5">Формат подготовки (потолок шкалы)</p>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="profTrackGent" onclick="setProfileTrack('gentleman')" class="comic-btn p-2 text-left bg-[#F5A623]">
+              <p class="text-[11px] font-black leading-tight">🎯 Джентльмен</p>
+              <p class="text-[9.5px] font-bold opacity-80 mt-0.5">№1–13, 14, 16, 17 • до 80 б.</p>
+            </button>
+            <button id="profTrackFull" onclick="setProfileTrack('full')" class="comic-btn p-2 text-left bg-[#F4E6CC]">
+              <p class="text-[11px] font-black leading-tight">👑 На 100 баллов</p>
+              <p class="text-[9.5px] font-bold opacity-80 mt-0.5">Все №1–20 • до 100 б.</p>
+            </button>
+          </div>
         </div>
 
         <p class="text-[11px] font-black uppercase opacity-70 mb-1.5">Предмет и компаньон</p>
@@ -2643,7 +2720,7 @@
           <div id="diagBreakdownList" class="flex flex-col gap-1.5 mb-3"></div>
 
           <p class="text-[11px] font-bold opacity-80 mb-3">
-            Шкала откалибрована! Теперь каждое верное решение по новым КИМ растит твой реальный прогноз (Часть 1 → до 70 б., Часть 2 → до 100 б.).
+            Шкала откалибрована! В формате «Джентльменский набор» ползунок растёт до 80 б. (№1–13 + 14, 16, 17), а в «Полном» — до 100 б. (все №1–20).
           </p>
 
           <button onclick="closeModal('modalDiagnostic')" class="comic-btn w-full py-2.5 text-xs font-black bg-[#F5A623] text-[#241C15] mt-auto">
@@ -2791,7 +2868,9 @@
       roomTheme: "day",
       ownedThemes: ["day"],
       catAcc: "",
-      ownedAcc: []
+      ownedAcc: [],
+      track: "gentleman",
+      gentlemanMastered: false
     };
 
     let state = { ...DEFAULT_STATE };
@@ -2815,6 +2894,8 @@
       if (!Array.isArray(state.ownedThemes)) state.ownedThemes = ["day"];
       if (typeof state.catAcc !== "string") state.catAcc = "";
       if (!Array.isArray(state.ownedAcc)) state.ownedAcc = [];
+      if (state.track !== "gentleman" && state.track !== "full") state.track = "gentleman";
+      if (typeof state.gentlemanMastered !== "boolean") state.gentlemanMastered = false;
       if (!state.storyChoices || typeof state.storyChoices !== "object") state.storyChoices = {};
       if (!state.kimStats || typeof state.kimStats !== "object") state.kimStats = {};
       const todayKey = new Date().toISOString().slice(0, 10);
@@ -3828,6 +3909,38 @@
     let builderIncludePart2 = false;
     let builderTimer = false;
 
+    const GENTLEMAN_KIMS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17];
+
+    function isGentlemanTrack() {
+      return state.exam === "ЕГЭ Профиль" && state.track === "gentleman";
+    }
+
+    function getTrackCap() {
+      return isGentlemanTrack() ? 80 : 100;
+    }
+
+    function isKimAllowedInTrack(kim, subject = "math") {
+      if (subject !== "math" || !isGentlemanTrack()) return true;
+      return GENTLEMAN_KIMS.includes(Number(kim));
+    }
+
+    function setProfileTrack(tr) {
+      state.track = tr === "full" ? "full" : "gentleman";
+      selectedKims.clear();
+      recalcRealScore(true);
+      saveState();
+      SFX.penClick();
+      renderHUD();
+      updateProfileButtons();
+      renderCover();
+      if (!document.getElementById("screenRoadmap").classList.contains("hidden")) {
+        renderRoadmap();
+      }
+      showToast(state.track === "gentleman"
+        ? "🎯 Формат: Джентльменский набор (потолок 80 б.)"
+        : "👑 Формат: Полный ЕГЭ (потолок 100 б.)");
+    }
+
     function getFilteredTasks() {
       let base = allTasks;
       if (coverYear !== "all") {
@@ -3840,7 +3953,8 @@
         if (t.subject === "eng") {
           return state.exam === "ОГЭ" ? t.exam === "ОГЭ" : t.exam === "ЕГЭ";
         }
-        return t.exam === state.exam;
+        if (t.exam !== state.exam) return false;
+        return isKimAllowedInTrack(t.kim, t.subject);
       });
     }
 
@@ -3900,6 +4014,20 @@
           ? "comic-btn py-1 text-[11px] font-black bg-[#F5A623] text-[#241C15]"
           : "comic-btn py-1 text-[11px] font-black bg-[#FDF6E7] text-[#241C15]";
       });
+
+      const covTrackRow = document.getElementById("coverTrackRow");
+      if (covTrackRow) {
+        const showTrack = coverScope === "profile" && state.exam === "ЕГЭ Профиль" && state.subject !== "eng";
+        covTrackRow.classList.toggle("hidden", !showTrack);
+        const cg = document.getElementById("covTrackGent");
+        const cf = document.getElementById("covTrackFull");
+        if (cg) cg.className = state.track === "gentleman"
+          ? "comic-btn py-1 text-[10.5px] font-black bg-[#F5A623] text-[#241C15]"
+          : "comic-btn py-1 text-[10.5px] font-black bg-[#FDF6E7] text-[#241C15]";
+        if (cf) cf.className = state.track === "full"
+          ? "comic-btn py-1 text-[10.5px] font-black bg-[#F5A623] text-[#241C15]"
+          : "comic-btn py-1 text-[10.5px] font-black bg-[#FDF6E7] text-[#241C15]";
+      }
 
       const errBanner = document.getElementById("btnMistakesBanner");
       const validMistakes = state.mistakes.filter((id) => allTasks.some((t) => t.id === id));
@@ -4208,8 +4336,15 @@
       updateStudyStoryStrip();
 
       if (isPart2) {
+        resetPart2PhotoState();
         document.getElementById("part2Input").value = "";
+        document.getElementById("part2ActionRow").classList.remove("hidden");
         document.getElementById("btnShowCriteria").classList.remove("hidden");
+        const aiBtn = document.getElementById("btnCheckPart2Ai");
+        if (aiBtn) {
+          aiBtn.disabled = false;
+          aiBtn.textContent = "🤖 Проверить решение через ИИ (2 вопр.)";
+        }
         document.getElementById("part2GradeBar").classList.add("hidden");
       } else {
         const inp = document.getElementById("answerInput");
@@ -4475,6 +4610,261 @@
       }
     }
 
+    // ==================== 7.5 ИИ-ПРОВЕРКА ЧАСТИ 2 ПО ФОТО ТЕТРАДИ ====================
+    let part2Photos = []; // [{ dataUrl, base64, mimeType }]
+    let part2AiBusy = false;
+
+    function resetPart2PhotoState() {
+      part2Photos = [];
+      part2AiBusy = false;
+      const inp = document.getElementById("part2PhotoInput");
+      if (inp) inp.value = "";
+      renderPart2PhotoPreviews();
+    }
+
+    function compressImageToBase64(file, maxDim = 1200, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            let w = img.naturalWidth || img.width;
+            let h = img.naturalHeight || img.height;
+            if (w > maxDim || h > maxDim) {
+              const scale = maxDim / Math.max(w, h);
+              w = Math.round(w * scale);
+              h = Math.round(h * scale);
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL("image/jpeg", quality);
+            const base64 = dataUrl.split(",")[1] || "";
+            resolve({ dataUrl, base64, mimeType: "image/jpeg" });
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handlePart2PhotoSelect(e) {
+      const files = Array.from((e && e.target && e.target.files) || []);
+      if (!files.length) return;
+      const roomLeft = Math.max(0, 2 - part2Photos.length);
+      if (roomLeft <= 0) {
+        showToast("Можно прикрепить до 2 фото решения!");
+        e.target.value = "";
+        return;
+      }
+      for (const file of files.slice(0, roomLeft)) {
+        try {
+          const item = await compressImageToBase64(file);
+          part2Photos.push(item);
+        } catch (err) {
+          showToast("Не удалось прочитать фото — попробуй другой снимок");
+        }
+      }
+      e.target.value = "";
+      SFX.penClick();
+      renderPart2PhotoPreviews();
+    }
+
+    function removePart2Photo(idx) {
+      part2Photos.splice(idx, 1);
+      SFX.penClick();
+      renderPart2PhotoPreviews();
+    }
+
+    function renderPart2PhotoPreviews() {
+      const box = document.getElementById("part2PhotoPreview");
+      const txt = document.getElementById("p2PhotoBtnText");
+      if (txt) txt.textContent = `Фото тетради (${part2Photos.length}/2)`;
+      if (!box) return;
+      box.innerHTML = part2Photos.map((p, i) => `
+        <div class="p2-thumb-wrap">
+          <img src="${p.dataUrl}" alt="Фото ${i + 1}" />
+          <button type="button" onclick="removePart2Photo(${i})" class="p2-thumb-del" title="Удалить">✕</button>
+        </div>
+      `).join("");
+    }
+
+    function parsePart2AiVerdict(raw, maxP) {
+      if (!raw) return null;
+      const cleaned = raw.replace(/```json/gi, "").replace(/```/g, "").trim();
+      const start = cleaned.indexOf("{");
+      const end = cleaned.lastIndexOf("}");
+      if (start !== -1 && end > start) {
+        try {
+          const obj = JSON.parse(cleaned.slice(start, end + 1));
+          const pts = Math.max(0, Math.min(maxP, Math.round(Number(obj.points) || 0)));
+          return {
+            points: pts,
+            verdict: String(obj.verdict || "Проверка завершена"),
+            good: String(obj.good || "—"),
+            issues: String(obj.issues || "Существенных ошибок не найдено."),
+            tip: String(obj.tip || "Сверь оформление с эталоном ФИПИ.")
+          };
+        } catch (e) {}
+      }
+      return {
+        points: 0,
+        verdict: "Комментарий ИИ-проверяющего",
+        good: cleaned.slice(0, 320),
+        issues: "Проверь балл вручную по критериям ниже.",
+        tip: "Если на фото плохо видно почерк, сделай снимок ближе при хорошем свете."
+      };
+    }
+
+    async function checkPart2WithAi() {
+      const t = currentTask();
+      if (!t || part2AiBusy) return;
+      const typedAns = (document.getElementById("part2Input").value || "").trim();
+      if (!typedAns && part2Photos.length === 0) {
+        SFX.wrong();
+        return showToast("Впиши ответ или прикрепи фото решения из тетради!");
+      }
+
+      const maxP = t.maxPoints || 2;
+      if (getAiRemaining() < 2) {
+        SFX.wrong();
+        const solBox = document.getElementById("studySolutionBox");
+        solBox.innerHTML = `
+          <p class="text-[#DF4B3B] font-black mb-1">⚡ Не хватает вопросов ИИ (нужно 2, осталось ${getAiRemaining()})</p>
+          <p class="mb-2">Можно докупить +10 вопросов ИИ за 25 ₽ из Копилки или сверить решение самостоятельно по критериям ФИПИ.</p>
+          <button onclick="buyExtraAiQuestions(); document.getElementById('studySolutionBox').classList.add('hidden');" class="comic-btn px-3 py-1.5 text-[11px] font-black bg-[#F5A623] text-[#241C15]">
+            ⚡ Купить +10 вопросов ИИ (25 ₽)
+          </button>
+        `;
+        solBox.classList.remove("hidden");
+        return;
+      }
+
+      part2AiBusy = true;
+      const aiBtn = document.getElementById("btnCheckPart2Ai");
+      if (aiBtn) {
+        aiBtn.disabled = true;
+        aiBtn.textContent = part2Photos.length ? "🔍 Смотрю фото тетради..." : "🔍 Проверяю ответ...";
+      }
+      setStudyEmotion("idle", part2Photos.length
+        ? "📸 Разбираю почерк на фото и сверяю шаги с критериями ФИПИ..."
+        : "🔍 Сверяю твой ответ с эталоном ФИПИ...");
+      SFX.penClick();
+
+      const sysPrompt = `Ты строгий, но доброжелательный эксперт ЕГЭ по математике (Кот-проверяющий).
+Твоя задача — проверить решение ученика (фото тетради и/или текстовый ответ) СТРОГО по эталонному решению и критериям ФИПИ ниже.
+Не выдумывай свои ответы — опирайся на эталон. Если приложен только краткий ответ без решения (без фото), отметь, совпадает ли ответ, но предупреди, что на реальном ЕГЭ без обоснования ставят 0 баллов (можешь поставить предварительный балл за верный ответ или 0, если ответ неверен).
+Если фото размыто или не относится к задаче, честно укажи это в поле issues и поставь 0 баллов.
+Не используй LaTeX-команды вроде \frac или $ — пиши обычными символами (√, ², π, ½, ⇒, ∈).
+
+ВЕРНИ СТРОГО ВАЛИДНЫЙ JSON БЕЗ ЛИШНЕГО ТЕКСТА:
+{
+  "points": число от 0 до ${maxP},
+  "verdict": "короткий заголовок вердикта до 60 символов",
+  "good": "что сделано верно (1-2 предложения)",
+  "issues": "конкретные пометки, где ошибка, пропуск ОДЗ или недочёт оформления (1-3 предложения)",
+  "tip": "короткий совет, как добрать полный балл (1 предложение)"
+}`;
+
+      const textPart = `ЗАДАЧА (${t.exam}, №${t.kim}, ${t.topic}, максимум ${maxP} б.):
+${t.text}
+
+ЭТАЛОННЫЙ ОТВЕТ: ${(t.answer || [])[0] || ""}
+ЭТАЛОННОЕ РЕШЕНИЕ: ${t.solution || ""}
+КРИТЕРИИ ФИПИ: ${t.criteria || ""}
+
+ТЕКСТОВЫЙ ОТВЕТ УЧЕНИКА: ${typedAns || "(не вписан, смотри прикреплённые фото тетради)"}
+ПРИКРЕПЛЕНО ФОТО РЕШЕНИЯ: ${part2Photos.length}`;
+
+      const parts = [{ text: textPart }];
+      part2Photos.forEach((p) => {
+        parts.push({ inlineData: { mimeType: p.mimeType, data: p.base64 } });
+      });
+
+      const raw = await callGeminiAPI([{ role: "user", parts }], sysPrompt);
+      part2AiBusy = false;
+
+      if (!raw) {
+        if (aiBtn) {
+          aiBtn.disabled = false;
+          aiBtn.textContent = "🤖 Проверить решение через ИИ (2 вопр.)";
+        }
+        setStudyEmotion("upset", "⚡ ИИ-сервер сейчас не ответил — можешь нажать «Сверить самому по критериям ФИПИ» ниже!");
+        return;
+      }
+
+      // Списываем 2 вопроса за мультимодальную проверку
+      consumeAiQuota();
+      consumeAiQuota();
+
+      const res = parsePart2AiVerdict(raw, maxP);
+      const badgeColor = res.points === maxP ? "#1E7E4E" : (res.points > 0 ? "#D97706" : "#DF4B3B");
+
+      const solBox = document.getElementById("studySolutionBox");
+      solBox.innerHTML = `
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="font-black text-xs text-[#1C2B3E]">🤖 Вердикт ИИ-эксперта</span>
+          <span class="px-2 py-0.5 rounded-lg border-2 border-[#241C15] text-[#FDF6E7] text-xs font-black shrink-0" style="background:${badgeColor};">${res.points} / ${maxP} б.</span>
+        </div>
+        <p class="font-black text-xs mb-1.5" style="color:${badgeColor};">${escapeHtml(res.verdict)}</p>
+        <div class="space-y-1 text-[11px] mb-2">
+          <p><b class="text-[#1E7E4E]">✅ Верно:</b> ${escapeHtml(res.good)}</p>
+          <p><b class="text-[#DF4B3B]">📌 Пометки:</b> ${escapeHtml(res.issues)}</p>
+          <p><b class="text-[#29528F]">💡 Совет:</b> ${escapeHtml(res.tip)}</p>
+        </div>
+        <details class="bg-[#F4E6CC] p-2 rounded-lg border border-[#241C15] text-[11px] mb-2">
+          <summary class="font-black cursor-pointer">📘 Эталонный ответ и критерии ФИПИ</summary>
+          <p class="mt-1 font-black text-[#225D49]">Ответ: ${escapeHtml((t.answer || [])[0] || "")}</p>
+          <p class="mt-0.5">${escapeHtml(t.solution || "")}</p>
+          <p class="mt-1 opacity-85"><b>Критерии:</b> ${escapeHtml(t.criteria || "")}</p>
+        </details>
+        <p class="text-[9.5px] font-bold opacity-70 mb-2">⚠️ Предварительная проверка ИИ. Если почерк считан спорно, скорректируй балл ниже или разбери с преподавателем.</p>
+        <div class="flex gap-1.5 flex-wrap">
+          <button onclick="gradePart2(${res.points}, ${maxP})" class="comic-btn flex-1 py-2 px-2 text-xs font-black bg-[#225D49] text-[#FDF6E7]">
+            ✅ Засчитать ${res.points}/${maxP} б. →
+          </button>
+          <button onclick="openModal('modalTutor')" class="comic-btn py-2 px-2.5 text-[11px] font-black bg-[#FFF3D1] text-[#241C15]">
+            👨‍🏫 Разбор 1-на-1
+          </button>
+        </div>
+      `;
+      solBox.classList.remove("hidden");
+      document.getElementById("part2ActionRow").classList.add("hidden");
+
+      if (res.points === maxP) {
+        SFX.correct();
+        setStudyEmotion("happy", `🔥 ИИ поставил максимум: ${res.points}/${maxP} б.! Отличное оформление!`);
+      } else if (res.points > 0) {
+        SFX.coins();
+        setStudyEmotion("idle", `Есть ${res.points}/${maxP} б.! Глянь пометки ИИ — чуть докрутить и будет максимум.`);
+      } else {
+        SFX.wrong();
+        setStudyEmotion("upset", "ИИ нашёл ошибку в решении — посмотри пометки и эталон выше!");
+      }
+
+      renderPart2ManualGradeButtons(maxP, "Или выбери балл вручную (если хочешь поправить ИИ):");
+      const area = document.getElementById("studyWorkArea");
+      if (area) setTimeout(() => { area.scrollTop = area.scrollHeight; }, 80);
+    }
+
+    function renderPart2ManualGradeButtons(maxP, promptText) {
+      const pEl = document.getElementById("part2GradePrompt");
+      if (pEl && promptText) pEl.textContent = promptText;
+      const btns = document.getElementById("part2GradeBtns");
+      btns.innerHTML = "";
+      for (let p = 0; p <= maxP; p++) {
+        const col = p === maxP ? "bg-[#225D49] text-white" : (p > 0 ? "bg-[#F5A623]" : "bg-[#F4E6CC]");
+        btns.innerHTML += `<button onclick="gradePart2(${p}, ${maxP})" class="comic-btn flex-1 py-1.5 text-xs font-black ${col}">${p} б.</button>`;
+      }
+      document.getElementById("part2GradeBar").classList.remove("hidden");
+    }
+
     function revealPart2Criteria() {
       const t = currentTask();
       if (!t) return;
@@ -4486,16 +4876,8 @@
         <p class="text-[11px] bg-[#F4E6CC] p-2 rounded-lg border border-[#241C15]"><b>Критерии ФИПИ:</b> ${t.criteria || "Оцени полноту обоснования."}</p>
       `;
       solBox.classList.remove("hidden");
-      document.getElementById("btnShowCriteria").classList.add("hidden");
-
-      const maxP = t.maxPoints || 2;
-      const btns = document.getElementById("part2GradeBtns");
-      btns.innerHTML = "";
-      for (let p = 0; p <= maxP; p++) {
-        const col = p === maxP ? "bg-[#225D49] text-white" : (p > 0 ? "bg-[#F5A623]" : "bg-[#F4E6CC]");
-        btns.innerHTML += `<button onclick="gradePart2(${p}, ${maxP})" class="comic-btn flex-1 py-2 text-xs font-black ${col}">${p} б.</button>`;
-      }
-      document.getElementById("part2GradeBar").classList.remove("hidden");
+      document.getElementById("part2ActionRow").classList.add("hidden");
+      renderPart2ManualGradeButtons(t.maxPoints || 2, "Оцени своё решение по критериям (первичные баллы):");
     }
 
     function gradePart2(pts, maxP) {
@@ -4544,12 +4926,13 @@
       }
     }
 
-    const EGE_PROF_SCALE = [0, 6, 11, 17, 22, 27, 34, 40, 46, 52, 58, 64, 70, 72, 74, 76, 78, 80, 82, 84, 86, 88, 90, 92, 94, 96, 98, 100];
+    // Шкала перевода ЕГЭ Профиль 2027 (0..33 первичных: 13 = 70 б., 19 [Джентльменский] = 80 б., 33 = 100 б.)
+    const EGE_PROF_SCALE = [0, 6, 11, 17, 22, 27, 34, 40, 46, 52, 58, 64, 66, 70, 72, 74, 76, 78, 79, 80, 82, 84, 86, 88, 90, 92, 94, 95, 96, 97, 98, 99, 100, 100];
 
-    // Веса номеров КИМ по реальной спецификации ЕГЭ Профиль (первичные баллы)
+    // Веса номеров КИМ по спецификации ЕГЭ Профиль 2027 (№1–13 = 1 б., №14,16,17 = 2 б., №15,18 = 3 б., №19,20 = 4 б.; сумма = 33)
     const KIM_WEIGHTS = {
-      1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1, 9: 1, 10: 1, 11: 1, 12: 1,
-      13: 2, 14: 3, 15: 2, 16: 2, 17: 3, 18: 4, 19: 4
+      1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1, 9: 1, 10: 1, 11: 1, 12: 1, 13: 1,
+      14: 2, 15: 3, 16: 2, 17: 2, 18: 3, 19: 4, 20: 4
     };
 
     // Входной тест: 10 каверзных заданий из разных разделов ЕГЭ Профиль (с реальными ловушками ФИПИ)
@@ -4717,8 +5100,12 @@
       let recentErrors = 0;
       let recentChecks = 0;
 
+      const trackCap = getTrackCap();
+      const maxPrimaryForTrack = isGentlemanTrack() ? 19 : (EGE_PROF_SCALE.length - 1);
+
       Object.entries(state.kimStats).forEach(([kKey, st]) => {
         const kimNum = Number(kKey);
+        if (!isKimAllowedInTrack(kimNum, "math")) return;
         const w = KIM_WEIGHTS[kimNum] || 1;
         const rec = Array.isArray(st.recent) && st.recent.length > 0 ? st.recent : null;
         const acc = rec
@@ -4747,8 +5134,8 @@
         effectivePrimary = Math.max(1, base * (1 - blendFactor * 0.75) + practicedPrimary - errorPenalty);
       }
 
-      const clampedPrimary = Math.max(0, Math.min(EGE_PROF_SCALE.length - 1, Math.round(effectivePrimary)));
-      const newScore = EGE_PROF_SCALE[clampedPrimary] || 0;
+      const clampedPrimary = Math.max(0, Math.min(maxPrimaryForTrack, Math.round(effectivePrimary)));
+      const newScore = Math.min(trackCap, EGE_PROF_SCALE[clampedPrimary] || 0);
       state.score = newScore;
 
       if (!silent && state.diagDone && prevScore > 0 && newScore !== prevScore) {
@@ -4760,6 +5147,21 @@
           SFX.scoreDown();
           spawnFloatText(`📉 Прогноз ${diff} б.`, "#DF4B3B");
         }
+      }
+
+      if (!silent && isGentlemanTrack() && newScore >= 80 && !state.gentlemanMastered) {
+        state.gentlemanMastered = true;
+        saveState();
+        setTimeout(() => {
+          SFX.rankUp();
+          spawnConfetti();
+          showSpoilerBanner(
+            "🏆 ДЖЕНТЛЬМЕНСКИЙ НАБОР ПРОЙДЕН (80/80)!",
+            "Потолок 80 б. достигнут! Переключись на «👑 Полный (100 б.)» в разделе «Путь», чтобы открыть №15, 18, 19, 20!",
+            "cat",
+            null
+          );
+        }, 450);
       }
       return state.score;
     }
@@ -5123,9 +5525,11 @@
       const examLabel = state.subject === "eng" && state.exam.startsWith("ЕГЭ") ? "ЕГЭ" : state.exam;
       document.getElementById("profilePillText").textContent = `${examLabel} • ${subjLabel}`;
       document.getElementById("hudStreak").textContent = `${state.streak} дней`;
+      const cap = getTrackCap();
       if (state.diagDone) {
-        document.getElementById("hudScore").textContent = state.score;
-        document.getElementById("hudScoreBar").style.width = `${Math.max(6, state.score)}%`;
+        const pct = Math.min(100, Math.round((state.score / cap) * 100));
+        document.getElementById("hudScore").textContent = `${state.score}/${cap}`;
+        document.getElementById("hudScoreBar").style.width = `${Math.max(6, pct)}%`;
       } else {
         document.getElementById("hudScore").textContent = "Тест";
         document.getElementById("hudScoreBar").style.width = "12%";
@@ -5934,9 +6338,31 @@
       const metaEl = document.getElementById("roadmapDiagMeta");
       const diagBtn = document.getElementById("btnStartDiag");
 
+      const cap = getTrackCap();
+      const capLbl = document.getElementById("roadmapScoreCapLabel");
+      if (capLbl) capLbl.textContent = `из ${cap} б.`;
+      const rmTrackBox = document.getElementById("roadmapTrackBox");
+      if (rmTrackBox) {
+        const isProfMath = state.exam === "ЕГЭ Профиль" && state.subject !== "eng";
+        rmTrackBox.classList.toggle("hidden", !isProfMath);
+        const gBtn = document.getElementById("rmTrackGent");
+        const fBtn = document.getElementById("rmTrackFull");
+        const dTxt = document.getElementById("roadmapTrackDesc");
+        if (gBtn) gBtn.className = state.track === "gentleman"
+          ? "comic-btn py-1.5 px-2 text-[11px] font-black bg-[#F5A623] text-[#241C15]"
+          : "comic-btn py-1.5 px-2 text-[11px] font-black bg-[#F4E6CC] text-[#241C15]";
+        if (fBtn) fBtn.className = state.track === "full"
+          ? "comic-btn py-1.5 px-2 text-[11px] font-black bg-[#F5A623] text-[#241C15]"
+          : "comic-btn py-1.5 px-2 text-[11px] font-black bg-[#F4E6CC] text-[#241C15]";
+        if (dTxt) dTxt.textContent = state.track === "gentleman"
+          ? "№1–13 + №14 (уравнение), №16 (неравенство), №17 (оптимизация) • потолок 80 б."
+          : "Полный вариант ЕГЭ: все задания №1–20 (включая геометрию Ч.2, параметр и теорию чисел) • потолок 100 б.";
+      }
+
       if (state.diagDone) {
+        const barPct = Math.min(100, Math.round((state.score / cap) * 100));
         scoreValEl.textContent = state.score;
-        barEl.style.width = `${state.score}%`;
+        barEl.style.width = `${barPct}%`;
         const delta = state.score - (state.diagStartScore || 0);
         const deltaBadge = delta > 0
           ? `<span class="text-[#1E7E4E] font-black">+${delta} б. за практику</span>`
@@ -7254,6 +7680,7 @@
       state.exam = ex;
       selectedVariant = "random";
       selectedKims.clear();
+      recalcRealScore(true);
       saveState();
       renderHUD();
       updateProfileButtons();
@@ -7276,6 +7703,15 @@
       document.getElementById("profMath").className = `comic-btn px-3 py-2.5 text-xs font-black flex items-center gap-2 ${state.subject === "math" ? "bg-[#225D49] text-[#FDF6E7]" : "bg-[#F4E6CC] text-[#241C15]"}`;
       document.getElementById("profEng").className = `comic-btn px-3 py-2.5 text-xs font-black flex items-center gap-2 ${state.subject === "eng" ? "bg-[#29528F] text-[#FDF6E7]" : "bg-[#F4E6CC] text-[#241C15]"}`;
       document.getElementById("profBoth").className = `comic-btn px-3 py-2.5 text-xs font-black text-left ${state.subject === "both" ? "bg-[#F5A623] text-[#241C15]" : "bg-[#F4E6CC] text-[#241C15]"}`;
+
+      const trSec = document.getElementById("profileTrackSection");
+      if (trSec) {
+        trSec.classList.toggle("hidden", state.exam !== "ЕГЭ Профиль" || state.subject === "eng");
+      }
+      const pg = document.getElementById("profTrackGent");
+      const pf = document.getElementById("profTrackFull");
+      if (pg) pg.className = `comic-btn p-2 text-left ${state.track === "gentleman" ? "bg-[#F5A623]" : "bg-[#F4E6CC]"}`;
+      if (pf) pf.className = `comic-btn p-2 text-left ${state.track === "full" ? "bg-[#F5A623]" : "bg-[#F4E6CC]"}`;
     }
 
     function setTransSpeed(sp) {
