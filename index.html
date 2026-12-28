@@ -2135,7 +2135,7 @@
       <div class="comic-card p-4 mb-3">
         <div class="flex items-center justify-between mb-2">
           <div>
-            <p class="text-[10px] font-black uppercase tracking-wider text-[#DF4B3B]">Сезон 1 • Визуальная новелла</p>
+            <p class="text-[10px] font-black uppercase tracking-wider text-[#DF4B3B]">3 сезона • Визуальная новелла (400 зад.)</p>
             <h3 class="text-base font-black">🎬 Петля 29 мая</h3>
           </div>
           <span id="storyProgressBadge" class="px-2 py-0.5 rounded-lg bg-[#1C2B3E] text-[#FDF6E7] text-[11px] font-black">1 / 12</span>
@@ -6438,7 +6438,9 @@ ${t.text}
         1: "глава 1 пройдена: на полях найдена записка из Витка №17, Кот подозревает, что Лис что-то скрывает",
         2: "глава 2 пройдена: выяснилось, что Лис откатил день по пропуску наблюдателя из 30 мая, петля трещит",
         3: "финальная прямая до полуночи: ноутбук ловит сигнал из 30 мая, петля почти разрушена",
-        4: "петля 29 мая разорвана, герои спокойно готовятся к реальному экзамену"
+        4: "Сезон 2 (Потерянные детали): петля рухнула, но 7 лего-деталей памяти Лиса застряли в старых черновиках — герои собирают их, решая задачи",
+        5: "Сезон 3 (Настоящее утро): все детали Лиса собраны, герои идут на настоящий экзамен 30 мая без страха и откатов",
+        6: "Гранд-финал пройден (400 задач): все 3 сезона закрыты, экзамен сдан на ура, герои на чилле"
       }[stage] || "подготовка к экзамену";
 
       const moodDesc = state.mood === "toxic"
@@ -6687,11 +6689,20 @@ ${t.text}
       }
     ];
 
+    let STORY_SEASONS = [
+      { id: 1, title: "Сезон 1 • Петля 29 мая", range: "0–120 зад." },
+      { id: 2, title: "Сезон 2 • Потерянные детали", range: "140–260 зад." },
+      { id: 3, title: "Сезон 3 • Настоящее утро", range: "280–400 зад." }
+    ];
+
     async function loadStoryDatabase() {
       try {
         const res = await fetch("./story.json?v=" + Date.now());
         if (res.ok) {
           const data = await res.json();
+          if (data && Array.isArray(data.seasons) && data.seasons.length > 0) {
+            STORY_SEASONS = data.seasons;
+          }
           if (data && Array.isArray(data.chapters) && data.chapters.length > 0) {
             STORY_CHAPTERS = data.chapters;
             updateRoomStoryPill();
@@ -6704,6 +6715,9 @@ ${t.text}
 
     function getStoryStage() {
       const read = state.storyRead || [];
+      if (read.includes("ch22")) return 6;
+      if (read.includes("ch15") || read.includes("ch16")) return 5;
+      if (read.includes("ch9") || read.includes("ch10")) return 4;
       if (read.includes("ch7") || read.includes("ch8")) return 4;
       if (read.includes("ch5") || read.includes("ch6")) return 3;
       if (read.includes("ch2") || read.includes("ch3") || read.includes("ch4")) return 2;
@@ -6718,7 +6732,9 @@ ${t.text}
         1: "Каждое верное решение двигает стрелки вперёд. Не спеши, проверь знаки.",
         2: "Петля слабеет с каждой задачей. Добьём до полуночи!",
         3: "Осталось совсем чуть-чуть до 00:00 — держим фокус!",
-        4: "Петля разорвана, идём на максимум баллов! Я рядом."
+        4: "Ищем потерянные детали Лего-лиса! Каждая задача приближает новый осколок.",
+        5: "Лис снова в строю! Проходим настоящее утро 30 мая без единой паники.",
+        6: "Все 3 сезона пройдены! Теперь качаем рекорды и бьём сотку."
       };
       return map[stage] || map[0];
     }
@@ -6950,7 +6966,7 @@ ${t.text}
         txt.textContent = `🔒 Глава ${locked.num} (ещё ${left})`;
         btn.className = "comic-btn absolute left-3 top-11 z-20 flex items-center gap-1.5 px-2.5 py-1.5 bg-[#1C2B3E] text-[#FDF6E7] text-[11px] font-black";
       } else {
-        txt.textContent = "🏆 Сезон 1 пройден";
+        txt.textContent = "👑 Все 3 сезона пройдены";
         btn.className = "comic-btn absolute left-3 top-11 z-20 flex items-center gap-1.5 px-2.5 py-1.5 bg-[#225D49] text-[#FDF6E7] text-[11px] font-black";
       }
     }
@@ -6982,7 +6998,7 @@ ${t.text}
         act.className = "shrink-0 text-[#F5A623]";
       } else {
         strip.classList.remove("ready");
-        txt.textContent = "🏆 Сезон 1 сюжета «Петля 29 мая» пройден!";
+        txt.textContent = "👑 Все 3 сезона пройдены! Ты легенда «Компаньона»!";
         act.textContent = "★";
         act.className = "shrink-0 text-[#F5A623]";
       }
@@ -7062,6 +7078,13 @@ ${t.text}
       }
     }
 
+    function getChapterSeason(c) {
+      if (c.season) return Number(c.season);
+      if (c.needSolved >= 280) return 3;
+      if (c.needSolved >= 140) return 2;
+      return 1;
+    }
+
     function renderStoryChaptersList() {
       const listEl = document.getElementById("storyChaptersList");
       const badgeEl = document.getElementById("storyProgressBadge");
@@ -7069,20 +7092,53 @@ ${t.text}
       const unlocked = getUnlockedChapters();
       if (badgeEl) badgeEl.textContent = `${unlocked.length} / ${STORY_CHAPTERS.length}`;
 
-      listEl.innerHTML = STORY_CHAPTERS.map((c) => {
-        const isOpen = state.solvedIds.length >= c.needSolved;
-        const isRead = state.storyRead.includes(c.id);
-        const left = Math.max(0, c.needSolved - state.solvedIds.length);
-        return `
-          <div class="comic-card-alt px-3 py-2 flex items-center justify-between gap-2 ${isOpen ? "" : "opacity-65"}">
-            <div class="min-w-0">
-              <p class="text-xs font-black truncate">Глава ${c.num}. ${c.title}</p>
-              <p class="text-[10px] font-bold opacity-75">${isOpen ? (isRead ? "Пройдена ✓" : "Доступна к просмотру!") : `Реши ещё ${left} зад. для открытия`}</p>
+      const nextTarget = getNextUnreadChapter() || getNextLockedChapter();
+      const activeSeasonId = nextTarget ? getChapterSeason(nextTarget) : 3;
+
+      const grouped = {};
+      STORY_CHAPTERS.forEach((c) => {
+        const sid = getChapterSeason(c);
+        if (!grouped[sid]) grouped[sid] = [];
+        grouped[sid].push(c);
+      });
+
+      const seasonIds = Object.keys(grouped).map(Number).sort((a, b) => a - b);
+      listEl.innerHTML = seasonIds.map((sid) => {
+        const meta = STORY_SEASONS.find((s) => Number(s.id) === sid) || { title: `Сезон ${sid}`, range: "" };
+        const chs = grouped[sid];
+        const openCnt = chs.filter((c) => state.solvedIds.length >= c.needSolved).length;
+        const readCnt = chs.filter((c) => state.storyRead.includes(c.id)).length;
+        const hasUnread = chs.some((c) => state.solvedIds.length >= c.needSolved && !state.storyRead.includes(c.id));
+        const isExpanded = sid === activeSeasonId;
+
+        const rows = chs.map((c) => {
+          const isOpen = state.solvedIds.length >= c.needSolved;
+          const isRead = state.storyRead.includes(c.id);
+          const left = Math.max(0, c.needSolved - state.solvedIds.length);
+          return `
+            <div class="comic-card-alt px-2.5 py-2 flex items-center justify-between gap-2 ${isOpen ? "bg-[#FFFDF8]" : "opacity-65"}">
+              <div class="min-w-0">
+                <p class="text-xs font-black truncate">Глава ${c.num}. ${c.title}</p>
+                <p class="text-[10px] font-bold opacity-75">${isOpen ? (isRead ? "Пройдена ✓" : "Доступна к просмотру!") : `Реши ещё ${left} зад. (всего ${c.needSolved})`}</p>
+              </div>
+              ${isOpen
+                ? `<button onclick="openStoryChapter('${c.id}')" class="comic-btn px-2.5 py-1 text-[11px] font-black shrink-0 ${isRead ? "bg-[#FDF6E7]" : "bg-[#F5A623]"}">${isRead ? "Повтор" : "Читать"}</button>`
+                : `<span class="px-2 py-1 rounded-lg bg-[#241C15]/10 text-[10px] font-black shrink-0">🔒 ${c.needSolved}</span>`}
             </div>
-            ${isOpen
-              ? `<button onclick="openStoryChapter('${c.id}')" class="comic-btn px-2.5 py-1 text-[11px] font-black shrink-0 ${isRead ? "bg-[#FDF6E7]" : "bg-[#F5A623]"}">${isRead ? "Повтор" : "Читать"}</button>`
-              : `<span class="px-2 py-1 rounded-lg bg-[#241C15]/10 text-[10px] font-black shrink-0">🔒 ${c.needSolved}</span>`}
-          </div>
+          `;
+        }).join("");
+
+        return `
+          <details class="rounded-xl border-2 border-[#241C15] bg-[#F4E6CC] p-2" ${isExpanded ? "open" : ""}>
+            <summary class="cursor-pointer flex items-center justify-between gap-2 text-xs font-black">
+              <div class="min-w-0">
+                <span class="truncate block">${hasUnread ? "🟡 " : ""}${meta.title}</span>
+                <span class="text-[9.5px] font-bold opacity-70">${meta.range || ""} • пройдено ${readCnt}/${chs.length}</span>
+              </div>
+              <span class="px-2 py-0.5 rounded-lg bg-[#1C2B3E] text-[#FDF6E7] text-[10px] font-black shrink-0">${openCnt}/${chs.length} ▾</span>
+            </summary>
+            <div class="mt-2 flex flex-col gap-1.5">${rows}</div>
+          </details>
         `;
       }).join("");
     }
