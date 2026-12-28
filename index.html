@@ -3927,7 +3927,55 @@
     let coverMode = "probnik";
     let selectedVariant = "random";
     let selectedKims = new Set();
+    let coverSection = "all";
     let builderCount = 5;
+
+    function getCoverSubsections(list) {
+      const hasOge = state.exam === "ОГЭ" || (coverScope === "all" && list.every((t) => t.exam === "ОГЭ"));
+      if (hasOge && state.subject !== "eng") {
+        return [
+          { id: "all", label: "Все (1–25)", kims: null },
+          { id: "oge_prac", label: "🧩 Практика (1–5)", kims: [1, 2, 3, 4, 5] },
+          { id: "oge_alg", label: "📐 Алгебра (6–14)", kims: [6, 7, 8, 9, 10, 11, 12, 13, 14] },
+          { id: "oge_geo", label: "📏 Геометрия (15–19)", kims: [15, 16, 17, 18, 19] },
+          { id: "oge_p2", label: "🔥 Часть 2 (20–25)", kims: [20, 21, 22, 23, 24, 25] }
+        ];
+      }
+      if (state.exam === "ЕГЭ Профиль" && state.subject !== "eng") {
+        return [
+          { id: "all", label: "Все КИМ", kims: null },
+          { id: "ege_geo1", label: "📏 Геометрия (1–3)", kims: [1, 2, 3] },
+          { id: "ege_prob", label: "🎲 Вероятность (4–5)", kims: [4, 5] },
+          { id: "ege_alg1", label: "📐 Алгебра Ч.1 (6–12)", kims: [6, 7, 8, 9, 10, 11, 12] },
+          { id: "ege_gent", label: "🎯 Джентльмен Ч.2", kims: [13, 14, 15, 16, 17] },
+          { id: "ege_pro", label: "👑 Профи Ч.2", kims: [14, 15, 17, 18, 19, 20] }
+        ];
+      }
+      return [{ id: "all", label: "Все номера", kims: null }];
+    }
+
+    function setCoverSection(secId) {
+      coverSection = secId;
+      SFX.penClick();
+      renderCover();
+    }
+
+    function selectWholeCoverSection() {
+      const list = getFilteredTasks();
+      const secs = getCoverSubsections(list);
+      const cur = secs.find((s) => s.id === coverSection) || secs[0];
+      const allowed = cur && cur.kims
+        ? [...new Set(list.filter((t) => cur.kims.includes(Number(t.kim))).map((t) => t.kim))]
+        : [...new Set(list.map((t) => t.kim))];
+      const allSelected = allowed.length > 0 && allowed.every((k) => selectedKims.has(k));
+      if (allSelected) {
+        allowed.forEach((k) => selectedKims.delete(k));
+      } else {
+        allowed.forEach((k) => selectedKims.add(k));
+      }
+      SFX.penClick();
+      renderCover();
+    }
     let builderIncludePart2 = false;
     let builderTimer = false;
 
@@ -3982,6 +4030,7 @@
 
     function setCoverScope(sc) {
       coverScope = sc;
+      coverSection = "all";
       selectedKims.clear();
       selectedVariant = "random";
       renderCover();
@@ -4147,20 +4196,40 @@
           </div>
         `;
       } else {
+        const sections = getCoverSubsections(list);
+        if (!sections.some((s) => s.id === coverSection)) coverSection = "all";
+        const activeSec = sections.find((s) => s.id === coverSection) || sections[0];
+        const secList = activeSec && activeSec.kims
+          ? list.filter((t) => activeSec.kims.includes(Number(t.kim)))
+          : list;
+
         const byKim = {};
-        list.forEach((t) => {
+        secList.forEach((t) => {
           const k = String(t.kim);
           if (!byKim[k]) byKim[k] = { kim: t.kim, topic: t.topic, subject: t.subject, count: 0 };
           byKim[k].count++;
         });
         const sorted = Object.values(byKim).sort((a, b) => a.kim - b.kim);
+        const secKims = sorted.map((x) => x.kim);
+        const allSecSelected = secKims.length > 0 && secKims.every((k) => selectedKims.has(k));
+
         body.innerHTML = `
-          <details class="comic-card-alt p-2.5 mb-2.5">
-            <summary class="text-xs font-black cursor-pointer flex items-center justify-between">
-              <span>⚙️ Настройки выборки (${selectedKims.size ? selectedKims.size + " КИМ" : builderCount + " случ. зад."}${builderTimer ? " • ⏱" : ""})</span>
+          ${sections.length > 1 ? `
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1 mb-2">
+              ${sections.map((s) => `
+                <button onclick="setCoverSection('${s.id}')" class="comic-btn shrink-0 px-2.5 py-1 text-[10.5px] font-black ${coverSection === s.id ? "bg-[#F5A623] text-[#241C15]" : "bg-[#FDF6E7] text-[#241C15]"}">
+                  ${s.label}
+                </button>
+              `).join("")}
+            </div>
+          ` : ""}
+
+          <details class="comic-card-alt p-2 mb-2">
+            <summary class="text-[11px] font-black cursor-pointer flex items-center justify-between">
+              <span>⚙️ Настройки (${selectedKims.size ? selectedKims.size + " КИМ" : builderCount + " случ. зад."}${builderTimer ? " • ⏱" : ""})</span>
               <span class="text-[10px] opacity-70">развернуть ▾</span>
             </summary>
-            <div class="mt-2.5 flex flex-col gap-2">
+            <div class="mt-2 flex flex-col gap-2">
               <div>
                 <p class="text-[10px] font-black opacity-75 mb-1">Количество задач (если КИМ не выбраны):</p>
                 <div class="grid grid-cols-4 gap-1.5">
@@ -4180,7 +4249,13 @@
             </div>
           </details>
 
-          <p class="text-[11px] font-bold opacity-75 mb-2">Выбери нужные номера КИМ (или жми кнопку снизу для микса):</p>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <p class="text-[10.5px] font-bold opacity-75 truncate">${activeSec.label} • ${secList.length} зад.</p>
+            <button onclick="selectWholeCoverSection()" class="px-2 py-0.5 rounded-lg border-[1.5px] border-[#241C15] text-[10px] font-black shrink-0 ${allSecSelected ? "bg-[#DF4B3B] text-[#FDF6E7]" : "bg-[#FFF3D1] text-[#241C15]"}">
+              ${allSecSelected ? "Снять все" : "Выбрать весь блок"}
+            </button>
+          </div>
+
           <div class="grid grid-cols-2 gap-2">
             ${sorted.map((item) => {
               const active = selectedKims.has(item.kim);
@@ -4273,8 +4348,14 @@
         if (selectedKims.size > 0) {
           chosen = shuffleArr(list.filter((t) => selectedKims.has(t.kim)));
         } else {
-          const pool = builderIncludePart2 ? list : list.filter((t) => t.answerType !== "part2");
-          chosen = shuffleArr(pool).slice(0, builderCount);
+          const secs = getCoverSubsections(list);
+          const activeSec = secs.find((s) => s.id === coverSection) || secs[0];
+          const secPool = activeSec && activeSec.kims
+            ? list.filter((t) => activeSec.kims.includes(Number(t.kim)))
+            : list;
+          const forceP2 = activeSec && (activeSec.id === "oge_p2" || activeSec.id === "ege_gent" || activeSec.id === "ege_pro");
+          const pool = (builderIncludePart2 || forceP2) ? secPool : secPool.filter((t) => t.answerType !== "part2");
+          chosen = shuffleArr(pool.length ? pool : secPool).slice(0, builderCount);
         }
       }
 
@@ -5244,10 +5325,25 @@ ${t.text}
 
       const gotSum = sessionResults.reduce((s, r) => s + r.got, 0);
       const maxSum = sessionResults.reduce((s, r) => s + r.max, 0);
-      const secScore = EGE_PROF_SCALE[Math.min(gotSum, EGE_PROF_SCALE.length - 1)] || Math.round((gotSum / Math.max(1, maxSum)) * 100);
+      const isOgeSession = sessionTasks.length > 0 && sessionTasks.every((t) => t.exam === "ОГЭ");
+      let secDisplay = "";
+      if (isOgeSession) {
+        const geoPts = sessionResults
+          .filter((r) => (r.kim >= 15 && r.kim <= 19) || (r.kim >= 23 && r.kim <= 25))
+          .reduce((s, r) => s + r.got, 0);
+        let grade = 2;
+        if (gotSum >= 8 && geoPts >= 2) {
+          if (gotSum >= 22) grade = 5;
+          else if (gotSum >= 15) grade = 4;
+          else grade = 3;
+        }
+        secDisplay = `Оценка ${grade}` + (gotSum >= 8 && geoPts < 2 ? " (геом.<2)" : "");
+      } else {
+        secDisplay = String(EGE_PROF_SCALE[Math.min(gotSum, EGE_PROF_SCALE.length - 1)] || Math.round((gotSum / Math.max(1, maxSum)) * 100));
+      }
 
       document.getElementById("resPrimaryVal").textContent = `${gotSum} / ${maxSum}`;
-      document.getElementById("resSecondaryVal").textContent = secScore;
+      document.getElementById("resSecondaryVal").textContent = secDisplay;
       document.getElementById("resTableList").innerHTML = sessionResults.map((r) => `
         <div class="comic-card-alt px-3 py-2 flex items-center justify-between text-xs font-black">
           <span class="truncate">№${r.kim} • ${r.topic}</span>
@@ -7735,6 +7831,7 @@ ${t.text}
 
     function setProfileExam(ex) {
       state.exam = ex;
+      coverSection = "all";
       selectedVariant = "random";
       selectedKims.clear();
       recalcRealScore(true);
