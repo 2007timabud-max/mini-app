@@ -1598,6 +1598,28 @@
       cursor: pointer;
     }
 
+    .comic-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background-color: #FDF6E7;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23241C15' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+      border: 2px solid #241C15;
+      border-radius: 11px;
+      box-shadow: 2px 2px 0 #241C15;
+      padding: 6px 24px 6px 9px;
+      font-size: 11px;
+      font-weight: 900;
+      color: #241C15;
+      outline: none;
+      cursor: pointer;
+      min-width: 0;
+    }
+    .comic-select:focus {
+      background-color: #FFF3D1;
+    }
+
     .cat-acc-badge {
       position: absolute;
       top: -6px;
@@ -1987,8 +2009,9 @@
 
     <!-- ==================== МОДАЛКА 1: ФОРЗАЦ ТЕТРАДИ ==================== -->
     <div id="modalCover" class="modal-backdrop" onclick="closeOnBackdrop(event, 'modalCover')">
-      <div class="comic-card w-full max-h-[88%] flex flex-col p-4 overflow-hidden">
-        <div class="flex items-center justify-between gap-2 mb-2 shrink-0">
+      <div class="comic-card w-full max-h-[88%] flex flex-col p-3.5 overflow-hidden">
+        <!-- Шапка -->
+        <div class="flex items-center justify-between gap-2 mb-2.5 shrink-0">
           <div class="min-w-0">
             <h3 class="text-base font-black leading-tight">Выбор тренировки</h3>
             <p id="tasksStatusLine" class="text-[10px] font-bold opacity-70 truncate">Загрузка базы...</p>
@@ -1996,48 +2019,37 @@
           <button onclick="closeModal('modalCover')" class="comic-btn bg-[#F4E6CC] w-8 h-8 flex items-center justify-center text-xs font-black shrink-0">✕</button>
         </div>
 
-        <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#1C2B3E] border-2 border-[#241C15] mb-2 shrink-0">
-          <button id="scopeProfileBtn" onclick="setCoverScope('profile')" class="py-1.5 rounded-lg text-xs font-black bg-[#FDF6E7] text-[#241C15] transition">Мой профиль</button>
-          <button id="scopeAllBtn" onclick="setCoverScope('all')" class="py-1.5 rounded-lg text-xs font-black text-[#FDF6E7] transition">Все задачи базы</button>
+        <!-- Одна компактная строка выпадающих фильтров вместо 3 рядов кнопок -->
+        <div class="flex items-center gap-1.5 mb-2.5 shrink-0">
+          <select id="selCoverScope" onchange="setCoverScope(this.value)" class="comic-select flex-1">
+            <option value="profile">👤 Мой профиль</option>
+            <option value="all">📚 Вся база</option>
+          </select>
+          <select id="selCoverYear" onchange="setCoverYear(this.value === 'all' ? 'all' : Number(this.value))" class="comic-select flex-1">
+            <option value="all">Все годы</option>
+            <option value="2026">📘 2026</option>
+            <option value="2027">🔥 2027 ФИПИ</option>
+          </select>
+          <select id="selCoverTrack" onchange="setProfileTrack(this.value)" class="comic-select flex-1">
+            <option value="gentleman">🎯 до 80 б.</option>
+            <option value="full">👑 до 100 б.</option>
+          </select>
         </div>
 
-        <div class="grid grid-cols-3 gap-1.5 mb-2.5 shrink-0">
-          <button id="yearAllBtn" onclick="setCoverYear('all')" class="comic-btn py-1 text-[11px] font-black bg-[#F5A623] text-[#241C15]">Все годы</button>
-          <button id="year2026Btn" onclick="setCoverYear(2026)" class="comic-btn py-1 text-[11px] font-black bg-[#FDF6E7] text-[#241C15]">📘 2026</button>
-          <button id="year2027Btn" onclick="setCoverYear(2027)" class="comic-btn py-1 text-[11px] font-black bg-[#FDF6E7] text-[#241C15]">🔥 2027 ФИПИ</button>
-        </div>
-
-        <div id="coverTrackRow" class="grid grid-cols-2 gap-1.5 mb-2 shrink-0">
-          <button id="covTrackGent" onclick="setProfileTrack('gentleman')" class="comic-btn py-1 text-[10.5px] font-black bg-[#F5A623] text-[#241C15]">🎯 Джентльмен (до 80 б.)</button>
-          <button id="covTrackFull" onclick="setProfileTrack('full')" class="comic-btn py-1 text-[10.5px] font-black bg-[#FDF6E7] text-[#241C15]">👑 Полный (до 100 б.)</button>
-        </div>
-
-        <button id="btnMistakesBanner" onclick="startMistakesSession()" class="hidden comic-btn w-full p-2.5 mb-2 bg-[#DF4B3B] text-[#FDF6E7] flex items-center justify-between text-xs font-black shrink-0">
-          <span>🩹 Работа над ошибками (x2 награда)</span>
-          <span id="mistakesCountBadge" class="px-2 py-0.5 rounded-lg bg-[#241C15] text-[#F5A623]">0</span>
-        </button>
-
-        <div class="grid grid-cols-2 gap-1.5 mb-2.5 shrink-0">
-          <button onclick="startDuelSession()" class="comic-btn p-2 bg-[#1C2B3E] text-[#FDF6E7] text-left">
-            <p class="text-[11px] font-black leading-tight">⚔️ Дуэль с Котом</p>
-            <p class="text-[9.5px] font-bold text-[#F5A623] mt-0.5">3 зад. • ❤️❤️❤️ • +30₽</p>
-          </button>
-          <button onclick="openTruthTrap()" class="comic-btn p-2 bg-[#29528F] text-[#FDF6E7] text-left">
-            <p class="text-[11px] font-black leading-tight">⚡ Правда / Ловушка</p>
-            <p class="text-[9.5px] font-bold text-[#F5A623] mt-0.5">30 сек • без ввода • +2₽</p>
+        <!-- 3 чистые вкладки режимов -->
+        <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-[#1C2B3E] border-2 border-[#241C15] mb-3 shrink-0">
+          <button id="tabProbnik" onclick="setCoverMode('probnik')" class="py-1.5 rounded-lg text-xs font-black bg-[#F5A623] text-[#241C15] transition">📝 Варианты</button>
+          <button id="tabByKim" onclick="setCoverMode('kim')" class="py-1.5 rounded-lg text-xs font-black text-[#FDF6E7] transition">🎯 По КИМ</button>
+          <button id="tabGames" onclick="setCoverMode('games')" class="py-1.5 rounded-lg text-xs font-black text-[#FDF6E7] transition flex items-center justify-center gap-1">
+            <span>⚡ Игры</span>
+            <span id="gamesMistakeDot" class="hidden px-1.5 py-0.2 rounded-full bg-[#DF4B3B] text-[#FDF6E7] text-[9px] font-black">0</span>
           </button>
         </div>
 
-        <div class="grid grid-cols-4 gap-1.5 mb-3 shrink-0">
-          <button id="tabProbnik" onclick="setCoverMode('probnik')" class="comic-btn py-1.5 text-xs font-black bg-[#F5A623] text-[#241C15]">Пробник</button>
-          <button id="tabBlitz" onclick="setCoverMode('blitz')" class="comic-btn py-1.5 text-xs font-black bg-[#FDF6E7] text-[#241C15]">⚡ Блиц</button>
-          <button id="tabByKim" onclick="setCoverMode('kim')" class="comic-btn py-1.5 text-xs font-black bg-[#FDF6E7] text-[#241C15]">По КИМ</button>
-          <button id="tabBuilder" onclick="setCoverMode('builder')" class="comic-btn py-1.5 text-xs font-black bg-[#FDF6E7] text-[#241C15]">Сборщик</button>
-        </div>
-
+        <!-- Просторная прокручиваемая область выбора -->
         <div id="coverBody" class="flex-1 min-h-0 overflow-y-auto no-scrollbar mb-3"></div>
 
-        <button onclick="startNotebookSession()" class="comic-btn w-full py-3 text-sm font-black bg-[#225D49] text-[#FDF6E7] shrink-0">
+        <button id="btnStartNotebook" onclick="startNotebookSession()" class="comic-btn w-full py-3 text-sm font-black bg-[#225D49] text-[#FDF6E7] shrink-0">
           Открыть тетрадь и решать →
         </button>
       </div>
@@ -3294,7 +3306,17 @@
           const d27 = await res27.json();
           if (d27 && Array.isArray(d27.tasks) && d27.tasks.length > 0) {
             d27.tasks.forEach((t) => merged.push({ year: 2027, ...t }));
-            sources.push("2027 ФИПИ");
+            sources.push("ЕГЭ 2027");
+          }
+        }
+      } catch (e) {}
+      try {
+        const resOge27 = await fetch("./tasks_oge_2027.json?v=" + Date.now());
+        if (resOge27.ok) {
+          const do27 = await resOge27.json();
+          if (do27 && Array.isArray(do27.tasks) && do27.tasks.length > 0) {
+            do27.tasks.forEach((t) => merged.push({ year: 2027, ...t }));
+            sources.push("ОГЭ 2027");
           }
         }
       } catch (e) {}
@@ -3992,105 +4014,139 @@
       renderCover();
     }
 
+    function startBlitzDirect() {
+      const list = getFilteredTasks().filter((t) => t.answerType !== "part2");
+      const pool = list.length > 0 ? list : allTasks.filter((t) => t.answerType !== "part2");
+      if (!pool.length) return showToast("Нет задач для Блица");
+      SFX.fever();
+      launchSession(shuffleArr(pool).slice(0, 12), true, false, false, false);
+    }
+
     function renderCover() {
       updateTasksStatusLine();
       const list = getFilteredTasks();
-
-      const pBtn = document.getElementById("scopeProfileBtn");
-      const aBtn = document.getElementById("scopeAllBtn");
-      pBtn.className = coverScope === "profile"
-        ? "py-1.5 rounded-lg text-xs font-black bg-[#FDF6E7] text-[#241C15] transition"
-        : "py-1.5 rounded-lg text-xs font-black text-[#FDF6E7] transition";
-      aBtn.className = coverScope === "all"
-        ? "py-1.5 rounded-lg text-xs font-black bg-[#FDF6E7] text-[#241C15] transition"
-        : "py-1.5 rounded-lg text-xs font-black text-[#FDF6E7] transition";
-
-      const yearBtns = { all: "yearAllBtn", 2026: "year2026Btn", 2027: "year2027Btn" };
-      Object.entries(yearBtns).forEach(([k, id]) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        const active = String(coverYear) === String(k);
-        el.className = active
-          ? "comic-btn py-1 text-[11px] font-black bg-[#F5A623] text-[#241C15]"
-          : "comic-btn py-1 text-[11px] font-black bg-[#FDF6E7] text-[#241C15]";
-      });
-
-      const covTrackRow = document.getElementById("coverTrackRow");
-      if (covTrackRow) {
-        const showTrack = coverScope === "profile" && state.exam === "ЕГЭ Профиль" && state.subject !== "eng";
-        covTrackRow.classList.toggle("hidden", !showTrack);
-        const cg = document.getElementById("covTrackGent");
-        const cf = document.getElementById("covTrackFull");
-        if (cg) cg.className = state.track === "gentleman"
-          ? "comic-btn py-1 text-[10.5px] font-black bg-[#F5A623] text-[#241C15]"
-          : "comic-btn py-1 text-[10.5px] font-black bg-[#FDF6E7] text-[#241C15]";
-        if (cf) cf.className = state.track === "full"
-          ? "comic-btn py-1 text-[10.5px] font-black bg-[#F5A623] text-[#241C15]"
-          : "comic-btn py-1 text-[10.5px] font-black bg-[#FDF6E7] text-[#241C15]";
-      }
-
-      const errBanner = document.getElementById("btnMistakesBanner");
       const validMistakes = state.mistakes.filter((id) => allTasks.some((t) => t.id === id));
-      if (validMistakes.length > 0) {
-        errBanner.classList.remove("hidden");
-        document.getElementById("mistakesCountBadge").textContent = validMistakes.length;
-      } else {
-        errBanner.classList.add("hidden");
+
+      // Синхронизация выпадающих фильтров
+      const selScope = document.getElementById("selCoverScope");
+      if (selScope) selScope.value = coverScope;
+      const selYear = document.getElementById("selCoverYear");
+      if (selYear) selYear.value = String(coverYear);
+      const selTrack = document.getElementById("selCoverTrack");
+      if (selTrack) {
+        const showTrack = coverScope === "profile" && state.exam === "ЕГЭ Профиль" && state.subject !== "eng";
+        selTrack.classList.toggle("hidden", !showTrack);
+        selTrack.value = state.track || "gentleman";
       }
 
-      const tabs = {
-        probnik: "tabProbnik",
-        blitz: "tabBlitz",
-        kim: "tabByKim",
-        builder: "tabBuilder"
-      };
+      // Бейдж ошибок на вкладке «Игры»
+      const dot = document.getElementById("gamesMistakeDot");
+      if (dot) {
+        dot.classList.toggle("hidden", validMistakes.length === 0);
+        dot.textContent = validMistakes.length;
+      }
+
+      // Подсветка 3 вкладок
+      if (coverMode === "blitz" || coverMode === "builder") coverMode = coverMode === "blitz" ? "games" : "kim";
+      const tabs = { probnik: "tabProbnik", kim: "tabByKim", games: "tabGames" };
       Object.entries(tabs).forEach(([k, id]) => {
         const el = document.getElementById(id);
         if (!el) return;
-        el.className = coverMode === k
-          ? "comic-btn py-1.5 text-xs font-black bg-[#F5A623] text-[#241C15]"
-          : "comic-btn py-1.5 text-xs font-black bg-[#FDF6E7] text-[#241C15]";
+        const active = coverMode === k;
+        if (k === "games") {
+          el.className = active
+            ? "py-1.5 rounded-lg text-xs font-black bg-[#F5A623] text-[#241C15] transition flex items-center justify-center gap-1"
+            : "py-1.5 rounded-lg text-xs font-black text-[#FDF6E7] transition flex items-center justify-center gap-1";
+        } else {
+          el.className = active
+            ? "py-1.5 rounded-lg text-xs font-black bg-[#F5A623] text-[#241C15] transition"
+            : "py-1.5 rounded-lg text-xs font-black text-[#FDF6E7] transition";
+        }
       });
 
+      const startBtn = document.getElementById("btnStartNotebook");
+      if (startBtn) startBtn.classList.toggle("hidden", coverMode === "games");
+
       const body = document.getElementById("coverBody");
-      if (list.length === 0) {
-        body.innerHTML = `<p class="text-xs font-bold text-center py-6 opacity-75">Для этого профиля пока нет задач. Переключи на «Все задачи базы» сверху!</p>`;
+
+      if (coverMode === "games") {
+        const p1Count = list.filter((t) => t.answerType !== "part2").length;
+        body.innerHTML = `
+          <div class="flex flex-col gap-2.5">
+            ${validMistakes.length > 0 ? `
+              <button onclick="startMistakesSession()" class="comic-btn w-full p-3 bg-[#DF4B3B] text-[#FDF6E7] flex items-center justify-between text-left">
+                <div>
+                  <p class="text-sm font-black leading-tight">🩹 Работа над ошибками</p>
+                  <p class="text-[11px] font-bold opacity-90 mt-0.5">Закрой свои промахи • награда x2</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-xl bg-[#241C15] text-[#F5A623] text-xs font-black shrink-0">${validMistakes.length} шт.</span>
+              </button>
+            ` : `
+              <div class="comic-card-alt p-2.5 text-center text-[11px] font-bold opacity-75">
+                ✨ Ошибок к отработке нет — отличная серия!
+              </div>
+            `}
+
+            <button onclick="startBlitzDirect()" class="comic-btn w-full p-3 bg-[#FFF3D1] text-[#241C15] flex items-center justify-between text-left">
+              <div>
+                <p class="text-sm font-black leading-tight">⚡ Блиц-спидран (90 сек)</p>
+                <p class="text-[11px] font-bold opacity-80 mt-0.5">+10 сек за верный ответ • FEVER x2 (${p1Count} зад.)</p>
+              </div>
+              <span class="text-xl shrink-0">🔥</span>
+            </button>
+
+            <button onclick="startDuelSession()" class="comic-btn w-full p-3 bg-[#1C2B3E] text-[#FDF6E7] flex items-center justify-between text-left">
+              <div>
+                <p class="text-sm font-black leading-tight">⚔️ Дуэль с Котом</p>
+                <p class="text-[11px] font-bold text-[#F5A623] mt-0.5">3 задачи • 3 сердечка ❤️❤️❤️ • приз +30 ₽</p>
+              </div>
+              <span class="text-xl shrink-0">🐱</span>
+            </button>
+
+            <button onclick="openTruthTrap()" class="comic-btn w-full p-3 bg-[#29528F] text-[#FDF6E7] flex items-center justify-between text-left">
+              <div>
+                <p class="text-sm font-black leading-tight">⚡ Правда или Ловушка</p>
+                <p class="text-[11px] font-bold text-[#F5A623] mt-0.5">30 сек • без ввода • на знание правил (+2 ₽)</p>
+              </div>
+              <span class="text-xl shrink-0">🎯</span>
+            </button>
+          </div>
+        `;
         return;
       }
 
-      if (coverMode === "blitz") {
-        body.innerHTML = `
-          <div class="text-center py-2">
-            <div class="text-3xl mb-1">⚡🔥</div>
-            <h4 class="text-base font-black text-[#DF4B3B] mb-1">БЛИЦ-СПИДРАН: 90 СЕКУНД</h4>
-            <p class="text-xs font-bold opacity-85 mb-3">Решай задачи первой части на скорость! Каждый верный ответ добавляет <b>+10 секунд</b>, а 3 верных подряд включают <b>FEVER x3</b> к монетам.</p>
-            <div class="comic-card-alt p-2.5 text-left text-[11px] font-extrabold">
-              • Доступно задач в пуле: <b>${list.filter((t) => t.answerType !== "part2").length}</b><br/>
-              • Награда: <b>+6 ₽</b> (в Fever x2 — <b>+12 ₽</b>!)
-            </div>
-          </div>
-        `;
-      } else if (coverMode === "probnik") {
+      if (list.length === 0) {
+        body.innerHTML = `<p class="text-xs font-bold text-center py-8 opacity-75">Для выбранного фильтра задач нет. Переключи в списке сверху на «📚 Вся база» или другой год!</p>`;
+        return;
+      }
+
+      if (coverMode === "probnik") {
         const variants = [...new Set(list.map((t) => t.variant).filter(Boolean))];
         body.innerHTML = `
-          <p class="text-xs font-bold opacity-80 mb-2">Выбери готовый вариант с таймером или случайный пробник:</p>
           <div class="flex flex-col gap-2">
             <button onclick="selectProbnikVariant('random')" class="comic-btn p-2.5 text-left ${selectedVariant === "random" ? "bg-[#F5A623]" : "bg-[#F4E6CC]"}">
-              <p class="text-xs font-black">🎲 Случайный вариант по всем темам</p>
-              <p class="text-[10px] font-bold opacity-75">Собирает по 1 задаче каждого доступного номера КИМ</p>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-black">🎲 Случайный вариант по всем КИМ</span>
+                <span class="text-[10px] font-black px-2 py-0.5 rounded-lg bg-[#FDF6E7] border border-[#241C15] shrink-0">авто</span>
+              </div>
+              <p class="text-[10px] font-bold opacity-75 mt-0.5">Собирает по 1 задаче каждого доступного номера</p>
             </button>
             ${variants.map((v) => {
-              const cnt = list.filter((t) => t.variant === v).length;
+              const vTasks = list.filter((t) => t.variant === v);
+              const hasP2 = vTasks.some((t) => t.answerType === "part2");
               return `
-                <button onclick="selectProbnikVariant('${v.replace(/'/g, "\\'")}')" class="comic-btn p-2.5 text-left flex items-center justify-between ${selectedVariant === v ? "bg-[#F5A623]" : "bg-[#F4E6CC]"}">
-                  <span class="text-xs font-black">${v}</span>
-                  <span class="text-[10px] font-black px-2 py-0.5 rounded-lg bg-[#FDF6E7] border border-[#241C15]">${cnt} зад.</span>
+                <button onclick="selectProbnikVariant('${v.replace(/'/g, "\'")}')" class="comic-btn p-2.5 text-left flex items-center justify-between gap-2 ${selectedVariant === v ? "bg-[#F5A623]" : "bg-[#F4E6CC]"}">
+                  <div class="min-w-0">
+                    <p class="text-xs font-black truncate">${v}</p>
+                    ${hasP2 ? `<p class="text-[9.5px] font-bold opacity-75">Часть 1 + Часть 2 (с ИИ-проверкой фото)</p>` : ""}
+                  </div>
+                  <span class="text-[10px] font-black px-2 py-0.5 rounded-lg bg-[#FDF6E7] border border-[#241C15] shrink-0">${vTasks.length} зад.</span>
                 </button>
               `;
             }).join("")}
           </div>
         `;
-      } else if (coverMode === "kim") {
+      } else {
         const byKim = {};
         list.forEach((t) => {
           const k = String(t.kim);
@@ -4099,7 +4155,32 @@
         });
         const sorted = Object.values(byKim).sort((a, b) => a.kim - b.kim);
         body.innerHTML = `
-          <p class="text-xs font-bold opacity-80 mb-2">Выбери один или несколько номеров КИМ:</p>
+          <details class="comic-card-alt p-2.5 mb-2.5">
+            <summary class="text-xs font-black cursor-pointer flex items-center justify-between">
+              <span>⚙️ Настройки выборки (${selectedKims.size ? selectedKims.size + " КИМ" : builderCount + " случ. зад."}${builderTimer ? " • ⏱" : ""})</span>
+              <span class="text-[10px] opacity-70">развернуть ▾</span>
+            </summary>
+            <div class="mt-2.5 flex flex-col gap-2">
+              <div>
+                <p class="text-[10px] font-black opacity-75 mb-1">Количество задач (если КИМ не выбраны):</p>
+                <div class="grid grid-cols-4 gap-1.5">
+                  ${[3, 5, 10, 15].map((n) => `
+                    <button onclick="builderCount=${n}; renderCover();" class="comic-btn py-1 text-xs font-black ${builderCount === n ? "bg-[#F5A623]" : "bg-[#FDF6E7]"}">${n}</button>
+                  `).join("")}
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button onclick="builderIncludePart2=!builderIncludePart2; renderCover();" class="comic-btn py-1.5 px-2 text-[10.5px] font-black ${builderIncludePart2 ? "bg-[#225D49] text-[#FDF6E7]" : "bg-[#FDF6E7]"}">
+                  Часть 2: ${builderIncludePart2 ? "ВКЛ" : "ВЫКЛ"}
+                </button>
+                <button onclick="builderTimer=!builderTimer; renderCover();" class="comic-btn py-1.5 px-2 text-[10.5px] font-black ${builderTimer ? "bg-[#225D49] text-[#FDF6E7]" : "bg-[#FDF6E7]"}">
+                  Таймер: ${builderTimer ? "ВКЛ" : "ВЫКЛ"}
+                </button>
+              </div>
+            </div>
+          </details>
+
+          <p class="text-[11px] font-bold opacity-75 mb-2">Выбери нужные номера КИМ (или жми кнопку снизу для микса):</p>
           <div class="grid grid-cols-2 gap-2">
             ${sorted.map((item) => {
               const active = selectedKims.has(item.kim);
@@ -4117,28 +4198,6 @@
                 </button>
               `;
             }).join("")}
-          </div>
-        `;
-      } else {
-        body.innerHTML = `
-          <p class="text-xs font-bold opacity-80 mb-2">Настрой свою тренировку:</p>
-          <div class="flex flex-col gap-2.5">
-            <div class="comic-card-alt p-2.5">
-              <p class="text-[11px] font-black mb-1.5">Количество задач:</p>
-              <div class="grid grid-cols-4 gap-1.5">
-                ${[3, 5, 10, 15].map((n) => `
-                  <button onclick="builderCount=${n}; renderCover();" class="comic-btn py-1 text-xs font-black ${builderCount === n ? "bg-[#F5A623]" : "bg-[#FDF6E7]"}">${n}</button>
-                `).join("")}
-              </div>
-            </div>
-            <button onclick="builderIncludePart2=!builderIncludePart2; renderCover();" class="comic-btn p-2.5 flex items-center justify-between text-xs font-black bg-[#F4E6CC]">
-              <span>Включить Часть 2 (Бланк №2)</span>
-              <span class="px-2 py-0.5 rounded-lg ${builderIncludePart2 ? "bg-[#225D49] text-white" : "bg-[#FDF6E7]"}">${builderIncludePart2 ? "ДА" : "НЕТ"}</span>
-            </button>
-            <button onclick="builderTimer=!builderTimer; renderCover();" class="comic-btn p-2.5 flex items-center justify-between text-xs font-black bg-[#F4E6CC]">
-              <span>Секундомер экзамена</span>
-              <span class="px-2 py-0.5 rounded-lg ${builderTimer ? "bg-[#225D49] text-white" : "bg-[#FDF6E7]"}">${builderTimer ? "ВКЛ" : "ВЫКЛ"}</span>
-            </button>
           </div>
         `;
       }
@@ -4209,16 +4268,14 @@
           });
           chosen = Object.values(byKim).sort((a, b) => a.kim - b.kim);
         }
-      } else if (coverMode === "kim") {
-        if (selectedKims.size === 0) {
-          chosen = shuffleArr(list).slice(0, 6);
-        } else {
-          chosen = shuffleArr(list.filter((t) => selectedKims.has(t.kim)));
-        }
       } else {
-        const pool = builderIncludePart2 ? list : list.filter((t) => t.answerType !== "part2");
-        chosen = shuffleArr(pool).slice(0, builderCount);
         useTimer = builderTimer;
+        if (selectedKims.size > 0) {
+          chosen = shuffleArr(list.filter((t) => selectedKims.has(t.kim)));
+        } else {
+          const pool = builderIncludePart2 ? list : list.filter((t) => t.answerType !== "part2");
+          chosen = shuffleArr(pool).slice(0, builderCount);
+        }
       }
 
       if (!chosen.length) return showToast("Выбери другой режим или все задачи");
