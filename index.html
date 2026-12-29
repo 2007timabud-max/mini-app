@@ -3245,7 +3245,10 @@
           if (!base) return;
           fetch(base + "/api/sync", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: {
+              "Content-Type": "application/json",
+              "X-Telegram-Init-Data": (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || ""
+            },
             body: JSON.stringify(buildSyncPayload())
           })
             .then((r) => (r.ok ? r.json() : null))
@@ -5264,7 +5267,7 @@
 Твоя задача — проверить решение ученика (фото тетради и/или текстовый ответ) СТРОГО по эталонному решению и критериям ФИПИ ниже.
 Не выдумывай свои ответы — опирайся на эталон. Если приложен только краткий ответ без решения (без фото), отметь, совпадает ли ответ, но предупреди, что на реальном ЕГЭ без обоснования ставят 0 баллов (можешь поставить предварительный балл за верный ответ или 0, если ответ неверен).
 Если фото размыто или не относится к задаче, честно укажи это в поле issues и поставь 0 баллов.
-Не используй LaTeX-команды вроде \frac или $ — пиши обычными символами (√, ², π, ½, ⇒, ∈).
+Не используй LaTeX-команды вроде \\frac или $ — пиши обычными символами (√, ², π, ½, ⇒, ∈).
 
 ВЕРНИ СТРОГО ВАЛИДНЫЙ JSON БЕЗ ЛИШНЕГО ТЕКСТА:
 {
@@ -8386,7 +8389,7 @@ ${t.text}
 
     async function autoAnalyzeTaskWithAi(task) {
       if (getAiRemaining() <= 0) {
-        appendAiMsg("bot", `💡 Наводка (№${task.kim}): ${task.hint || "разбей условие на шаги"}.\n\nБесплатные вопросы ИИ на сегодня закончились — можно докупить +10 вопросов за 40 🪙.`);
+        appendAiMsg("bot", `💡 Наводка (№${task.kim}): ${task.hint || "разбей условие на шаги"}.\n\nБесплатные вопросы ИИ на сегодня закончились — можно докупить +10 вопросов за 25 🪙.`);
         appendAiBuyButton();
         return;
       }
@@ -8544,7 +8547,10 @@ ${t.text}
         const base = AI_PROXY_URL.replace(/\/+$/, "");
         fetch(base + "/api/book", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            "X-Telegram-Init-Data": (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || ""
+          },
           body: JSON.stringify(payload)
         }).catch(() => {});
       } catch (e) {}
