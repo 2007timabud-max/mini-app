@@ -2670,9 +2670,17 @@
           <button id="settingsMoodBtn" onclick="cycleMood()" class="comic-btn px-3 py-1.5 text-xs font-black bg-[#F5A623] text-[#241C15] shrink-0">Чилл</button>
         </div>
 
-        <div class="comic-card-alt p-3 mb-3">
+        <div class="comic-card-alt p-3 mb-2">
           <p class="text-xs font-black text-[#225D49]">🤖 ИИ-репетитор активен</p>
           <p id="settingsAiQuota" class="text-[10px] font-bold opacity-75 mt-0.5">Помогает с подсказками и проверкой Части 2</p>
+        </div>
+
+        <div class="comic-card-alt p-2.5 mb-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-[11px] font-black text-[#241C15]">Поделиться с другом</p>
+            <p class="text-[10px] font-bold opacity-70 truncate">Вам обоим +5 проверок ИИ</p>
+          </div>
+          <button type="button" onclick="copyReferralLink()" class="px-2.5 py-1.5 rounded-lg bg-[#F4E6CC] border-2 border-[#241C15] text-[10px] font-black shrink-0">Ссылка</button>
         </div>
 
         <button onclick="closeModal('modalSettings')" class="comic-btn w-full py-2.5 text-xs font-black bg-[#F5A623] text-[#241C15]">Готово</button>
@@ -2709,6 +2717,16 @@
             Накопи <b>3 000 🪙</b> в Копилке монет (баланс и статистика автоматически проверяются на сервере).
           </p>
         </div>
+
+        <div class="grid grid-cols-2 gap-1.5 mb-2.5" id="tutorTypeToggle">
+          <button type="button" id="tutorTabIntro" onclick="setTutorBookingType('intro20')" class="comic-btn py-2 px-2 text-[10.5px] font-black bg-[#F4E6CC] text-[#241C15]">
+            ⚡ Вводный разбор<br /><span class="font-bold opacity-80">20 мин • бесплатно</span>
+          </button>
+          <button type="button" id="tutorTabFull" onclick="setTutorBookingType('full')" class="comic-btn py-2 px-2 text-[10.5px] font-black bg-[#225D49] text-[#FDF6E7]">
+            🎓 Полный 1-на-1<br /><span class="font-bold opacity-85">3 000 🪙</span>
+          </button>
+        </div>
+        <p id="tutorTypeHint" class="text-[10px] font-bold opacity-80 mb-2 hidden">Бесплатный вводный разбор 20 мин доступен 1 раз — разберём прогноз и слабые темы.</p>
 
         <div id="tutorWeakBox" class="comic-card-alt p-2.5 mb-2.5 bg-[#FFFDF8]">
           <p class="text-[10px] font-black uppercase tracking-wider text-[#DF4B3B] mb-0.5">📊 Твои проблемные темы (прикрепятся к заявке):</p>
@@ -2970,9 +2988,17 @@
             Шкала откалибрована! В формате «Джентльменский набор» ползунок растёт до 80 б. (№1–13 + 14, 16, 17), а в «Полном» — до 100 б. (все №1–20).
           </p>
 
-          <button onclick="closeModal('modalDiagnostic')" class="comic-btn w-full py-2.5 text-xs font-black bg-[#F5A623] text-[#241C15] mt-auto">
-            Отлично, погнали качать баллы! →
-          </button>
+          <div class="flex flex-col gap-1.5 mt-auto">
+            <button id="diagIntroBtn" type="button" onclick="openIntroBookingFromDiag()" class="comic-btn w-full py-2 text-xs font-black bg-[#225D49] text-[#FDF6E7]">
+              ⚡ Вводный разбор, 20 мин (бесплатно)
+            </button>
+            <button type="button" onclick="shareDiagResult()" class="w-full py-1.5 text-[11px] font-black text-[#241C15] bg-[#F4E6CC] border-2 border-[#241C15] rounded-xl">
+              Кинуть другу и сравнить балл
+            </button>
+            <button onclick="closeModal('modalDiagnostic')" class="comic-btn w-full py-2.5 text-xs font-black bg-[#F5A623] text-[#241C15]">
+              Отлично, погнали качать баллы! →
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -3094,6 +3120,14 @@
       diagBasePrimary: 0,
       diagStartScore: 0,
       diagLevel: "",
+      openedAt: "",
+      diagnosticDoneAt: "",
+      aiUsedAt: "",
+      day2Return: false,
+      introBooked: false,
+      pendingReferrerId: "",
+      referrerIdSent: false,
+      refCount: 0,
       walletRub: 0,
       alarmTime: "19:30",
       alarmEnabled: true,
@@ -3208,6 +3242,116 @@
       return entries.slice(0, limit);
     }
 
+    // Username Telegram-бота (без @) для реферальных ссылок ?startapp=ref_<userId>
+    const BOT_USERNAME = "CompanionEgeBot"; // TODO: замени на реальный username бота
+
+    let _tutorBookingType = "full";
+
+    function setTutorBookingType(type) {
+      _tutorBookingType = type === "intro20" ? "intro20" : "full";
+      const tabIntro = document.getElementById("tutorTabIntro");
+      const tabFull = document.getElementById("tutorTabFull");
+      const hint = document.getElementById("tutorTypeHint");
+      const btn = document.getElementById("btnBookTutor");
+      if (tabIntro && tabFull) {
+        if (_tutorBookingType === "intro20") {
+          tabIntro.className = "comic-btn py-2 px-2 text-[10.5px] font-black bg-[#225D49] text-[#FDF6E7]";
+          tabFull.className = "comic-btn py-2 px-2 text-[10.5px] font-black bg-[#F4E6CC] text-[#241C15]";
+        } else {
+          tabIntro.className = "comic-btn py-2 px-2 text-[10.5px] font-black bg-[#F4E6CC] text-[#241C15]";
+          tabFull.className = "comic-btn py-2 px-2 text-[10.5px] font-black bg-[#225D49] text-[#FDF6E7]";
+        }
+      }
+      if (hint) {
+        hint.classList.toggle("hidden", _tutorBookingType !== "intro20");
+        hint.textContent = state.introBooked
+          ? "Вводный разбор 20 мин уже использован — доступен полный разбор за 3 000 🪙."
+          : "Бесплатный вводный разбор 20 мин доступен 1 раз — разберём прогноз и слабые темы.";
+      }
+      if (btn) {
+        btn.textContent = _tutorBookingType === "intro20"
+          ? (state.introBooked ? "Вводный уже оформлен" : "Записаться на вводный (20 мин) →")
+          : "Отправить заявку и перейти в Telegram →";
+        btn.disabled = _tutorBookingType === "intro20" && Boolean(state.introBooked);
+        btn.style.opacity = btn.disabled ? "0.6" : "1";
+      }
+    }
+
+    function openIntroBookingFromDiag() {
+      closeModal("modalDiagnostic");
+      setTutorBookingType(state.introBooked ? "full" : "intro20");
+      openModal("modalTutor");
+    }
+
+    function getReferralLink() {
+      const ident = getClientUserIdentity();
+      return `https://t.me/${BOT_USERNAME}?startapp=ref_${encodeURIComponent(ident.userId)}`;
+    }
+
+    function copyReferralLink() {
+      const link = getReferralLink();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link)
+          .then(() => showToast("Ссылка скопирована! Вам обоим +5 проверок ИИ"))
+          .catch(() => prompt("Скопируй реферальную ссылку:", link));
+      } else {
+        prompt("Скопируй реферальную ссылку:", link);
+      }
+    }
+
+    function shareReferralLink(customText) {
+      const link = getReferralLink();
+      const text = customText || "Готовлюсь к экзамену в Компаньоне — заходи, нам обоим дадут +5 проверок ИИ!";
+      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`;
+      if (tg && tg.openTelegramLink) tg.openTelegramLink(shareUrl);
+      else window.open(shareUrl, "_blank");
+    }
+
+    function shareDiagResult() {
+      const txt = `Мой стартовый прогноз в Компаньоне — ${state.score || 0} б. (${state.exam}). Проверь свой балл — нам обоим +5 проверок ИИ!`;
+      shareReferralLink(txt);
+    }
+
+    function initFunnelAndReferral() {
+      let changed = false;
+      const nowIso = new Date().toISOString();
+      if (!state.openedAt) {
+        state.openedAt = nowIso;
+        changed = true;
+      } else if (!state.day2Return) {
+        const openedMs = Date.parse(state.openedAt);
+        if (openedMs && (Date.now() - openedMs >= 20 * 3600 * 1000)) {
+          state.day2Return = true;
+          changed = true;
+        }
+      }
+      if (!state.referrerIdSent && !state.pendingReferrerId) {
+        let startParam = "";
+        try {
+          if (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) {
+            startParam = String(tg.initDataUnsafe.start_param);
+          }
+        } catch (e) {}
+        if (!startParam) {
+          try {
+            const qs = new URLSearchParams(window.location.search);
+            startParam = qs.get("startapp") || qs.get("ref") || "";
+          } catch (e) {}
+        }
+        if (startParam && startParam.startsWith("ref_")) {
+          const rid = startParam.slice(4).trim();
+          const ident = getClientUserIdentity();
+          if (rid && rid !== ident.userId) {
+            state.pendingReferrerId = rid;
+            changed = true;
+          }
+        }
+      }
+      if (changed) {
+        try { localStorage.setItem("companion_v3", JSON.stringify(state)); } catch (e) {}
+      }
+    }
+
     function buildSyncPayload(extra = {}) {
       const ident = getClientUserIdentity();
       return {
@@ -3227,6 +3371,11 @@
         storyReadCount: Array.isArray(state.storyRead) ? state.storyRead.length : 0,
         shields: state.shields || 0,
         x2Left: state.x2Left || 0,
+        openedAt: state.openedAt || "",
+        diagnosticDoneAt: state.diagnosticDoneAt || "",
+        aiUsedAt: state.aiUsedAt || "",
+        day2Return: Boolean(state.day2Return),
+        referrerId: (!state.referrerIdSent && state.pendingReferrerId) ? state.pendingReferrerId : "",
         ownedThemes: state.ownedThemes || ["day"],
         ownedAcc: state.ownedAcc || [],
         weakKims: getWeakKimsList(6),
@@ -3253,12 +3402,39 @@
           })
             .then((r) => (r.ok ? r.json() : null))
             .then((data) => {
-              if (data && Number(data.deductCoins) > 0) {
-                const amt = Number(data.deductCoins);
-                state.walletRub = Math.max(0, (state.walletRub || 0) - amt);
-                try { localStorage.setItem("companion_v3", JSON.stringify(state)); } catch (e) {}
-                renderHUD();
-                showToast(`🎓 Списано ${amt} 🪙 за разбор 1-на-1!`);
+              if (data) {
+                let dirty = false;
+                if (Number(data.deductCoins) > 0) {
+                  const amt = Number(data.deductCoins);
+                  state.walletRub = Math.max(0, (state.walletRub || 0) - amt);
+                  dirty = true;
+                  showToast(`🎓 Списано ${amt} 🪙 за разбор 1-на-1!`);
+                }
+                if (Number(data.bonusAiQuestions) > 0) {
+                  const bonus = Number(data.bonusAiQuestions);
+                  getAiRemaining();
+                  state.aiUsage.extra = (state.aiUsage.extra || 0) + bonus;
+                  dirty = true;
+                  showToast(`🎁 +${bonus} проверок ИИ по реферальной ссылке!`);
+                }
+                if (data.referralApplied || data.referredBy) {
+                  state.referrerIdSent = true;
+                  state.pendingReferrerId = "";
+                  dirty = true;
+                }
+                if (typeof data.refCount === "number") {
+                  state.refCount = data.refCount;
+                  dirty = true;
+                }
+                if (data.introBooked) {
+                  state.introBooked = true;
+                  dirty = true;
+                }
+                if (dirty) {
+                  try { localStorage.setItem("companion_v3", JSON.stringify(state)); } catch (e) {}
+                  renderHUD();
+                  updateAiQuotaBadge();
+                }
               }
             })
             .catch(() => {});
@@ -5247,6 +5423,9 @@
           <button onclick="buyExtraAiQuestions(); document.getElementById('studySolutionBox').classList.add('hidden');" class="comic-btn px-3 py-1.5 text-[11px] font-black bg-[#F5A623] text-[#241C15]">
             ⚡ Купить +10 вопросов ИИ (25 🪙)
           </button>
+          <button type="button" onclick="shareReferralLink()" class="block mt-1.5 text-[10.5px] font-bold opacity-75 underline text-[#241C15]">
+            или поделись ссылкой — вам обоим +5 проверок
+          </button>
         `;
         solBox.classList.remove("hidden");
         return;
@@ -5588,6 +5767,7 @@ ${t.text}
       else if (startSec >= 34) lvl = "База есть (разгоняем Часть 1)";
 
       state.diagDone = true;
+      if (!state.diagnosticDoneAt) state.diagnosticDoneAt = new Date().toISOString();
       state.diagBasePrimary = basePrimary;
       state.diagStartScore = startSec;
       state.diagLevel = lvl;
@@ -5601,6 +5781,8 @@ ${t.text}
       document.getElementById("diagResultView").classList.remove("hidden");
       document.getElementById("diagFinalScore").textContent = `${state.score} б.`;
       document.getElementById("diagFinalLevel").textContent = lvl;
+      const introBtn = document.getElementById("diagIntroBtn");
+      if (introBtn) introBtn.classList.toggle("hidden", Boolean(state.introBooked));
       document.getElementById("diagBreakdownList").innerHTML = diagAnswersLog.map((d) => `
         <div class="comic-card-alt px-3 py-1.5 flex items-center justify-between text-xs font-black">
           <span class="truncate">№${d.kim} • ${d.topic}</span>
@@ -5760,6 +5942,7 @@ ${t.text}
     function consumeAiQuota() {
       getAiRemaining();
       state.aiUsage.used = (state.aiUsage.used || 0) + 1;
+      if (!state.aiUsedAt) state.aiUsedAt = new Date().toISOString();
       saveState();
       updateAiQuotaBadge();
     }
@@ -8417,6 +8600,12 @@ ${t.text}
       btn.textContent = "⚡ Открыть +10 вопросов ИИ (25 🪙)";
       btn.onclick = () => { btn.remove(); buyExtraAiQuestions(); };
       box.appendChild(btn);
+      const refLine = document.createElement("button");
+      refLine.type = "button";
+      refLine.className = "self-start text-[10.5px] font-bold opacity-75 underline mt-0.5 text-[#241C15]";
+      refLine.textContent = "или поделись ссылкой — вам обоим +5 проверок";
+      refLine.onclick = () => shareReferralLink();
+      box.appendChild(refLine);
       box.scrollTop = box.scrollHeight;
     }
 
@@ -8536,10 +8725,24 @@ ${t.text}
       SFX.correct();
       haptic("success");
 
+      const bType = _tutorBookingType === "intro20" ? "intro20" : "full";
+      if (bType === "intro20" && state.introBooked) {
+        SFX.wrong();
+        return showToast("Вводный разбор 20 мин уже использован — выбери полный разбор.");
+      }
+
+      const weakPreviewList = getTopWeakKims ? getTopWeakKims(5) : [];
+      const weakSummary = weakPreviewList.length
+        ? weakPreviewList.map((w) => `№${w.kim} (${w.pct}%)`).join(", ")
+        : "нет данных";
+      const diagSummary = `Прогноз: ${state.diagDone ? (state.score || 0) + " б." : "тест не пройден"}; Слабые КИМ: ${weakSummary}`;
+
       const payload = buildSyncPayload({
+        type: bType,
         bookingProblem: problem,
         bookingAt: new Date().toISOString(),
-        isFreeEligible: (state.walletRub || 0) >= 3000
+        diagSummary,
+        isFreeEligible: bType === "intro20" ? true : (state.walletRub || 0) >= 3000
       });
 
       // Отправляем заявку + проверенную статистику на сервер (Cloudflare Worker)
@@ -8552,14 +8755,29 @@ ${t.text}
             "X-Telegram-Init-Data": (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || ""
           },
           body: JSON.stringify(payload)
-        }).catch(() => {});
+        })
+          .then((r) => r.json().then((d) => ({ status: r.status, data: d })).catch(() => null))
+          .then((res) => {
+            if (res && res.status === 409) {
+              state.introBooked = true;
+              try { localStorage.setItem("companion_v3", JSON.stringify(state)); } catch (e) {}
+              showToast((res.data && res.data.error) || "Вводный разбор уже был оформлен.");
+            } else if (res && res.data && res.data.ok && bType === "intro20") {
+              state.introBooked = true;
+              try { localStorage.setItem("companion_v3", JSON.stringify(state)); } catch (e) {}
+            }
+          })
+          .catch(() => {});
       } catch (e) {}
 
       const weakTxt = payload.weakKims.length
         ? payload.weakKims.slice(0, 3).map((w) => `№${w.kim} (${w.pct}%)`).join(", ")
         : "нет данных";
+      const dmHeader = bType === "intro20"
+        ? "Привет! Хочу на бесплатный вводный разбор (20 мин) из Компаньона."
+        : "Привет! Хочу на разбор 1-на-1 из Компаньона.";
       const dmText =
-        `Привет! Хочу на разбор 1-на-1 из Компаньона.
+        `${dmHeader}
 ` +
         `📌 Проблема: ${problem}
 ` +
@@ -8582,6 +8800,7 @@ ${t.text}
       if (el) el.classList.add("open");
       if (id === "modalProfile") updateProfileButtons();
       if (id === "modalTutor") {
+        setTutorBookingType(_tutorBookingType);
         const pct = Math.min(100, Math.round((state.walletRub / 3000) * 100));
         const txt = document.getElementById("tutorProgressText");
         const bar = document.getElementById("tutorProgressBar");
@@ -8962,6 +9181,7 @@ ${t.text}
         if (c) dbHistory.push(c.toDataURL());
       });
       setTimeout(() => probeAssets(), 300);
+      initFunnelAndReferral();
       setTimeout(() => scheduleUserSync(true), 2200);
     });
   </script>
