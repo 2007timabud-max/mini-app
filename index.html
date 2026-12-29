@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>КОМПАНЬОН — ОГЭ/ЕГЭ</title>
+  <link rel="preload" as="image" href="./room_idle.jpg" fetchpriority="high" />
 
   <!-- Telegram WebApp SDK -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -1926,6 +1927,16 @@
       0% { opacity: 0; transform: translateX(-14px); }
       100% { opacity: 1; transform: translateX(0); }
     }
+
+    /* Векторная монетка вместо эмодзи 🪙 (работает на Windows, Android и iOS) */
+    .coin-ico {
+      display: inline-block;
+      width: 1.05em;
+      height: 1.05em;
+      vertical-align: -0.16em;
+      margin-left: 0.06em;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%23F5A623' stroke='%23241C15' stroke-width='2.2'/%3E%3Ccircle cx='12' cy='12' r='6.5' fill='%23FFE07D' stroke='%23D97706' stroke-width='1.2'/%3E%3Ctext x='12' y='15.8' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='10.5' fill='%23241C15'%3E%E2%98%85%3C/text%3E%3C/svg%3E") no-repeat center / contain;
+    }
   </style>
 </head>
 <body>
@@ -1971,8 +1982,8 @@
           </div>
         </div>
 
-        <img id="roomImage" src="./room_idle.jpg" class="room-media" alt="Комната Компаньона" />
-        <video id="roomIdleVideo" class="room-media opacity-0 transition-opacity duration-500" autoplay muted loop playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="auto" poster="./room_idle.jpg"></video>
+        <img id="roomImage" src="./room_idle.jpg" class="room-media" fetchpriority="high" decoding="async" alt="Комната Компаньона" />
+        <video id="roomIdleVideo" class="room-media opacity-0 transition-opacity duration-500" autoplay muted loop playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="metadata" poster="./room_idle.jpg"></video>
 
         <!-- Живой свет из окна и мерцание гирлянды -->
         <div class="sun-beam"></div>
@@ -2044,20 +2055,11 @@
         <span id="roomStoryPillText">Глава 1: Читать!</span>
       </button>
 
-      <!-- БЕЙДЖ РАНГА УЧЕНИКА В КОМНАТЕ -->
-      <button id="roomRankPill" onclick="switchView('roadmap')" class="comic-btn absolute right-3 top-11 z-20 flex items-center gap-1 px-2.5 py-1.5 bg-[#FDF6E7] text-[#241C15] text-[11px] font-black">
-        <span id="roomRankIcon">🌱</span>
-        <span id="roomRankText">Новичок</span>
-      </button>
-
       <!-- КНОПКА ПОСЫЛКИ УДАЧИ ОТ ЛИСА -->
-      <button id="roomLootPill" onclick="openLootBoxModal()" class="comic-btn absolute right-3 top-[86px] z-20 flex items-center gap-1 px-2.5 py-1.5 bg-[#DF4B3B] text-[#FDF6E7] text-[11px] font-black">
+      <button id="roomLootPill" onclick="openLootBoxModal()" class="comic-btn absolute right-3 top-11 z-20 flex items-center gap-1 px-2.5 py-1.5 bg-[#DF4B3B] text-[#FDF6E7] text-[11px] font-black">
         <span>🎁</span>
         <span id="roomLootText">Посылка!</span>
       </button>
-
-      <!-- СЛУЧАЙНАЯ МОНЕТКА-ПАСХАЛКА В КОМНАТЕ -->
-      <button id="roomEasterEgg" onclick="collectEasterEgg()" class="hidden easter-coin" style="left: 42%; top: 62%;">✨ +3 🪙</button>
 
       <!-- ОБЛАЧКО РЕПЛИКИ ПЕРСОНАЖА -->
       <div id="roomBubble" class="speech-bubble" style="left: 12px; top: 86px;"></div>
@@ -3242,7 +3244,7 @@
     }
 
     // Username Telegram-бота (без @) для реферальных ссылок ?startapp=ref_<userId>
-    const BOT_USERNAME = "trivinyonbot"; // TODO: замени на реальный username бота
+    const BOT_USERNAME = "CompanionEgeBot"; // TODO: замени на реальный username бота
 
     let _tutorBookingType = "full";
 
@@ -3608,10 +3610,12 @@
       const foundMp4 = [];
       const poolHost = document.getElementById("videoPreloadPool");
       const pref = getAssetPrefix();
-      const keys = Object.keys(TRANS_MEDIA);
+      // Грузим по очереди в фоне, чтобы не забивать мобильный интернет при старте
+      const keys = ["notebook", "wallet_rich", "watch", "wallet_empty", "bruh"];
 
-      await Promise.all(keys.map(async (key) => {
+      for (const key of keys) {
         const cfg = TRANS_MEDIA[key];
+        if (!cfg) continue;
         const candidates = [pref + cfg.mp4];
         if (pref) candidates.push(cfg.mp4);
         if (cfg.altMp4) {
@@ -3627,19 +3631,15 @@
             break;
           }
         }
-
-        const kfName = pref + cfg.kf;
-        try {
-          const imgRes = await fetchWithTimeout("./" + kfName, { method: "HEAD" }, 2000);
-          if (imgRes.ok) keyframeAvail[poolKey] = "./" + kfName;
-        } catch (e) {}
-      }));
+        // Небольшая пауза между файлами, чтобы не тормозить UI и room_idle.mp4
+        await new Promise((r) => setTimeout(r, 450));
+      }
 
       const statusEl = document.getElementById("videoProbeStatus");
       if (statusEl) {
         statusEl.textContent = foundMp4.length
           ? `Вшито видео (${foundMp4.length}): ${foundMp4.join(", ")}`
-          : "Видео-переходы не найдены — активен 3D-зум комнаты. Залей trans_notebook.mp4 и trans_wallet_rich.mp4 в корень репозитория.";
+          : "Видео-переходы не найдены — активен 3D-зум комнаты.";
       }
     }
 
@@ -3669,28 +3669,13 @@
       if (cfg.sfx && SFX[cfg.sfx]) SFX[cfg.sfx]();
 
       const pref = getAssetPrefix();
-      let vid = videoPool[pref + key] || videoPool[key] || null;
-      if (!vid && cfg.mp4) {
-        // Если пользователь тапнул раньше, чем завершился probeAssets — создаём видео на лету
-        const directVid = document.createElement("video");
-        directVid.src = "./" + (pref ? pref + cfg.mp4 : cfg.mp4);
-        directVid.muted = true;
-        directVid.defaultMuted = true;
-        directVid.playsInline = true;
-        directVid.setAttribute("muted", "");
-        directVid.setAttribute("playsinline", "");
-        directVid.setAttribute("webkit-playsinline", "");
-        directVid.preload = "auto";
-        directVid.className = "trans-video-el";
-        directVid.onerror = () => {
-          if (pref && directVid.src.includes(pref + cfg.mp4)) {
-            directVid.src = "./" + cfg.mp4;
-            directVid.play().catch(endTransition);
-          } else {
-            endTransition();
-          }
-        };
-        vid = directVid;
+      const poolVid = videoPool[pref + key] || videoPool[key] || null;
+      // Показываем видео-переход ТОЛЬКО если оно уже реально прогружено в буфер (readyState >= 3),
+      // иначе мгновенно делаем плавный 3D-зум комнаты без зависаний и чёрного экрана!
+      const vid = (poolVid && poolVid.readyState >= 3) ? poolVid : null;
+      if (!poolVid && cfg.mp4) {
+        const poolHost = document.getElementById("videoPreloadPool");
+        if (poolHost) preloadVideoBlob(pref + key, (pref ? pref + cfg.mp4 : cfg.mp4), poolHost);
       }
       const kfSrc = keyframeAvail[pref + key] || keyframeAvail[key] || null;
 
@@ -3822,36 +3807,29 @@
     async function loadTasksDatabase() {
       const merged = [];
       const sources = [];
-      try {
-        const res26 = await fetch("./tasks.json?v=" + Date.now());
-        if (res26.ok) {
-          const d26 = await res26.json();
-          if (d26 && Array.isArray(d26.tasks) && d26.tasks.length > 0) {
-            d26.tasks.forEach((t) => merged.push({ year: 2026, ...t }));
-            sources.push("2026");
-          }
-        }
-      } catch (e) {}
-      try {
-        const res27 = await fetch("./tasks_2027.json?v=" + Date.now());
-        if (res27.ok) {
-          const d27 = await res27.json();
-          if (d27 && Array.isArray(d27.tasks) && d27.tasks.length > 0) {
-            d27.tasks.forEach((t) => merged.push({ year: 2027, ...t }));
-            sources.push("ЕГЭ 2027");
-          }
-        }
-      } catch (e) {}
-      try {
-        const resOge27 = await fetch("./tasks_oge_2027.json?v=" + Date.now());
-        if (resOge27.ok) {
-          const do27 = await resOge27.json();
-          if (do27 && Array.isArray(do27.tasks) && do27.tasks.length > 0) {
-            do27.tasks.forEach((t) => merged.push({ year: 2027, ...t }));
-            sources.push("ОГЭ 2027");
-          }
-        }
-      } catch (e) {}
+      const fetchJson = async (url) => {
+        try {
+          const r = await fetch(url);
+          return r.ok ? await r.json() : null;
+        } catch (e) { return null; }
+      };
+      const [d26, d27, do27] = await Promise.all([
+        fetchJson("./tasks.json?v=3.2"),
+        fetchJson("./tasks_2027.json?v=2027.5"),
+        fetchJson("./tasks_oge_2027.json?v=oge2027.2")
+      ]);
+      if (d26 && Array.isArray(d26.tasks) && d26.tasks.length > 0) {
+        d26.tasks.forEach((t) => merged.push({ year: 2026, ...t }));
+        sources.push("2026");
+      }
+      if (d27 && Array.isArray(d27.tasks) && d27.tasks.length > 0) {
+        d27.tasks.forEach((t) => merged.push({ year: 2027, ...t }));
+        sources.push("ЕГЭ 2027");
+      }
+      if (do27 && Array.isArray(do27.tasks) && do27.tasks.length > 0) {
+        do27.tasks.forEach((t) => merged.push({ year: 2027, ...t }));
+        sources.push("ОГЭ 2027");
+      }
 
       if (merged.length > 0) {
         allTasks = merged;
@@ -6317,11 +6295,11 @@ ${t.text}
       const cnt = getAvailableLootCount();
       if (cnt > 0) {
         txt.textContent = cnt > 1 ? `Посылка (${cnt})` : "Посылка!";
-        btn.className = "comic-btn absolute right-3 top-[86px] z-20 flex items-center gap-1 px-2.5 py-1.5 bg-[#DF4B3B] text-[#FDF6E7] text-[11px] font-black";
+        btn.className = "comic-btn absolute right-3 top-11 z-20 flex items-center gap-1 px-2.5 py-1.5 bg-[#DF4B3B] text-[#FDF6E7] text-[11px] font-black";
       } else {
         const nextNeed = 10 - (state.solvedIds.length % 10);
         txt.textContent = `🎁 ещё ${nextNeed} зад.`;
-        btn.className = "comic-btn absolute right-3 top-[86px] z-20 flex items-center gap-1 px-2.5 py-1.5 bg-[#1C2B3E] text-[#FDF6E7] text-[10px] font-black opacity-85";
+        btn.className = "comic-btn absolute right-3 top-11 z-20 flex items-center gap-1 px-2.5 py-1.5 bg-[#1C2B3E] text-[#FDF6E7] text-[10px] font-black opacity-85";
       }
     }
 
@@ -7027,7 +7005,7 @@ ${t.text}
 
     async function loadStoryDatabase() {
       try {
-        const res = await fetch("./story.json?v=" + Date.now());
+        const res = await fetch("./story.json?v=6");
         if (res.ok) {
           const data = await res.json();
           if (data && Array.isArray(data.seasons) && data.seasons.length > 0) {
@@ -8716,7 +8694,7 @@ ${t.text}
       SFX.penClick();
     }
 
-    async function bookTutor() {
+    async async function bookTutor() {
       const inp = document.getElementById("tutorProblemInput");
       const problem = inp ? inp.value.trim() : "";
       if (problem.length < 5) {
@@ -8731,16 +8709,16 @@ ${t.text}
         return showToast("Напиши коротко, какую проблему хочешь разобрать!");
       }
 
-      SFX.correct();
-      haptic("success");
-
       const bType = _tutorBookingType === "intro20" ? "intro20" : "full";
       if (bType === "intro20" && state.introBooked) {
         SFX.wrong();
         return showToast("Вводный разбор 20 мин уже использован — выбери полный разбор.");
       }
 
-      const weakPreviewList = getTopWeakKims ? getTopWeakKims(5) : [];
+      SFX.correct();
+      haptic("success");
+
+      const weakPreviewList = typeof getWeakKimsList === "function" ? getWeakKimsList(5) : [];
       const weakSummary = weakPreviewList.length
         ? weakPreviewList.map((w) => `№${w.kim} (${w.pct}%)`).join(", ")
         : "нет данных";
@@ -8754,30 +8732,36 @@ ${t.text}
         isFreeEligible: bType === "intro20" ? true : (state.walletRub || 0) >= 3000
       });
 
-      // Отправляем заявку + проверенную статистику на сервер (Cloudflare Worker)
+      const btn = document.getElementById("btnBookTutor");
+      const prevBtnText = btn ? btn.textContent : "";
+      if (btn) { btn.disabled = true; btn.textContent = "Отправляем заявку..."; }
+
+      // Ждём ответа сервера (до 4 сек) с keepalive, чтобы заявка 100% дошла до панели
       try {
         const base = AI_PROXY_URL.replace(/\/+$/, "");
-        fetch(base + "/api/book", {
+        const r = await fetchWithTimeout(base + "/api/book", {
           method: "POST",
+          keepalive: true,
           headers: {
             "Content-Type": "application/json",
             "X-Telegram-Init-Data": (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || ""
           },
           body: JSON.stringify(payload)
-        })
-          .then((r) => r.json().then((d) => ({ status: r.status, data: d })).catch(() => null))
-          .then((res) => {
-            if (res && res.status === 409) {
-              state.introBooked = true;
-              try { localStorage.setItem("companion_v3", JSON.stringify(state)); } catch (e) {}
-              showToast((res.data && res.data.error) || "Вводный разбор уже был оформлен.");
-            } else if (res && res.data && res.data.ok && bType === "intro20") {
-              state.introBooked = true;
-              try { localStorage.setItem("companion_v3", JSON.stringify(state)); } catch (e) {}
-            }
-          })
-          .catch(() => {});
+        }, 4000);
+        const data = await r.json().catch(() => null);
+        if (r.status === 409) {
+          state.introBooked = true;
+          try { localStorage.setItem("companion_v3", JSON.stringify(state)); } catch (e) {}
+          if (btn) { btn.disabled = false; btn.textContent = prevBtnText; }
+          return showToast((data && data.error) || "Вводный разбор уже был оформлен.");
+        }
+        if (data && data.ok && bType === "intro20") {
+          state.introBooked = true;
+          try { localStorage.setItem("companion_v3", JSON.stringify(state)); } catch (e) {}
+        }
       } catch (e) {}
+
+      if (btn) { btn.disabled = false; btn.textContent = prevBtnText; }
 
       const weakTxt = payload.weakKims.length
         ? payload.weakKims.slice(0, 3).map((w) => `№${w.kim} (${w.pct}%)`).join(", ")
@@ -9177,7 +9161,7 @@ ${t.text}
       initMobileViewportAdaptation();
       initRoomFallback();
       initRoomLivingScene();
-      initRoomEasterEggs();
+      
       applyRoomCosmetics();
       initP01CatSprite();
       updateSoundIcons();
@@ -9189,10 +9173,50 @@ ${t.text}
         const c = document.getElementById("drawBoardCanvas");
         if (c) dbHistory.push(c.toDataURL());
       });
-      setTimeout(() => probeAssets(), 300);
+      setTimeout(() => probeAssets(), 2500);
       initFunnelAndReferral();
       setTimeout(() => scheduleUserSync(true), 2200);
     });
+
+    // Автозамена эмодзи 🪙 на векторную SVG-монетку (чтобы не было квадратиков на Windows/Android)
+    (function initSvgCoinReplacer() {
+      const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "INPUT", "TEXTAREA", "OPTION"]);
+      function processTextNode(node) {
+        if (!node || node.nodeType !== 3 || !node.nodeValue || node.nodeValue.indexOf("🪙") === -1) return;
+        const parent = node.parentNode;
+        if (!parent || SKIP_TAGS.has(parent.nodeName)) return;
+        const parts = node.nodeValue.split("🪙");
+        const frag = document.createDocumentFragment();
+        parts.forEach((txt, idx) => {
+          if (txt) frag.appendChild(document.createTextNode(txt));
+          if (idx < parts.length - 1) {
+            const sp = document.createElement("span");
+            sp.className = "coin-ico";
+            sp.setAttribute("aria-label", "монет");
+            frag.appendChild(sp);
+          }
+        });
+        parent.replaceChild(frag, node);
+      }
+      function walk(root) {
+        if (!root) return;
+        if (root.nodeType === 3) { processTextNode(root); return; }
+        if (root.nodeType !== 1 || SKIP_TAGS.has(root.nodeName)) return;
+        const children = Array.from(root.childNodes);
+        for (const ch of children) walk(ch);
+      }
+      const target = document.getElementById("appFrame") || document.body;
+      walk(target);
+      const obs = new MutationObserver((mutations) => {
+        for (const m of mutations) {
+          if (m.type === "characterData") processTextNode(m.target);
+          else if (m.addedNodes && m.addedNodes.length) {
+            m.addedNodes.forEach((n) => walk(n));
+          }
+        }
+      });
+      obs.observe(target, { subtree: true, childList: true, characterData: true });
+    })();
   </script>
 </body>
 </html>
