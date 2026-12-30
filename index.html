@@ -1529,7 +1529,8 @@
 
     /* Темы уюта для комнаты */
     .room-stage.theme-night #roomImage,
-    .room-stage.theme-night #roomIdleVideo {
+    .room-stage.theme-night #roomIdleVideo,
+    .room-stage.theme-night #roomIntroVideo {
       filter: brightness(0.62) contrast(1.12) saturate(1.15) hue-rotate(-10deg);
     }
     .room-stage.theme-night .fairy-light {
@@ -1538,11 +1539,13 @@
       box-shadow: 0 0 18px rgba(245, 166, 35, 0.95);
     }
     .room-stage.theme-rain #roomImage,
-    .room-stage.theme-rain #roomIdleVideo {
+    .room-stage.theme-rain #roomIdleVideo,
+    .room-stage.theme-rain #roomIntroVideo {
       filter: brightness(0.76) saturate(0.75) hue-rotate(12deg);
     }
     .room-stage.theme-neon #roomImage,
-    .room-stage.theme-neon #roomIdleVideo {
+    .room-stage.theme-neon #roomIdleVideo,
+    .room-stage.theme-neon #roomIntroVideo {
       filter: brightness(0.75) contrast(1.18) saturate(1.45) hue-rotate(-26deg);
     }
     .room-stage.theme-neon .fairy-light {
@@ -1983,6 +1986,7 @@
 
         <img id="roomImage" src="./room_idle.jpg" class="room-media" fetchpriority="high" decoding="async" alt="Комната Компаньона" />
         <video id="roomIdleVideo" class="room-media opacity-0 transition-opacity duration-500" autoplay muted loop playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="metadata" poster="./room_idle.jpg"></video>
+        <video id="roomIntroVideo" class="room-media opacity-0 transition-opacity duration-300" muted playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="auto" poster="./room_empty.jpg"></video>
 
         <!-- Живой свет из окна и мерцание гирлянды -->
         <div class="sun-beam"></div>
@@ -2238,7 +2242,7 @@
           <select id="selCoverYear" onchange="setCoverYear(this.value === 'all' ? 'all' : Number(this.value))" class="comic-select flex-1">
             <option value="all">Все годы</option>
             <option value="2026">📘 2026</option>
-            <option value="2027">🔥 2027 ФИПИ</option>
+            <option value="2027" selected>🔥 2027 ФИПИ</option>
           </select>
           <select id="selCoverTrack" onchange="setProfileTrack(this.value)" class="comic-select flex-1">
             <option value="gentleman">🎯 до 80 б.</option>
@@ -4432,7 +4436,7 @@
 
     // ==================== 6. ФОРЗАЦ ТЕТРАДИ И ЗАПУСК СЕССИИ ====================
     let coverScope = "profile";
-    let coverYear = "all";
+    let coverYear = 2027;
     let coverMode = "probnik";
     let selectedVariant = "random";
     let selectedKims = new Set();
@@ -8611,7 +8615,14 @@ ${t.text}
       div.className = role === "user"
         ? "self-end max-w-[85%] bg-[#225D49] text-[#FDF6E7] px-3 py-2 rounded-2xl text-xs font-bold border-2 border-[#241C15] whitespace-pre-line"
         : "self-start max-w-[88%] bg-[#FDF6E7] text-[#241C15] px-3 py-2 rounded-2xl text-xs font-bold border-2 border-[#241C15] whitespace-pre-line";
-      div.textContent = text;
+      if (role === "bot") {
+        const safe = escapeHtml(String(text || ""))
+          .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-black text-[#1C2B3E]">$1</strong>')
+          .replace(/(^|\s)\*([^*\n]+)\*(?=\s|[.,!?;:]|$)/g, '$1<em>$2</em>');
+        div.innerHTML = safe;
+      } else {
+        div.textContent = text;
+      }
       box.appendChild(div);
       box.scrollTop = box.scrollHeight;
       return div;
@@ -8821,8 +8832,18 @@ ${t.text}
       if (el) el.classList.remove("open");
     }
 
+    let _backdropDownId = null;
+    document.addEventListener("pointerdown", (e) => {
+      _backdropDownId = (e.target && e.target.classList && e.target.classList.contains("modal-backdrop"))
+        ? e.target.id
+        : null;
+    }, true);
+
     function closeOnBackdrop(e, id) {
-      if (e.target.id === id) closeModal(id);
+      if (e.target.id === id && _backdropDownId === id) {
+        _backdropDownId = null;
+        closeModal(id);
+      }
     }
 
     function showToast(msg) {
@@ -9075,48 +9096,53 @@ ${t.text}
       };
     }
 
-    // Оживление главного экрана: автоподхват бесшовного room_idle.mp4 + микро-параллакс
+    // Оживление главного экрана: бесшовная связка room_intro.mp4 -> room_idle.mp4 + микро-параллакс
     function initRoomLivingScene() {
       const vid = document.getElementById("roomIdleVideo");
-      if (vid) {
-        vid.muted = true;
-        vid.defaultMuted = true;
-        vid.playsInline = true;
-        vid.loop = true;
-        vid.autoplay = true;
-        vid.setAttribute("muted", "");
-        vid.setAttribute("playsinline", "");
-        vid.setAttribute("webkit-playsinline", "");
+      const introVid = document.getElementById("roomIntroVideo");
 
-        let unlocked = false;
-        const showAndPlay = () => {
+      const setupSafeVideo = (el, loopFlag) => {
+        el.muted = true;
+        el.defaultMuted = true;
+        el.playsInline = true;
+        el.loop = loopFlag;
+        el.autoplay = true;
+        el.setAttribute("muted", "");
+        el.setAttribute("playsinline", "");
+        el.setAttribute("webkit-playsinline", "");
+      };
+
+      // 1. Запускаем фоновый луп (room_idle.mp4) сразу под интро, чтобы стык был без чёрного кадра
+      if (vid) {
+        setupSafeVideo(vid, true);
+        let idleUnlocked = false;
+        const playIdle = () => {
           const p = vid.play();
           if (p && typeof p.then === "function") {
             p.then(() => {
-              unlocked = true;
+              idleUnlocked = true;
               vid.classList.remove("opacity-0");
             }).catch(() => {
-              // На iOS (особенно в режиме энергосбережения) видео стартует после первого касания
-              const unlockOnTap = () => {
-                if (unlocked) return;
+              const unlockIdle = () => {
+                if (idleUnlocked) return;
                 vid.muted = true;
                 vid.play().then(() => {
-                  unlocked = true;
+                  idleUnlocked = true;
                   vid.classList.remove("opacity-0");
                 }).catch(() => {});
               };
-              document.addEventListener("touchstart", unlockOnTap, { once: true, passive: true });
-              document.addEventListener("pointerdown", unlockOnTap, { once: true, passive: true });
+              document.addEventListener("touchstart", unlockIdle, { once: true, passive: true });
+              document.addEventListener("pointerdown", unlockIdle, { once: true, passive: true });
             });
           } else {
             vid.classList.remove("opacity-0");
           }
         };
 
-        vid.addEventListener("loadeddata", showAndPlay, { once: true });
-        vid.addEventListener("canplay", showAndPlay, { once: true });
+        vid.addEventListener("loadeddata", playIdle, { once: true });
+        vid.addEventListener("canplay", playIdle, { once: true });
         vid.addEventListener("playing", () => {
-          unlocked = true;
+          idleUnlocked = true;
           vid.classList.remove("opacity-0");
         });
         vid.addEventListener("error", () => {
@@ -9124,9 +9150,75 @@ ${t.text}
         });
 
         // Прямая ссылка вместо Blob — обязательное требование iOS WKWebView для MP4
-        vid.src = "./room_idle.mp4?v=2";
+        vid.src = "./room_idle.mp4?v=3";
         vid.load();
-        showAndPlay();
+        playIdle();
+      }
+
+      // 2. Одноразовое интро (room_intro.mp4) поверх лупа при входе в сессию
+      let introPlayed = false;
+      try { introPlayed = sessionStorage.getItem("companion_intro_played") === "1"; } catch (e) {}
+
+      if (introVid && !introPlayed) {
+        setupSafeVideo(introVid, false);
+        let introDone = false;
+        let introUnlocked = false;
+
+        const finishIntro = () => {
+          if (introDone) return;
+          introDone = true;
+          try { sessionStorage.setItem("companion_intro_played", "1"); } catch (e) {}
+          introVid.classList.add("opacity-0");
+          setTimeout(() => {
+            try {
+              introVid.pause();
+              introVid.removeAttribute("src");
+              introVid.load();
+            } catch (e) {}
+            introVid.style.display = "none";
+          }, 340);
+        };
+
+        const playIntro = () => {
+          if (introDone) return;
+          const p = introVid.play();
+          if (p && typeof p.then === "function") {
+            p.then(() => {
+              introUnlocked = true;
+              introVid.classList.remove("opacity-0");
+            }).catch(() => {
+              const unlockIntro = () => {
+                if (introUnlocked || introDone) return;
+                introVid.muted = true;
+                introVid.play().then(() => {
+                  introUnlocked = true;
+                  introVid.classList.remove("opacity-0");
+                }).catch(finishIntro);
+              };
+              document.addEventListener("touchstart", unlockIntro, { once: true, passive: true });
+              document.addEventListener("pointerdown", unlockIntro, { once: true, passive: true });
+            });
+          } else {
+            introVid.classList.remove("opacity-0");
+          }
+        };
+
+        introVid.addEventListener("loadeddata", playIntro, { once: true });
+        introVid.addEventListener("canplay", playIntro, { once: true });
+        introVid.addEventListener("playing", () => {
+          if (!introDone) {
+            introUnlocked = true;
+            introVid.classList.remove("opacity-0");
+          }
+        });
+        introVid.addEventListener("ended", finishIntro, { once: true });
+        introVid.addEventListener("error", finishIntro, { once: true });
+
+        introVid.src = "./room_intro.mp4?v=1";
+        introVid.load();
+        playIntro();
+      } else if (introVid) {
+        introVid.style.display = "none";
       }
 
       const stage = document.getElementById("screenRoom");
