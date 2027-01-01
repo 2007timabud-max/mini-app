@@ -2246,7 +2246,7 @@
       display: none;
     }
 
-    /* ==================== FULL-SHEET «ВЕСЬ ЛИСТ» (РЕШУ ЕГЭ STYLE) ==================== */
+    /* ==================== FULL-SHEET «ВЕСЬ ЛИСТ» ==================== */
     .sheet-screen {
       flex: 1;
       display: flex;
@@ -2535,6 +2535,120 @@
       }
     }
 
+
+    /* ==================== ДОК-ПАНЕЛЬ ДИАЛОГА В КОМНАТЕ НА ПК ==================== */
+    .room-canvas-wrap {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .desk-dialogue-dock {
+      display: none;
+    }
+
+    @media (min-width: 900px) {
+      .room-stage-col {
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* На ПК скрываем накладывающиеся на лица пузыри — диалог идёт в нижнем доке */
+      #roomBanterStack,
+      #roomBubble {
+        display: none !important;
+      }
+
+      .desk-dialogue-dock {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 6px;
+        min-height: 82px;
+        max-height: 138px;
+        overflow-y: auto;
+        padding: 9px 12px;
+        background: #FDF6E7;
+        border-top: 2.5px solid var(--ink);
+        flex-shrink: 0;
+      }
+
+      body.dark-ui .desk-dialogue-dock {
+        background: #162030;
+        border-top-color: #2D3F59;
+        color: #F1F5F9;
+      }
+
+      .desk-dock-line {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        font-size: 12px;
+        font-weight: 800;
+        line-height: 1.32;
+        animation: fadeIn 0.2s ease;
+      }
+
+      .desk-dock-line .speech-tag {
+        margin-bottom: 0;
+        margin-top: 1px;
+        flex-shrink: 0;
+      }
+    }
+
+    /* Чуть компактнее пузыри на мобилке, чтобы меньше закрывали арт */
+    @media (max-width: 899px) {
+      .room-banter-stack {
+        top: 78px;
+        gap: 5px;
+      }
+      .room-banter-stack .speech-bubble {
+        max-width: 74%;
+        padding: 5px 9px;
+        font-size: 11px;
+        line-height: 1.24;
+      }
+    }
+
+    /* Справочник формул: чипы категорий и поиск */
+    .formula-cat-pill {
+      padding: 4px 9px;
+      border-radius: 9px;
+      border: 1.5px solid var(--ink);
+      background: #FDF6E7;
+      color: #241C15;
+      font-size: 10.5px;
+      font-weight: 900;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease;
+    }
+    .formula-cat-pill.active {
+      background: #F5A623;
+      color: #121A26;
+    }
+    body.dark-ui .formula-cat-pill {
+      background: #1E2B40;
+      color: #E2E8F0;
+      border-color: #3A5070;
+    }
+    body.dark-ui .formula-cat-pill.active {
+      background: #F5A623;
+      color: #121A26;
+      border-color: #0A0F18;
+    }
+    .formula-card-expr {
+      font-family: 'Rubik', 'Nunito', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.45;
+      white-space: pre-line;
+    }
+
     /* Векторная монетка вместо эмодзи 🪙 (работает на Windows, Android и iOS) */
     .coin-ico {
       display: inline-block;
@@ -2595,6 +2709,7 @@
     <!-- ==================== ЭКРАН 1: КОМНАТА ==================== -->
     <main id="screenRoom" class="room-stage">
       <div class="room-stage-col">
+      <div class="room-canvas-wrap">
       <div id="roomCamera" class="room-camera">
         <div id="roomFallbackBg" class="room-media flex items-center justify-center bg-gradient-to-b from-[#F4DFC0] via-[#E8C89E] to-[#C88E5B]">
           <div class="text-center px-6 opacity-75">
@@ -2705,7 +2820,7 @@
           <div class="nb-3d-page"></div>
           <div class="nb-3d-cover">
             <div class="nb-3d-label">
-              <p class="text-[10px] font-black uppercase tracking-wider text-[#225D49]">ЕГЭ / ОГЭ 2027 ФИПИ</p>
+              <p class="text-[10px] font-black uppercase tracking-wider text-[#225D49]">ЕГЭ / ОГЭ • ФОРМАТ 2027</p>
               <p class="comic-title text-lg font-black">ТЕТРАДЬ</p>
             </div>
           </div>
@@ -2716,6 +2831,15 @@
       <div id="videoPreloadPool" class="hidden" aria-hidden="true"></div>
       </div>
 
+      <!-- ДОК-ПАНЕЛЬ ДИАЛОГА НА ПК (ПОД КАРТИНКОЙ — НИКОГДА НЕ ЗАКРЫВАЕТ ГЕРОЕВ) -->
+      <div id="deskRoomDialogueDock" class="desk-dialogue-dock no-scrollbar">
+        <p id="deskDialogueIdle" class="text-xs font-bold opacity-70 text-center">
+          💬 Кликни по Коту или Лису, чтобы поболтать — реплики появятся здесь
+        </p>
+        <div id="deskDialogueLines" class="hidden flex flex-col gap-1.5"></div>
+      </div>
+      </div>
+
       <!-- ПРАВАЯ ПАНЕЛЬ НА ПК: «ПУЛЬС ПОДГОТОВКИ» -->
       <aside id="desktopHubPanel" class="hidden">
         <!-- Черновик незавершённого варианта -->
@@ -2723,7 +2847,7 @@
           <div class="flex items-center justify-between gap-2">
             <div class="min-w-0">
               <p class="text-[10px] font-black uppercase tracking-wider text-[#DF4B3B]">⏳ Незавершённый вариант</p>
-              <p id="deskDraftTitle" class="text-sm font-black truncate">Вариант 1 (2027 ФИПИ)</p>
+              <p id="deskDraftTitle" class="text-sm font-black truncate">Тренировочный вариант 1 (2027)</p>
               <p id="deskDraftMeta" class="text-[11px] font-bold opacity-80">Заполнено 4 из 12 • автосохранение</p>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
@@ -2754,11 +2878,11 @@
           </div>
         </div>
 
-        <!-- Главные режимы (как Решу ЕГЭ, но современно) -->
+        <!-- Главные режимы -->
         <div class="comic-card p-4">
           <div class="flex items-center justify-between mb-2.5">
             <h3 class="text-sm font-black uppercase tracking-wider">🚀 Быстрый старт</h3>
-            <span id="deskDbBadge" class="text-[10px] font-black opacity-70">ФИПИ 2027 + 2026</span>
+            <span id="deskDbBadge" class="text-[10px] font-black opacity-70">Формат 2027 + 2026</span>
           </div>
           <div class="grid grid-cols-2 gap-2.5">
             <button onclick="openDesktopPicker('probnik')" class="comic-btn p-3 text-left bg-[#225D49] text-[#FDF6E7]">
@@ -2771,7 +2895,7 @@
             </button>
             <button id="deskMistakesBtn" onclick="startMistakesOrPicker()" class="comic-btn p-3 text-left bg-[#FDF6E7]">
               <p class="text-sm font-black leading-tight">🩹 Мои ошибки <span id="deskMistakesBadge" class="text-[#DF4B3B]">(0)</span></p>
-              <p class="text-[11px] font-bold opacity-75 mt-1">Закрой промахи за x2 монеты</p>
+              <p class="text-[11px] font-bold opacity-75 mt-1">Исправь промахи и верни баллы КИМ</p>
             </button>
             <button onclick="openDesktopPicker('games')" class="comic-btn p-3 text-left bg-[#1C2B3E] text-[#FDF6E7]">
               <p class="text-sm font-black leading-tight">⚡ Блиц и Дуэль</p>
@@ -2783,7 +2907,7 @@
         <!-- Быстрый выбор свежих вариантов 2027 -->
         <div class="comic-card p-4">
           <div class="flex items-center justify-between mb-2">
-            <h3 class="text-sm font-black">🔥 Свежие варианты 2027 (ФИПИ)</h3>
+            <h3 class="text-sm font-black">🔥 Авторские варианты • Формат 2027</h3>
             <button onclick="openDesktopPicker('probnik')" class="text-[11px] font-black text-[#225D49] underline">Все варианты →</button>
           </div>
           <div id="deskQuickVariants" class="flex flex-col gap-1.5"></div>
@@ -2811,7 +2935,7 @@
           <button onclick="confirmExitSheet()" class="comic-btn bg-[#F4E6CC] px-2.5 py-1 text-xs font-black shrink-0">← Назад</button>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
-              <h2 id="sheetTitle" class="text-sm lg:text-base font-black truncate">Вариант 1 (2027 ФИПИ)</h2>
+              <h2 id="sheetTitle" class="text-sm lg:text-base font-black truncate">Тренировочный вариант 1 (2027)</h2>
               <span id="sheetModeBadge" class="exam-lock-pill hidden">🔒 ЭКЗАМЕН</span>
             </div>
             <p id="sheetSubMeta" class="text-[10px] font-bold opacity-75 truncate">Режим «Весь лист» • автосохранение включено</p>
@@ -2898,7 +3022,11 @@
             </div>
 
             <!-- Вкладка Формулы -->
-            <div id="sheetSideFormulasPane" class="hidden flex-1 overflow-y-auto no-scrollbar p-3 flex flex-col gap-2"></div>
+            <div id="sheetSideFormulasPane" class="hidden flex-1 flex flex-col overflow-hidden p-3">
+              <input id="sheetFormulasSearch" type="text" placeholder="🔍 Поиск формулы..." oninput="renderSheetFormulasList()" class="sheet-input w-full bg-[#FDF6E7] border-2 border-[#241C15] rounded-xl px-2.5 py-1.5 text-xs font-bold outline-none mb-2 shrink-0" />
+              <div id="sheetFormulasCats" class="flex gap-1 overflow-x-auto no-scrollbar pb-1 mb-2 shrink-0"></div>
+              <div id="sheetFormulasItems" class="flex-1 overflow-y-auto no-scrollbar flex flex-col gap-2"></div>
+            </div>
           </div>
         </aside>
       </div>
@@ -3062,7 +3190,7 @@
           <select id="selCoverYear" onchange="setCoverYear(this.value === 'all' ? 'all' : Number(this.value))" class="comic-select flex-1">
             <option value="all">Все годы</option>
             <option value="2026">📘 2026</option>
-            <option value="2027" selected>🔥 2027 ФИПИ</option>
+            <option value="2027" selected>🔥 Формат 2027</option>
           </select>
           <select id="selCoverTrack" onchange="setProfileTrack(this.value)" class="comic-select flex-1">
             <option value="gentleman">🎯 до 80 б.</option>
@@ -3086,6 +3214,7 @@
         <button id="btnStartNotebook" onclick="startNotebookSession()" class="comic-btn w-full py-3 text-sm font-black bg-[#225D49] text-[#FDF6E7] shrink-0">
           Открыть тетрадь и решать →
         </button>
+        <p class="text-[9.5px] font-bold opacity-60 text-center mt-1.5 shrink-0">Авторские тренировочные аналоги по структуре спецификации ЕГЭ/ОГЭ 2027</p>
       </div>
     </div>
 
@@ -3498,6 +3627,10 @@
           <button type="button" onclick="copyReferralLink()" class="px-2.5 py-1.5 rounded-lg bg-[#F4E6CC] border-2 border-[#241C15] text-[10px] font-black shrink-0">Ссылка</button>
         </div>
 
+        <div class="p-2.5 mb-3 rounded-xl border border-[#241C15]/25 bg-[#FDF6E7]/60 text-[10px] font-bold opacity-75 leading-snug">
+          📘 <b>О базе заданий:</b> все тренировочные варианты и задания являются авторскими аналогами, составленными по открытой структуре и критериям спецификации ЕГЭ/ОГЭ 2027.
+        </div>
+
         <button onclick="closeModal('modalSettings')" class="comic-btn w-full py-2.5 text-xs font-black bg-[#F5A623] text-[#241C15]">Готово</button>
       </div>
     </div>
@@ -3573,11 +3706,13 @@
 
     <!-- ==================== МОДАЛКА 9: ШПАРГАЛКА ==================== -->
     <div id="modalFormulas" class="modal-backdrop" onclick="closeOnBackdrop(event, 'modalFormulas')">
-      <div class="comic-card w-full max-h-[82%] flex flex-col p-4 overflow-hidden">
-        <div class="flex items-center justify-between mb-2.5 shrink-0">
-          <h3 id="formulasTitle" class="text-base font-black">Шпаргалка • Математика</h3>
+      <div class="comic-card w-full max-h-[86%] flex flex-col p-4 overflow-hidden">
+        <div class="flex items-center justify-between mb-2 shrink-0">
+          <h3 id="formulasTitle" class="text-base font-black">Справочник формул • Математика</h3>
           <button onclick="closeModal('modalFormulas')" class="comic-btn bg-[#F4E6CC] w-8 h-8 flex items-center justify-center text-xs font-black">✕</button>
         </div>
+        <input id="formulasModalSearch" type="text" placeholder="🔍 Поиск формулы (например: конус, логарифм, Виета)..." oninput="renderFormulasInto('formulasList', currentFormulasIsEng(), formulasModalCat, this.value)" class="sheet-input w-full bg-[#FDF6E7] border-2 border-[#241C15] rounded-xl px-3 py-1.5 text-xs font-bold outline-none mb-2 shrink-0" />
+        <div id="formulasModalCats" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1 mb-2 shrink-0"></div>
         <div id="formulasList" class="flex-1 overflow-y-auto no-scrollbar flex flex-col gap-2"></div>
       </div>
     </div>
@@ -4633,31 +4768,53 @@
     // ==================== 4. ЗАГРУЗКА БАЗЫ ЗАДАНИЙ И ВСТРОЕННЫЙ FALLBACK ====================
     const FALLBACK_TASKS = [
       {
-        id: "fb_1", exam: "ЕГЭ Профиль", variant: "Вариант 1 (Ященко 2026)", subject: "math", kim: 1, topic: "Планиметрия",
-        text: "В равнобедренном треугольнике ABC с основанием AC провели биссектрису AF. Найдите угол AFC, если угол ABC равен 76°. Ответ дайте в градусах.",
-        svg: "iso_tri_bisector", answer: ["102"],
-        hint: "∠A = ∠C = (180° − 76°)/2 = 52°. Биссектриса делит ∠A пополам ⇒ ∠FAC = 26°.",
-        solution: "В △AFC: ∠AFC = 180° − 26° − 52° = 102°."
+        id: "fb_1", exam: "ЕГЭ Профиль", variant: "Тренировочный вариант 1 (2026)", subject: "math", kim: 1, topic: "Планиметрия",
+        text: "В равнобедренном треугольнике ABC с основанием AC проведена биссектриса AF. Найдите величину угла AFC (в градусах), если угол ABC равен 68°.",
+        svg: "iso_tri_bisector", answer: ["96"],
+        hint: "∠A = ∠C = (180° − 68°)/2 = 56°. Биссектриса делит ∠A пополам ⇒ ∠FAC = 28°.",
+        solution: "В △AFC: ∠AFC = 180° − 28° − 56° = 96°."
       },
       {
-        id: "fb_2", exam: "ЕГЭ Профиль", variant: "Вариант 1 (Ященко 2026)", subject: "math", kim: 2, topic: "Векторы",
-        text: "Даны векторы a(−3; 2) и b(−1; −9). Найдите длину вектора 3a − 2b.",
-        answer: ["25"], hint: "3a − 2b = (−7; 24). Длина = √(49 + 576).", solution: "√625 = 25."
+        id: "fb_2", exam: "ЕГЭ Профиль", variant: "Тренировочный вариант 1 (2026)", subject: "math", kim: 2, topic: "Векторы",
+        text: "Даны векторы a(−2; 3) и b(1; −3). Вычислите длину вектора 3a − 2b.",
+        answer: ["17"], hint: "3a − 2b = (−8; 15). Длина = √(64 + 225).", solution: "√289 = 17."
       },
       {
-        id: "fb_3", exam: "ЕГЭ Профиль", variant: "Вариант 1 (Ященко 2026)", subject: "math", kim: 7, topic: "Выражения",
-        text: "Найдите log_a(a⁴ / b⁵), если log_a(b) = 15.",
-        answer: ["-71"], hint: "4·log_a(a) − 5·log_a(b).", solution: "4 − 75 = −71."
+        id: "fb_3", exam: "ЕГЭ Профиль", variant: "Тренировочный вариант 1 (2026)", subject: "math", kim: 7, topic: "Выражения",
+        text: "Вычислите значение выражения log_a(a⁵ / b⁴), если известно, что log_a(b) = 12.",
+        answer: ["-43"], hint: "5·log_a(a) − 4·log_a(b).", solution: "5 − 48 = −43."
       },
       {
         id: "fb_4", exam: "ЕГЭ", subject: "eng", kim: 19, topic: "Грамматика",
-        text: "When I arrived at the station, the train ___ (ALREADY / LEAVE).",
-        answer: ["had already left", "hadalreadyleft"], hint: "Нужен Past Perfect.", solution: "had already left"
+        text: "By the time we got to the cinema, the movie ___ (ALREADY / START).",
+        answer: ["had already started", "hadalreadystarted"], hint: "Нужен Past Perfect.", solution: "had already started"
       }
     ];
 
     let allTasks = [...FALLBACK_TASKS];
     let tasksSourceLabel = "встроенная база";
+
+    function sanitizeVariantName(rawVariant, yearFallback = 2027) {
+      if (!rawVariant) return "";
+      let v = String(rawVariant).trim();
+      const hasThirdParty = /ященко|статград|ларин|лысенко|мальцев|национальное образование|решу\s*егэ/i.test(v);
+      if (hasThirdParty) {
+        const numMatch = v.match(/вариант\s*№?\s*(\d+)/i);
+        const yearMatch = v.match(/(202\d)/);
+        const yr = yearMatch ? yearMatch[1] : String(yearFallback || 2027);
+        const isOge = /огэ/i.test(v);
+        if (numMatch) {
+          return `Тренировочный вариант ${numMatch[1]} (${isOge ? "ОГЭ " : ""}${yr})`;
+        }
+        v = v
+          .replace(/\s*\([^)]*(?:ященко|статград|ларин|лысенко|мальцев|национальное образование)[^)]*\)/gi, "")
+          .replace(/ященко|статград|ларин|лысенко|мальцев|национальное образование/gi, "")
+          .replace(/\s{2,}/g, " ")
+          .trim();
+        return v ? `${v} (${yr})` : `Тренировочный вариант (${yr})`;
+      }
+      return v;
+    }
 
     async function loadTasksDatabase() {
       const merged = [];
@@ -4669,20 +4826,27 @@
         } catch (e) { return null; }
       };
       const [d26, d27, do27] = await Promise.all([
-        fetchJson("./tasks.json?v=3.2"),
-        fetchJson("./tasks_2027.json?v=2027.5"),
-        fetchJson("./tasks_oge_2027.json?v=oge2027.2")
+        fetchJson("./tasks.json?v=3.3"),
+        fetchJson("./tasks_2027.json?v=2027.6"),
+        fetchJson("./tasks_oge_2027.json?v=oge2027.3")
       ]);
+      const pushNormalized = (list, yr) => {
+        list.forEach((t) => {
+          const norm = { year: yr, ...t };
+          if (norm.variant) norm.variant = sanitizeVariantName(norm.variant, norm.year || yr);
+          merged.push(norm);
+        });
+      };
       if (d26 && Array.isArray(d26.tasks) && d26.tasks.length > 0) {
-        d26.tasks.forEach((t) => merged.push({ year: 2026, ...t }));
+        pushNormalized(d26.tasks, 2026);
         sources.push("2026");
       }
       if (d27 && Array.isArray(d27.tasks) && d27.tasks.length > 0) {
-        d27.tasks.forEach((t) => merged.push({ year: 2027, ...t }));
+        pushNormalized(d27.tasks, 2027);
         sources.push("ЕГЭ 2027");
       }
       if (do27 && Array.isArray(do27.tasks) && do27.tasks.length > 0) {
-        do27.tasks.forEach((t) => merged.push({ year: 2027, ...t }));
+        pushNormalized(do27.tasks, 2027);
         sources.push("ОГЭ 2027");
       }
 
@@ -5534,7 +5698,7 @@
               <button onclick="startMistakesSession()" class="comic-btn w-full p-3 bg-[#DF4B3B] text-[#FDF6E7] flex items-center justify-between text-left">
                 <div>
                   <p class="text-sm font-black leading-tight">🩹 Работа над ошибками</p>
-                  <p class="text-[11px] font-bold opacity-90 mt-0.5">Закрой свои промахи • награда x2</p>
+                  <p class="text-[11px] font-bold opacity-90 mt-0.5">Закрой промахи • восстанови прогноз (+3 🪙)</p>
                 </div>
                 <span class="px-2.5 py-1 rounded-xl bg-[#241C15] text-[#F5A623] text-xs font-black shrink-0">${validMistakes.length} шт.</span>
               </button>
@@ -5576,7 +5740,7 @@
         <div class="flex flex-col gap-2 mb-2.5">
           <div class="grid grid-cols-2 gap-1.5">
             <button type="button" onclick="setCoverLayoutMode('sheet')" class="comic-btn py-1.5 px-2 text-[11px] font-black ${coverLayoutMode === "sheet" ? "bg-[#F5A623] text-[#241C15]" : "bg-[#FDF6E7]"}">
-              📄 Весь лист (как Решу ЕГЭ)
+              📄 Весь лист (все задачи подряд)
             </button>
             <button type="button" onclick="setCoverLayoutMode('focus')" class="comic-btn py-1.5 px-2 text-[11px] font-black ${coverLayoutMode === "focus" ? "bg-[#F5A623] text-[#241C15]" : "bg-[#FDF6E7]"}">
               🎯 По одной задаче
@@ -5598,7 +5762,7 @@
         <div class="comic-card-alt p-2.5 mb-2.5 bg-[#FFF3D1] flex items-center justify-between gap-2">
           <div class="min-w-0">
             <p class="text-[10px] font-black text-[#DF4B3B] uppercase">⏳ Есть незавершённый лист</p>
-            <p class="text-xs font-black truncate">${escapeHtml(draft.title || "Вариант")}</p>
+            <p class="text-xs font-black truncate">${escapeHtml(sanitizeVariantName(draft.title || "Вариант"))}</p>
           </div>
           <button type="button" onclick="closeModal('modalCover'); resumeSavedSheetDraft();" class="comic-btn px-2.5 py-1 text-[10px] font-black bg-[#225D49] text-[#FDF6E7] shrink-0">Продолжить →</button>
         </div>
@@ -5640,7 +5804,7 @@
         } else {
           sectionsHtml = `
             ${vars2027.length ? `
-              <p class="text-[10px] font-black uppercase tracking-wider text-[#225D49] mt-1">🔥 Актуальные варианты 2027 ФИПИ (${vars2027.length})</p>
+              <p class="text-[10px] font-black uppercase tracking-wider text-[#225D49] mt-1">🔥 Авторские варианты • Формат 2027 (${vars2027.length})</p>
               ${vars2027.map((v) => buildVariantBtn(v, tasks2027)).join("")}
             ` : ""}
             ${varsArchive.length ? `
@@ -6126,12 +6290,15 @@
         if (wasMistake) state.mistakesFixed = (state.mistakesFixed || 0) + 1;
         state.mistakes = state.mistakes.filter((id) => id !== t.id);
 
+        // Анти-абуз: за отработку ранее заваленной ошибки платим строго МЕНЬШЕ (3 🪙 без x2-множителей),
+        // чтобы выгоднее было честно решать новые бланки и варианты с первого раза (5–8 🪙)!
+        const isMistakeRetry = sessionIsMistakes || wasMistake;
         const baseReward = isNewSolve
-          ? (sessionIsBlitz ? 6 : (sessionIsMistakes ? 10 : 5))
+          ? (isMistakeRetry ? 3 : (sessionIsBlitz ? 6 : 5))
           : 1;
-        const mult = (isNewSolve && sessionCombo >= 3) ? 2 : 1;
+        const mult = (isNewSolve && !isMistakeRetry && sessionCombo >= 3) ? 2 : 1;
         let x2Used = false;
-        if (isNewSolve && (state.x2Left || 0) > 0) {
+        if (isNewSolve && !isMistakeRetry && (state.x2Left || 0) > 0) {
           state.x2Left--;
           x2Used = true;
         }
@@ -6180,9 +6347,11 @@
           kim: t.kim, topic: t.topic, got: 1, max: 1, ok: true, userAns: userVal, rightAns: t.answer[0]
         });
 
-        setStudyEmotion("happy", sessionCombo >= 3
-          ? `🔥 FEVER x2! +${reward} 🪙 в копилку, отличный темп!`
-          : `Чётко! +${reward} 🪙 в Копилку монет.`);
+        setStudyEmotion("happy", isMistakeRetry
+          ? `🩹 Ошибка закрыта! +${reward} 🪙 и точность по КИМ восстановлена.`
+          : (sessionCombo >= 3
+            ? `🔥 FEVER x2! +${reward} 🪙 в копилку, отличный темп!`
+            : `Чётко! +${reward} 🪙 в Копилку монет.`));
 
         const solBox = document.getElementById("studySolutionBox");
         solBox.innerHTML = `<span class="text-[#1E7E4E]">✓ Верно (${t.answer[0]})!</span><br/>${t.solution || ""}`;
@@ -6468,11 +6637,11 @@ ${t.text}
           <span class="font-black text-xs text-[#1C2B3E]">🤖 Вердикт ИИ-эксперта</span>
           <span class="px-2 py-0.5 rounded-lg border-2 border-[#241C15] text-[#FDF6E7] text-xs font-black shrink-0" style="background:${badgeColor};">${res.points} / ${maxP} б.</span>
         </div>
-        <p class="font-black text-xs mb-1.5" style="color:${badgeColor};">${escapeHtml(res.verdict)}</p>
+        <p class="font-black text-xs mb-1.5" style="color:${badgeColor};">${formatAiMathText(res.verdict, true)}</p>
         <div class="space-y-1 text-[11px] mb-2">
-          <p><b class="text-[#1E7E4E]">✅ Верно:</b> ${escapeHtml(res.good)}</p>
-          <p><b class="text-[#DF4B3B]">📌 Пометки:</b> ${escapeHtml(res.issues)}</p>
-          <p><b class="text-[#29528F]">💡 Совет:</b> ${escapeHtml(res.tip)}</p>
+          <p><b class="text-[#1E7E4E]">✅ Верно:</b> ${formatAiMathText(res.good, true)}</p>
+          <p><b class="text-[#DF4B3B]">📌 Пометки:</b> ${formatAiMathText(res.issues, true)}</p>
+          <p><b class="text-[#29528F]">💡 Совет:</b> ${formatAiMathText(res.tip, true)}</p>
         </div>
         <details class="bg-[#F4E6CC] p-2 rounded-lg border border-[#241C15] text-[11px] mb-2">
           <summary class="font-black cursor-pointer">📘 Эталонный ответ и критерии ФИПИ</summary>
@@ -7042,8 +7211,9 @@ ${t.text}
         const hintText = await callGeminiAPI([{ role: "user", parts: [{ text: userText }] }], sys);
 
         if (hintText && currentTask() && currentTask().id === t.id) {
-          aiHintCache[t.id] = hintText;
-          setStudyEmotion("idle", "💡 " + hintText);
+          const cleanHint = formatAiMathText(hintText, false);
+          aiHintCache[t.id] = cleanHint;
+          setStudyEmotion("idle", "💡 " + cleanHint);
           return;
         }
       }
@@ -7633,20 +7803,56 @@ ${t.text}
       roomBanterTimers = [];
       stopTypewriter("roomBubbleCatText", false);
       stopTypewriter("roomBubbleFoxText", false);
+      stopTypewriter("deskBubbleCatText", false);
+      stopTypewriter("deskBubbleFoxText", false);
       const bCat = document.getElementById("roomBubbleCat");
       const bFox = document.getElementById("roomBubbleFox");
       if (bCat) { bCat.classList.remove("visible"); bCat.classList.add("hidden"); }
       if (bFox) { bFox.classList.remove("visible"); bFox.classList.add("hidden"); }
+      const dLines = document.getElementById("deskDialogueLines");
+      const dIdle = document.getElementById("deskDialogueIdle");
+      if (dLines) { dLines.innerHTML = ""; dLines.classList.add("hidden"); }
+      if (dIdle) dIdle.classList.remove("hidden");
     }
 
     function showCharacterBubble(who, text, useTypewriter = true) {
+      const label = who === "cat" ? "🐱 Кот" : "🦊 Лего-лис";
+
+      // На ПК (>= 900px) выводим диалог в нижнюю док-панель под комнатой — ничего не перекрывает лица
+      if (window.innerWidth >= 900) {
+        const dLines = document.getElementById("deskDialogueLines");
+        const dIdle = document.getElementById("deskDialogueIdle");
+        if (dLines) {
+          if (dIdle) dIdle.classList.add("hidden");
+          dLines.classList.remove("hidden");
+          const rowId = who === "cat" ? "deskBubbleCat" : "deskBubbleFox";
+          const textId = who === "cat" ? "deskBubbleCatText" : "deskBubbleFoxText";
+          let row = document.getElementById(rowId);
+          if (!row) {
+            row = document.createElement("div");
+            row.id = rowId;
+            row.className = "desk-dock-line";
+            dLines.appendChild(row);
+          }
+          row.innerHTML = `<span class="speech-tag ${who}">${label}</span><span id="${textId}" class="flex-1 min-w-0"></span>`;
+          if (useTypewriter) {
+            runTypewriter(textId, text, who, 18);
+          } else {
+            const tEl = document.getElementById(textId);
+            if (tEl) tEl.textContent = text;
+          }
+          const dock = document.getElementById("deskRoomDialogueDock");
+          if (dock) dock.scrollTop = dock.scrollHeight;
+          return;
+        }
+      }
+
       const id = who === "cat" ? "roomBubbleCat" : "roomBubbleFox";
       const textId = who === "cat" ? "roomBubbleCatText" : "roomBubbleFoxText";
       const el = document.getElementById(id);
       const stack = document.getElementById("roomBanterStack");
       if (!el) return;
 
-      const label = who === "cat" ? "🐱 Кот" : "🦊 Лего-лис";
       el.innerHTML = `<span class="speech-tag ${who}">${label}</span><div id="${textId}"></div>`;
       if (stack && el.classList.contains("hidden")) {
         stack.appendChild(el);
@@ -7818,10 +8024,16 @@ ${t.text}
 
     function showRoomBubble(text, left = "12px", right = "auto") {
       clearRoomBanter();
+      if (window.innerWidth >= 900) {
+        showCharacterBubble("cat", text, false);
+        clearTimeout(window._bubbleTimer);
+        window._bubbleTimer = setTimeout(() => clearRoomBanter(), 4200);
+        return;
+      }
       const b = document.getElementById("roomBubble");
       b.style.left = left;
       b.style.right = right;
-      b.style.top = "86px";
+      b.style.top = "78px";
       b.textContent = text;
       b.classList.add("visible");
       clearTimeout(window._bubbleTimer);
@@ -9524,37 +9736,147 @@ ${t.text}
       SFX.penClick();
     }
 
+    // ==================== ПОЛНЫЙ СПРАВОЧНИК ФОРМУЛ ЕГЭ / ОГЭ ====================
+    const FORMULAS_CATS_MATH = [
+      { id: "all", label: "Все" },
+      { id: "planim", label: "📐 Планиметрия" },
+      { id: "stereo", label: "📦 Стереометрия" },
+      { id: "alg", label: "📊 Алгебра и лог." },
+      { id: "trig", label: "🌊 Тригонометрия" },
+      { id: "deriv", label: "📈 Производная" },
+      { id: "prob", label: "🎲 Вероятн. и вект." },
+      { id: "econ", label: "💰 Текст и экон." }
+    ];
+
+    const FORMULAS_CATS_ENG = [
+      { id: "all", label: "Все" },
+      { id: "tenses", label: "⏱ Времена" },
+      { id: "grammar", label: "📘 Грамматика" },
+      { id: "word", label: "✍️ Лексика и эссе" }
+    ];
+
+    const FORMULAS_DB_MATH = [
+      // ПЛАНИМЕТРИЯ
+      { cat: "planim", t: "Площадь треугольника (все 5 формул)", b: "S = ½·a·h\nS = ½·a·b·sin γ\nS = p·r  (p = (a+b+c)/2 — полупериметр)\nS = (a·b·c) / (4R)\nФормула Герона: S = √(p(p−a)(p−b)(p−c))" },
+      { cat: "planim", t: "Теоремы синусов и косинусов", b: "Т. синусов: a / sin A = b / sin B = c / sin C = 2R\nТ. косинусов: c² = a² + b² − 2ab·cos C" },
+      { cat: "planim", t: "Прямоугольный треугольник", b: "Пифагор: a² + b² = c²;  S = ½·a·b = ½·c·h\nВысота к гипотенузе: h = √(a_c · b_c) = (a·b)/c\nМедиана к гипотенузе: m_c = c/2 = R\nРадиус вписанной окружности: r = (a + b − c) / 2\nКатет против 30° равен половине гипотенузы." },
+      { cat: "planim", t: "Равносторонний треугольник (сторона a)", b: "h = (a√3)/2;  S = (a²√3)/4\nR = a/√3 = (2/3)h;  r = a/(2√3) = (1/3)h;  R = 2r" },
+      { cat: "planim", t: "Биссектриса, медиана и средняя линия", b: "Средняя линия ∥ основанию и равна его половине; отсекает △ с S_мал = ¼·S_бол.\nМедианы точкой пересечения делятся 2 : 1 от вершины.\nСвойство биссектрисы: делит сторону пропорционально прилежащим сторонам (a₁/b₁ = a/b)." },
+      { cat: "planim", t: "Четырёхугольники (площади)", b: "Параллелограмм: S = a·h = a·b·sin α\nТрапеция: S = ((a + b)/2)·h = m·h  (m — ср. линия)\nРомб: S = ½·d₁·d₂ = a²·sin α\nЛюбой четырёхугольник: S = ½·d₁·d₂·sin φ" },
+      { cat: "planim", t: "Окружность: углы, хорды и касательные", b: "Вписанный угол = ½ дуги = ½ центрального.\nУгол, опирающийся на диаметр = 90°.\nПересекающиеся хорды: a·b = c·d\nКасательная и секущая: t² = s_внеш · s_вся\nОтрезки касательных из одной точки равны." },
+      { cat: "planim", t: "Вписанный и описанный четырёхугольник", b: "Можно вписать в окружность ⇔ ∠A + ∠C = ∠B + ∠D = 180°.\nМожно описать около окружности ⇔ a + c = b + d (суммы противоположных сторон равны).\nПлощадь описанного многоугольника: S = p·r." },
+
+      // СТЕРЕОМЕТРИЯ
+      { cat: "stereo", t: "Призма и параллелепипед", b: "V_призмы = S_осн · h;  S_бок(прямой) = P_осн · h\nПрямоугольный параллелепипед: V = a·b·c;  d² = a² + b² + c²\nКуб (ребро a): V = a³;  S_полн = 6a²;  d = a√3" },
+      { cat: "stereo", t: "Пирамида", b: "V = ⅓ · S_осн · h\nПравильная пирамида: S_бок = ½ · P_осн · l  (l — апофема)\nУсечённая пирамида: V = ⅓·h·(S₁ + S₂ + √(S₁·S₂))" },
+      { cat: "stereo", t: "Цилиндр", b: "V = π·R²·h\nS_бок = 2π·R·h\nS_полн = 2π·R·h + 2π·R² = 2πR(h + R)" },
+      { cat: "stereo", t: "Конус (образующая l² = R² + h²)", b: "V = ⅓ · π·R²·h\nS_бок = π·R·l\nS_полн = π·R·(l + R)" },
+      { cat: "stereo", t: "Шар и сфера", b: "V_шара = (4/3)·π·R³\nS_сферы = 4π·R²\nШар вписан в цилиндр: h_цил = 2R ⇒ V_шара = (2/3)·V_цил!\nШар вписан в куб: a = 2R." },
+      { cat: "stereo", t: "Подобие в пространстве (масштаб k)", b: "Если все линейные размеры изменились в k раз:\n• Площади (S_бок, S_полн, S_сеч) меняются в k² раз.\n• Объём (V) меняется в k³ раз.\nЕсли изменился только R цилиндра/конуса в k раз ⇒ V меняется в k² раз!" },
+
+      // АЛГЕБРА И ЛОГАРИФМЫ
+      { cat: "alg", t: "Формулы сокращённого умножения (ФСУ)", b: "(a ± b)² = a² ± 2ab + b²\na² − b² = (a − b)(a + b)\n(a ± b)³ = a³ ± 3a²b + 3ab² ± b³\na³ ± b³ = (a ± b)(a² ∓ ab + b²)" },
+      { cat: "alg", t: "Квадратное уравнение и теорема Виета", b: "ax² + bx + c = 0;  D = b² − 4ac;  x = (−b ± √D) / (2a)\nРазложение: ax² + bx + c = a(x − x₁)(x − x₂)\nТеорема Виета: x₁ + x₂ = −b/a;  x₁ · x₂ = c/a" },
+      { cat: "alg", t: "Свойства степеней и корней", b: "aⁿ·aᵐ = aⁿ⁺ᵐ;  aⁿ/aᵐ = aⁿ⁻ᵐ;  (aⁿ)ᵐ = aⁿᵐ\na⁻ⁿ = 1/aⁿ;  a⁰ = 1 (a ≠ 0);  a^(m/n) = ⁿ√(aᵐ)\nЛовушка ЕГЭ: √(a²) = |a| (НЕ просто a!)" },
+      { cat: "alg", t: "Все свойства логарифмов (a > 0, a ≠ 1, b > 0)", b: "a^(log_a b) = b;  log_a 1 = 0;  log_a a = 1\nlog_a(b·c) = log_a b + log_a c\nlog_a(b/c) = log_a b − log_a c\nlog_a(bᵏ) = k·log_a b;  log_(aᵏ)(b) = (1/k)·log_a b\nПереход к новому основанию: log_a b = log_c b / log_c a\nОбратный логарифм: log_a b = 1 / log_b a" },
+      { cat: "alg", t: "ОДЗ — чек-лист (№6, №13, №15)", b: "1. Знаменатель ≠ 0.\n2. Под чётным корнем √f(x): f(x) ≥ 0.\n3. У логарифма log_g(f): f > 0, g > 0, g ≠ 1.\n4. Уравнение √f(x) = g(x) ⇔ f(x) = g²(x) и g(x) ≥ 0." },
+      { cat: "alg", t: "Прогрессии (арифметическая и геометрическая)", b: "Арифм.: aₙ = a₁ + d(n − 1);  Sₙ = ((a₁ + aₙ)/2)·n = ((2a₁ + d(n−1))/2)·n\nГеом.: bₙ = b₁·qⁿ⁻¹;  Sₙ = b₁·(qⁿ − 1)/(q − 1)  (q ≠ 1)" },
+
+      // ТРИГОНОМЕТРИЯ
+      { cat: "trig", t: "Основные тригонометрические тождества", b: "sin²α + cos²α = 1\ntg α = sin α / cos α;  ctg α = cos α / sin α;  tg α · ctg α = 1\n1 + tg²α = 1 / cos²α;  1 + ctg²α = 1 / sin²α" },
+      { cat: "trig", t: "Таблица значений (0°, 30°, 45°, 60°, 90°)", b: "sin:  0 | ½ | √2/2 | √3/2 | 1\ncos: 1 | √3/2 | √2/2 | ½ | 0\ntg:   0 | 1/√3 | 1 | √3 | —\nПеревод: 30° = π/6, 45° = π/4, 60° = π/3, 90° = π/2, 180° = π." },
+      { cat: "trig", t: "Двойной угол и понижение степени", b: "sin 2α = 2·sin α·cos α\ncos 2α = cos²α − sin²α = 2cos²α − 1 = 1 − 2sin²α\nsin²α = (1 − cos 2α)/2;  cos²α = (1 + cos 2α)/2" },
+      { cat: "trig", t: "Формулы сложения", b: "sin(α ± β) = sin α·cos β ± cos α·sin β\ncos(α ± β) = cos α·cos β ∓ sin α·sin β" },
+      { cat: "trig", t: "🐴 Лошадиное правило (приведение)", b: "1. Смотрим на угол: π/2, 3π/2 (вертикаль) — киваем головой: «Да, меняем sin ↔ cos, tg ↔ ctg».\n   Если π, 2π (горизонталь) — мотаем: «Нет, не меняем».\n2. Ставим знак ИСХОДНОЙ функции в той четверти (считая α острым)." },
+      { cat: "trig", t: "Простейшие тригонометрические уравнения", b: "cos x = a:  x = ±arccos a + 2πk\nsin x = a:  x = arcsin a + 2πk  и  x = π − arcsin a + 2πk\ntg x = a:   x = arctg a + πk\nЧастные: sin x = 0 ⇒ πk;  cos x = 0 ⇒ π/2 + πk;  sin x = 1 ⇒ π/2 + 2πk." },
+
+      // ПРОИЗВОДНАЯ И ГРАФИКИ
+      { cat: "deriv", t: "Таблица производных (главные для ЕГЭ)", b: "(C)' = 0;  (x)' = 1;  (xⁿ)' = n·xⁿ⁻¹\n(√x)' = 1 / (2√x);  (1/x)' = −1/x²\n(eˣ)' = eˣ;  (aˣ)' = aˣ·ln a\n(ln x)' = 1/x;  (log_a x)' = 1/(x·ln a)\n(sin x)' = cos x;  (cos x)' = −sin x;  (tg x)' = 1/cos²x" },
+      { cat: "deriv", t: "Правила дифференцирования", b: "(u · v)' = u'·v + u·v'\n(u / v)' = (u'·v − u·v') / v²\nСложная функция: (f(g(x)))' = f'(g(x)) · g'(x)\nПример: (e^(2x−5))' = 2·e^(2x−5);  (ln(3x))' = 3/(3x) = 1/x." },
+      { cat: "deriv", t: "Геометрический и физический смысл", b: "Угловой коэффициент касательной: k = tg α = f'(x₀).\nЕсли прямая y = kx + b параллельна касательной ⇒ f'(x₀) = k.\nФизика: скорость v(t) = x'(t); ускорение a(t) = v'(t) = x''(t)." },
+      { cat: "deriv", t: "⛰️ Горка и ямка (№8 и №12)", b: "f'(x) > 0 ⇒ f(x) растёт;  f'(x) < 0 ⇒ f(x) убывает.\nСмена f'(x) с «+» на «−» ⇒ точка максимума (горка).\nСмена f'(x) с «−» на «+» ⇒ точка минимума (ямка).\nТочка экстремума — это x! Наибольшее/наименьшее значение — это y!" },
+      { cat: "deriv", t: "Графики функций (№11)", b: "Прямая y = kx + b: k = Δy/Δx, b — пересечение с осью Oy.\nПарабола y = ax² + bx + c: вершина x₀ = −b/(2a), c — точка на Oy.\nГипербола y = k/(x + a) + b: асимптоты x = −a и y = b." },
+
+      // ВЕРОЯТНОСТЬ И ВЕКТОРЫ
+      { cat: "prob", t: "Базовая и сложная вероятность (№4, №5)", b: "Классическая: P(A) = m / n  (0 ≤ P ≤ 1)\nПротивоположное событие: P(не A) = 1 − P(A)\nНесовместные («ИЛИ»): P(A + B) = P(A) + P(B)\nСовместные («хотя бы одно»): P(A ∪ B) = P(A) + P(B) − P(A ∩ B)\nНезависимые («И»): P(A · B) = P(A) · P(B)" },
+      { cat: "prob", t: "Векторы и координаты (№2)", b: "Вектор AB = (x_B − x_A; y_B − y_A) — из конца вычитаем начало!\nДлина: |a| = √(x² + y²)\nСкалярное произведение: a·b = x₁x₂ + y₁y₂ = |a|·|b|·cos α\nПерпендикулярны ⇔ a·b = 0\nКоллинеарны ⇔ x₁/x₂ = y₁/y₂" },
+
+      // ТЕКСТОВЫЕ И ЭКОНОМИКА
+      { cat: "econ", t: "Движение, средняя скорость и сплавы (№10)", b: "По течению: v_соб + v_теч;  против: v_соб − v_теч.\nСредняя скорость = ВЕСЬ путь / ВСЁ время (НЕ среднее арифметическое!).\nСплавы/растворы: m₁·c₁ + m₂·c₂ = (m₁ + m₂)·c_итог.\nСовместная работа: 1/t₁ + 1/t₂ = 1/t_общ." },
+      { cat: "econ", t: "Экономическая задача (№16): кредиты и вклады", b: "Увеличение на r%: умножаем на k = 1 + r/100.\nДифференцированный платёж (долг падает равномерно на S/n):\n  переплата (сумма %%) = (r/100) · S · (n + 1) / 2.\nАннуитет (равные платежи X): каждый год S_нов = S·k − X." }
+    ];
+
+    const FORMULAS_DB_ENG = [
+      { cat: "tenses", t: "Present Simple vs Continuous", b: "Present Simple (V1/Vs): факты, расписание, привычки (usually, every day).\nPresent Continuous (am/is/are + Ving): прямо сейчас, временные ситуации, планы (now, at the moment)." },
+      { cat: "tenses", t: "Past Simple vs Past Perfect", b: "Past Simple (V2 / did): законченное действие в прошлом с точным временем (yesterday, in 2020).\nPast Perfect (had + V3): действие произошло РАНЬШЕ другого действия в прошлом (by the time, before, already)." },
+      { cat: "tenses", t: "Present Perfect vs Past Simple", b: "Present Perfect (have/has + V3): важен результат сейчас, время не уточнено (already, yet, just, ever, since, for)." },
+      { cat: "grammar", t: "Conditionals (0, 1, 2, 3)", b: "0: If + Pres. Simple, Pres. Simple (факт)\n1: If + Pres. Simple, will + V1 (реальное будущее)\n2: If + Past Simple (were), would + V1 (нереальное сейчас)\n3: If + Past Perfect, would have + V3 (сожаление о прошлом)" },
+      { cat: "grammar", t: "Passive Voice (Страдательный залог)", b: "Общая формула: be (в нужном времени) + V3.\nPresent: am/is/are + V3 | Past: was/were + V3 | Future: will be + V3 | Perfect: have/has been + V3." },
+      { cat: "grammar", t: "I wish / If only & Reported Speech", b: "I wish + Past Simple (сожаление о настоящем); I wish + Past Perfect (о прошлом).\nВ косвенной речи (said/told) времена сдвигаются на шаг назад (Present → Past → Past Perfect)." },
+      { cat: "word", t: "Word Formation (№25–29)", b: "Сущ.: -tion/-sion, -ment, -ness, -ity, -ance/-ence, -er/-or/-ist.\nПрил.: -ful, -less, -ive, -ous, -al, -able/-ible, -y.\nНаречия: -ly. Отрицание: un-, in-, im-, il-, ir-, dis-." },
+      { cat: "word", t: "Linking Words (Письмо и Эссе)", b: "Начало: Firstly, To begin with | Добавление: Moreover, In addition\nКонтраст: However, On the other hand, Although\nИтог: In conclusion, To sum up, Therefore." }
+    ];
+
+    let formulasModalCat = "all";
+    let sheetFormulasCat = "all";
+
+    function currentFormulasIsEng() {
+      const t = currentTask();
+      return (t && t.subject === "eng") || (!t && state.subject === "eng");
+    }
+
+    function renderFormulaCatsInto(catsElId, isEng, activeCat, onSelectFnName) {
+      const el = document.getElementById(catsElId);
+      if (!el) return;
+      const cats = isEng ? FORMULAS_CATS_ENG : FORMULAS_CATS_MATH;
+      el.innerHTML = cats.map((c) => `
+        <button type="button" onclick="${onSelectFnName}('${c.id}')" class="formula-cat-pill ${activeCat === c.id ? "active" : ""}">
+          ${c.label}
+        </button>
+      `).join("");
+    }
+
+    function renderFormulasInto(listElId, isEng, catId, queryStr = "") {
+      const listEl = document.getElementById(listElId);
+      if (!listEl) return;
+      const db = isEng ? FORMULAS_DB_ENG : FORMULAS_DB_MATH;
+      const q = String(queryStr || "").trim().toLowerCase();
+      const filtered = db.filter((item) => {
+        if (catId && catId !== "all" && item.cat !== catId) return false;
+        if (!q) return true;
+        return item.t.toLowerCase().includes(q) || item.b.toLowerCase().includes(q);
+      });
+      if (!filtered.length) {
+        listEl.innerHTML = `<p class="text-xs font-bold opacity-70 text-center py-6">Ничего не найдено по запросу «${escapeHtml(q)}»</p>`;
+        return;
+      }
+      listEl.innerHTML = filtered.map((x) => `
+        <div class="comic-card-alt p-2.5">
+          <p class="text-xs font-black text-[#225D49] mb-1">${escapeHtml(x.t)}</p>
+          <p class="formula-card-expr opacity-90">${escapeHtml(x.b)}</p>
+        </div>
+      `).join("");
+    }
+
+    function setFormulasModalCat(catId) {
+      formulasModalCat = catId;
+      SFX.penClick();
+      const isEng = currentFormulasIsEng();
+      const q = (document.getElementById("formulasModalSearch")?.value || "");
+      renderFormulaCatsInto("formulasModalCats", isEng, formulasModalCat, "setFormulasModalCat");
+      renderFormulasInto("formulasList", isEng, formulasModalCat, q);
+    }
+
     function openFormulasModal() {
       if (isExamAiLocked()) { SFX.wrong(); return showToast("🔒 Режим экзамена: формулы откроются после сдачи!"); }
       SFX.paperFlip();
-      const t = currentTask();
-      const isEng = (t && t.subject === "eng") || (!t && state.subject === "eng");
-      document.getElementById("formulasTitle").textContent = isEng ? "Шпаргалка • Английский" : "Шпаргалка • Математика";
-      const items = isEng
-        ? [
-            { t: "Past Perfect", b: "had + V3 — действие произошло РАНЬШЕ другого действия в прошлом." },
-            { t: "Second Conditional", b: "If + Past Simple, would + V1 (нереальное условие в настоящем)." },
-            { t: "Passive Voice", b: "be (в нужном времени) + V3." },
-            { t: "Словообразование", b: "-tion/-ment (сущ.), -ive/-ful/-ous (прил.), -ly (наречие)." }
-          ]
-        : [
-            { t: "Производная и график", b: "f'(x) > 0 — функция растёт; смена с + на − — точка максимума; k касательной = tg α = f'(x₀)." },
-            { t: "Векторы", b: "|a| = √(x² + y²); a · b = x₁x₂ + y₁y₂ = |a||b|cos α." },
-            { t: "Логарифмы", b: "log_a(bc) = log_a b + log_a c; log_a(b/c) = log_a b − log_a c; a^(log_a b) = b." },
-            { t: "Тригонометрия", b: "sin²α + cos²α = 1; sin 2α = 2sin α cos α; cos 2α = cos²α − sin²α = 1 − 2sin²α." },
-            { t: "Стереометрия", b: "V_цил = πR²h; V_кон = ⅓πR²h; V_пир = ⅓S_осн·h; S_шара = 4πR²." },
-            { t: "🐴 Лошадиное правило (приведение)", b: "Если в скобке π/2 или 3π/2 — киваем головой (вертикаль): «Да, меняем sin ↔ cos». Если π или 2π — мотаем головой (горизонталь): «Нет, не меняем»." },
-            { t: "⛰️ Горка и ямка (производная)", b: "Производная идёт с «+» на «−» — это вершина горки (максимум). С «−» на «+» — дно ямки (минимум)." },
-            { t: "🐭 Биссектриса — это крыса", b: "Которая бегает по углам и делит угол пополам. А медиана — обезьяна, которая прыгает по сторонам и делит сторону пополам." },
-            { t: "📐 Тангенс — «Сверху Красиво»", b: "tg α = sin α / cos α: Синус (С) сверху, Косинус (К) снизу. Котангенс — ровно наоборот." },
-            { t: "🔄 Обратный логарифм", b: "Поменял местами основание и аргумент — переверни дробь: log_a(b) = 1 / log_b(a)." }
-          ];
-      document.getElementById("formulasList").innerHTML = items.map((x) => `
-        <div class="comic-card-alt p-2.5">
-          <p class="text-xs font-black text-[#225D49]">${x.t}</p>
-          <p class="text-[11px] font-bold mt-0.5">${x.b}</p>
-        </div>
-      `).join("");
+      const isEng = currentFormulasIsEng();
+      formulasModalCat = "all";
+      const sInp = document.getElementById("formulasModalSearch");
+      if (sInp) sInp.value = "";
+      document.getElementById("formulasTitle").textContent = isEng ? "Справочник • Английский" : "Справочник формул • Математика";
+      renderFormulaCatsInto("formulasModalCats", isEng, formulasModalCat, "setFormulasModalCat");
+      renderFormulasInto("formulasList", isEng, formulasModalCat, "");
       openModal("modalFormulas");
     }
 
@@ -9626,8 +9948,89 @@ ${t.text}
       box.scrollTop = box.scrollHeight;
     }
 
+
+    // ==================== ОЧИСТКА И ФОРМАТИРОВАНИЕ МАТЕМАТИКИ ОТ ИИ ====================
+    function formatAiMathText(raw, allowHtml = true) {
+      let s = String(raw || "");
+      const supMap = { "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹", "+": "⁺", "-": "⁻", "n": "ⁿ", "k": "ᵏ", "x": "ˣ" };
+      const subMap = { "0": "₀", "1": "₁", "2": "₂", "3": "₃", "4": "₄", "5": "₅", "6": "₆", "7": "₇", "8": "₈", "9": "₉" };
+      const toSup = (txt) => [...txt].every((ch) => supMap[ch]) ? [...txt].map((ch) => supMap[ch]).join("") : (allowHtml ? `<sup>${txt}</sup>` : `^(${txt})`);
+      const toSub = (txt) => [...txt].every((ch) => subMap[ch]) ? [...txt].map((ch) => subMap[ch]).join("") : `_${txt}`;
+
+      // 1. LaTeX команды -> читаемый Unicode
+      s = s
+        .replace(/\\left\s*/g, "")
+        .replace(/\\right\s*/g, "")
+        .replace(/\\text\{([^{}]+)\}/g, "$1")
+        .replace(/\\mathrm\{([^{}]+)\}/g, "$1")
+        .replace(/\\mathbf\{([^{}]+)\}/g, "$1")
+        .replace(/\\frac\{1\}\{2\}/g, "½")
+        .replace(/\\frac\{1\}\{3\}/g, "⅓")
+        .replace(/\\frac\{2\}\{3\}/g, "⅔")
+        .replace(/\\frac\{1\}\{4\}/g, "¼")
+        .replace(/\\frac\{3\}\{4\}/g, "¾");
+
+      // Общие дроби \frac{a}{b} и корни \sqrt{x} (2 прохода для вложенных)
+      for (let pass = 0; pass < 2; pass++) {
+        s = s.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, (_, num, den) => {
+          const n = num.trim(), d = den.trim();
+          const nClean = /^[A-Za-zА-Яа-я0-9π√²³]+$/.test(n) ? n : `(${n})`;
+          const dClean = /^[A-Za-zА-Яа-я0-9π√²³]+$/.test(d) ? d : `(${d})`;
+          return `${nClean}/${dClean}`;
+        });
+        s = s.replace(/\\sqrt\{([^{}]+)\}/g, (_, inner) => {
+          const t = inner.trim();
+          return /^[A-Za-z0-9π]+$/.test(t) ? `√${t}` : `√(${t})`;
+        });
+      }
+
+      const latexTokens = [
+        [/\\pi\b/g, "π"], [/\\alpha\b/g, "α"], [/\\beta\b/g, "β"], [/\\gamma\b/g, "γ"],
+        [/\\delta\b/g, "δ"], [/\\Delta\b/g, "Δ"], [/\\phi\b|\\varphi\b/g, "φ"], [/\\omega\b/g, "ω"],
+        [/\\cdot\b/g, "·"], [/\\times\b/g, "×"], [/\\pm\b/g, "±"], [/\\mp\b/g, "∓"],
+        [/\\leq\b|\\le\b/g, "≤"], [/\\geq\b|\\ge\b/g, "≥"], [/\\neq\b|\\ne\b/g, "≠"],
+        [/\\approx\b/g, "≈"], [/\\infty\b/g, "∞"], [/\\in\b/g, "∈"], [/\\notin\b/g, "∉"],
+        [/\\Rightarrow\b/g, "⇒"], [/\\Leftrightarrow\b/g, "⇔"], [/\\rightarrow\b|\\to\b/g, "→"],
+        [/\\angle\b/g, "∠"], [/\\triangle\b/g, "△"], [/\\circ\b/g, "°"],
+        [/\\sin\b/g, "sin"], [/\\cos\b/g, "cos"], [/\\tan\b|\\tg\b/g, "tg"], [/\\cot\b|\\ctg\b/g, "ctg"],
+        [/\\log\b/g, "log"], [/\\ln\b/g, "ln"], [/\\lg\b/g, "lg"], [/\\vec\{([^{}]+)\}/g, "$1"]
+      ];
+      for (const [rx, rep] of latexTokens) s = s.replace(rx, rep);
+
+      // 2. Убираем все знаки доллара $ и $$ (и \( \) \[ \]) вокруг формул
+      s = s.replace(/\$\$([\s\S]*?)\$\$/g, "$1");
+      s = s.replace(/\$([^$\n]+?)\$/g, "$1");
+      s = s.replace(/\\\(|\\\)|\\\[|\\\]/g, "");
+      s = s.replace(/\$/g, "");
+
+      // 3. Степени и индексы
+      s = s.replace(/\^\\circ|\^°/g, "°");
+      s = s.replace(/\^\{([^{}]+)\}/g, (_, e) => toSup(e.trim()));
+      s = s.replace(/\^([0-9n])/g, (_, e) => toSup(e));
+      s = s.replace(/_\{([^{}]+)\}/g, (_, e) => toSub(e.trim()));
+      s = s.replace(/([A-Za-zА-Яа-я])_([0-9])/g, (_, b, e) => b + toSub(e));
+
+      // 4. Заменяем заглавную кириллическую «П» в формулах на нормальную строчную «π»
+      s = s.replace(/(^|[=(\s·*\/0-9])П(?=\s*[·*\/Rrh0-9²³(]|$)/g, "$1π");
+      s = s.replace(/([0-9])П(?=\s|[·*\/Rrh²³)]|$)/g, "$1π");
+
+      // 5. Математическое умножение «*» -> «·» (не трогаем двойные звёздочки **bold**)
+      s = s.replace(/([A-Za-zА-Яа-я0-9π²³⁴⁾)])\s*\*(?!\*)\s*([A-Za-zА-Яа-я0-9π√(])/g, "$1 · $2");
+
+      if (!allowHtml) {
+        return s.replace(/\*\*([^*]+)\*\*/g, "$1").trim();
+      }
+
+      // 6. Безопасный HTML + жирный шрифт (**...**) без ломающего курсива
+      const safe = escapeHtml(s)
+        .replace(/&lt;sup&gt;([^&]+)&lt;\/sup&gt;/g, "<sup>$1</sup>")
+        .replace(/&lt;sub&gt;([^&]+)&lt;\/sub&gt;/g, "<sub>$1</sub>")
+        .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-black">$1</strong>');
+      return safe.trim();
+    }
+
     function buildAiSystemPrompt(task) {
-      const base = "Ты крутой, понятный и дружелюбный репетитор ЕГЭ/ОГЭ (Кот-компаньон). Общайся на «ты», коротко, структурированно и без воды. Всегда объясняй ПОЧЕМУ работает формула или правило, если ученик спрашивает «почему так». Не используй LaTeX-символы вроде \\frac или $ — пиши обычными читаемыми символами (√, ², π, ½, ⇒).";
+      const base = "Ты крутой, понятный и дружелюбный репетитор ЕГЭ/ОГЭ (Кот-компаньон). Общайся на «ты», коротко, структурированно и без воды. Всегда объясняй ПОЧЕМУ работает формула или правило, если ученик спрашивает «почему так». СТРОГО ЗАПРЕЩЕНО использовать LaTeX и знаки доллара $ (не пиши $H$, $R$, \\frac). Число пи пиши только строчной греческой буквой π (не «П»), умножение — точкой · (не звёздочкой *), степени — ², ³, корни — √.";
       if (!task) return base;
       return `${base}\n\nКОНТЕКСТ ТЕКУЩЕЙ ЗАДАЧИ:\nЭкзамен: ${task.exam}, КИМ №${task.kim} (${task.topic})\nУсловие: ${task.text}\nЭталонный ответ (для твоей сверки — НЕ раскрывай его сразу, если ученик просит только подсказку, но раскрой, если он прямо просит полный разбор): ${(task.answer || [])[0] || ""}\nКраткая схема решения: ${task.solution || ""}`;
     }
@@ -9643,10 +10046,7 @@ ${t.text}
         ? "self-end max-w-[85%] bg-[#225D49] text-[#FDF6E7] px-3 py-2 rounded-2xl text-xs font-bold border-2 border-[#241C15] whitespace-pre-line"
         : "self-start max-w-[88%] bg-[#FDF6E7] text-[#241C15] px-3 py-2 rounded-2xl text-xs font-bold border-2 border-[#241C15] whitespace-pre-line";
       if (role === "bot") {
-        const safe = escapeHtml(String(text || ""))
-          .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-black text-[#1C2B3E]">$1</strong>')
-          .replace(/(^|\s)\*([^*\n]+)\*(?=\s|[.,!?;:]|$)/g, '$1<em>$2</em>');
-        div.innerHTML = safe;
+        div.innerHTML = formatAiMathText(text, true);
       } else {
         div.textContent = text;
       }
@@ -10299,7 +10699,7 @@ ${t.text}
     });
 
 
-    // ==================== 13. ПК-РЕЖИМ, ТЁМНАЯ ТЕМА И «ВЕСЬ ЛИСТ» (РЕШУ ЕГЭ STYLE) ====================
+    // ==================== 13. ПК-РЕЖИМ, ТЁМНАЯ ТЕМА И «ВЕСЬ ЛИСТ» ====================
     const SHEET_DRAFT_KEY = "companion_sheet_draft_v1";
     let sheetActive = false;
     let sheetTasks = [];
@@ -10404,7 +10804,7 @@ ${t.text}
         return showToast("Задачи черновика не найдены в базе");
       }
       launchSheetSession(tasks, {
-        title: d.title,
+        title: sanitizeVariantName(d.title || "Вариант"),
         examMode: Boolean(d.examMode),
         initialAnswers: d.answers || {},
         initialFlags: d.flags || {},
@@ -10456,7 +10856,7 @@ ${t.text}
         if (draft) {
           dBanner.classList.remove("hidden");
           const filledCnt = Object.values(draft.answers || {}).filter((v) => String(v || "").trim() !== "").length;
-          document.getElementById("deskDraftTitle").textContent = (draft.examMode ? "🔒 " : "📄 ") + (draft.title || "Вариант");
+          document.getElementById("deskDraftTitle").textContent = (draft.examMode ? "🔒 " : "📄 ") + sanitizeVariantName(draft.title || "Вариант");
           document.getElementById("deskDraftMeta").textContent = `Заполнено ${filledCnt} из ${draft.taskIds.length} • автосохранение`;
         } else {
           dBanner.classList.add("hidden");
@@ -10476,7 +10876,7 @@ ${t.text}
               <div class="comic-card-alt px-3 py-2 flex items-center justify-between gap-2">
                 <div class="min-w-0">
                   <p class="text-xs font-black truncate">${escapeHtml(v)}</p>
-                  <p class="text-[10px] font-bold opacity-70">${cnt} заданий • 2027 ФИПИ</p>
+                  <p class="text-[10px] font-bold opacity-70">${cnt} заданий • Формат 2027</p>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
                   <button onclick="quickStartVariant('${safeV}', false)" class="comic-btn px-2.5 py-1 text-[10px] font-black bg-[#225D49] text-[#FDF6E7]">Решать</button>
@@ -10628,29 +11028,24 @@ ${t.text}
         : "px-2 py-1 rounded text-[10px] font-black text-[#FDF6E7]";
     }
 
+    function setSheetFormulasCat(catId) {
+      sheetFormulasCat = catId;
+      SFX.penClick();
+      renderSheetFormulasList();
+    }
+
+    function renderSheetFormulasList() {
+      const isEng = state.subject === "eng" || (sheetTasks.length > 0 && sheetTasks.every((t) => t.subject === "eng"));
+      const q = (document.getElementById("sheetFormulasSearch")?.value || "");
+      renderFormulaCatsInto("sheetFormulasCats", isEng, sheetFormulasCat, "setSheetFormulasCat");
+      renderFormulasInto("sheetFormulasItems", isEng, sheetFormulasCat, q);
+    }
+
     function renderSheetFormulasPane() {
-      const host = document.getElementById("sheetSideFormulasPane");
-      if (!host) return;
-      const items = state.subject === "eng"
-        ? [
-            { t: "Past Perfect", b: "had + V3 — действие раньше другого действия в прошлом." },
-            { t: "Second Conditional", b: "If + Past Simple, would + V1." },
-            { t: "Passive Voice", b: "be (в нужном времени) + V3." }
-          ]
-        : [
-            { t: "Производная", b: "f'(x) > 0 — функция растёт; + → − максимум; k касательной = f'(x₀)." },
-            { t: "Векторы", b: "|a| = √(x² + y²); a·b = x₁x₂ + y₁y₂ = |a||b|cos α." },
-            { t: "Логарифмы", b: "log_a(bc) = log_a b + log_a c; log_a(b) = 1 / log_b(a)." },
-            { t: "Тригонометрия", b: "sin²α + cos²α = 1; sin 2α = 2sin α cos α; cos 2α = 1 − 2sin²α." },
-            { t: "Стереометрия", b: "V_цил = πR²h; V_кон = ⅓πR²h; V_пир = ⅓S_осн·h; S_шара = 4πR²." },
-            { t: "🐴 Лошадиное правило", b: "π/2, 3π/2 — меняем sin ↔ cos; π, 2π — не меняем." }
-          ];
-      host.innerHTML = items.map((x) => `
-        <div class="comic-card-alt p-2.5">
-          <p class="text-xs font-black text-[#225D49]">${x.t}</p>
-          <p class="text-[11px] font-bold mt-0.5">${x.b}</p>
-        </div>
-      `).join("");
+      sheetFormulasCat = "all";
+      const sInp = document.getElementById("sheetFormulasSearch");
+      if (sInp) sInp.value = "";
+      renderSheetFormulasList();
     }
 
     function renderSheetNavStrip() {
@@ -11069,9 +11464,7 @@ ${t.text}
         ? "self-end max-w-[88%] bg-[#225D49] text-[#FDF6E7] px-3 py-2 rounded-2xl text-xs font-bold border-2 border-[#241C15] whitespace-pre-line"
         : "self-start max-w-[92%] bg-[#FDF6E7] text-[#241C15] px-3 py-2 rounded-2xl text-xs font-bold border-2 border-[#241C15] whitespace-pre-line";
       if (role === "bot") {
-        div.innerHTML = escapeHtml(String(text || ""))
-          .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-black">$1</strong>')
-          .replace(/(^|\s)\*([^*\n]+)\*(?=\s|[.,!?;:]|$)/g, '$1<em>$2</em>');
+        div.innerHTML = formatAiMathText(text, true);
       } else {
         div.textContent = text;
       }
