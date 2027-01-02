@@ -2536,7 +2536,7 @@
     }
 
 
-    /* ==================== ДОК-ПАНЕЛЬ ДИАЛОГА В КОМНАТЕ НА ПК ==================== */
+    /* ==================== ЖИВОЙ ДОК КОТА И МИНИ-ЧАТ В КОМНАТЕ ==================== */
     .room-canvas-wrap {
       position: relative;
       flex: 1;
@@ -2546,8 +2546,414 @@
       overflow: hidden;
     }
 
+    /* Плавающая капсула «Спросить Кота» на мобилке */
+    .mobile-ask-cat-fab {
+      position: absolute;
+      left: 50%;
+      bottom: 10px;
+      transform: translateX(-50%);
+      z-index: 28;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px 5px 6px;
+      border-radius: 999px;
+      background: rgba(253, 246, 231, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(36, 28, 21, 0.25);
+      box-shadow: 0 6px 18px rgba(18, 26, 38, 0.22);
+      color: #241C15;
+      font-size: 11.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform 0.18s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+    }
+    .mobile-ask-cat-fab:active {
+      transform: translateX(-50%) scale(0.95);
+    }
+    body.dark-ui .mobile-ask-cat-fab {
+      background: rgba(17, 25, 39, 0.88);
+      border-color: rgba(148, 163, 184, 0.28);
+      color: #F1F5F9;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42);
+    }
+    .mobile-ask-cat-fab.fab-hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-50%) translateY(8px);
+    }
+
+    .cat-mini-ava-wrap {
+      position: relative;
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+    .cat-mini-ava {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      object-fit: cover;
+      object-position: top center;
+      border: 1.5px solid rgba(34, 93, 73, 0.55);
+      background: #EFE4CE;
+      display: block;
+    }
+    body.dark-ui .cat-mini-ava {
+      border-color: rgba(86, 194, 113, 0.55);
+      background: #1C293D;
+    }
+    .cat-mini-ava.is-fox {
+      border-color: rgba(245, 166, 35, 0.75);
+    }
+    .cat-status-dot {
+      position: absolute;
+      right: -1px;
+      bottom: -1px;
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #22C55E;
+      border: 1.5px solid #FDF6E7;
+      box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55);
+      animation: catDotPulse 2.4s ease-in-out infinite;
+    }
+    body.dark-ui .cat-status-dot {
+      border-color: #131D2E;
+    }
+    @keyframes catDotPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5); }
+      50% { box-shadow: 0 0 0 4px rgba(34, 197, 94, 0); }
+    }
+
+    /* Док Кота (на мобилке — выдвижной лист снизу; на ПК — встроен под комнатой) */
     .desk-dialogue-dock {
       display: none;
+      flex-direction: column;
+      background: linear-gradient(180deg, rgba(253, 248, 236, 0.97) 0%, rgba(245, 234, 212, 0.98) 100%);
+      color: #241C15;
+      flex-shrink: 0;
+      transition: max-height 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+    body.dark-ui .desk-dialogue-dock {
+      background: linear-gradient(180deg, rgba(19, 29, 46, 0.97) 0%, rgba(13, 21, 34, 0.99) 100%);
+      color: #F1F5F9;
+    }
+
+    .cat-dock-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 11px 5px;
+      border-bottom: 1px solid rgba(36, 28, 21, 0.08);
+      flex-shrink: 0;
+    }
+    body.dark-ui .cat-dock-head {
+      border-bottom-color: rgba(148, 163, 184, 0.12);
+    }
+
+    .cat-dock-title {
+      font-size: 11.5px;
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+    }
+    .cat-dock-sub {
+      font-size: 10px;
+      font-weight: 700;
+      opacity: 0.65;
+      line-height: 1.15;
+    }
+
+    .cat-dock-iconbtn {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      border: 1px solid rgba(36, 28, 21, 0.12);
+      background: rgba(255, 253, 248, 0.65);
+      color: #241C15;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+    .cat-dock-iconbtn:hover {
+      background: rgba(34, 93, 73, 0.12);
+    }
+    .cat-dock-iconbtn:active {
+      transform: scale(0.92);
+    }
+    body.dark-ui .cat-dock-iconbtn {
+      background: rgba(30, 43, 64, 0.72);
+      border-color: rgba(148, 163, 184, 0.18);
+      color: #CBD5E1;
+    }
+    body.dark-ui .cat-dock-iconbtn:hover {
+      background: rgba(86, 194, 113, 0.16);
+      color: #F8FAFC;
+    }
+
+    .cat-dock-feed {
+      flex: 1;
+      min-height: 44px;
+      overflow-y: auto;
+      padding: 7px 11px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      scroll-behavior: smooth;
+    }
+
+    .cat-msg-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 7px;
+      animation: catMsgIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .cat-msg-row.is-user {
+      justify-content: flex-end;
+    }
+    @keyframes catMsgIn {
+      from { opacity: 0; transform: translateY(6px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .cat-msg-ava {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      object-fit: cover;
+      object-position: top center;
+      flex-shrink: 0;
+      border: 1.5px solid rgba(34, 93, 73, 0.45);
+      background: #EFE4CE;
+    }
+    .cat-msg-ava.is-fox {
+      border-color: rgba(245, 166, 35, 0.7);
+    }
+    body.dark-ui .cat-msg-ava {
+      background: #1C293D;
+    }
+
+    .cat-msg-bubble {
+      max-width: 88%;
+      padding: 6px 10px;
+      border-radius: 13px 13px 13px 4px;
+      font-size: 11.8px;
+      font-weight: 700;
+      line-height: 1.38;
+      white-space: pre-line;
+      word-break: break-word;
+      box-shadow: 0 1px 3px rgba(36, 28, 21, 0.06);
+    }
+    .cat-msg-bubble.is-cat {
+      background: rgba(255, 253, 248, 0.94);
+      border: 1px solid rgba(34, 93, 73, 0.2);
+      border-left: 3px solid #225D49;
+      color: #241C15;
+    }
+    body.dark-ui .cat-msg-bubble.is-cat {
+      background: rgba(26, 39, 59, 0.92);
+      border-color: rgba(86, 194, 113, 0.2);
+      border-left-color: #4ADE80;
+      color: #E2E8F0;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+    }
+    .cat-msg-bubble.is-fox {
+      background: rgba(255, 248, 232, 0.96);
+      border: 1px solid rgba(245, 166, 35, 0.35);
+      border-left: 3px solid #F5A623;
+      color: #241C15;
+    }
+    body.dark-ui .cat-msg-bubble.is-fox {
+      background: rgba(45, 36, 22, 0.88);
+      border-color: rgba(245, 166, 35, 0.3);
+      border-left-color: #F5A623;
+      color: #FEF3C7;
+    }
+    .cat-msg-bubble.is-user {
+      background: #225D49;
+      color: #FDF6E7;
+      border-radius: 13px 13px 4px 13px;
+      border: 1px solid rgba(18, 54, 42, 0.3);
+      max-width: 82%;
+    }
+    body.dark-ui .cat-msg-bubble.is-user {
+      background: #1F664E;
+      color: #F8FAFC;
+      border-color: rgba(86, 194, 113, 0.28);
+    }
+    .cat-msg-bubble.is-ambient {
+      background: rgba(255, 253, 248, 0.72);
+      border: 1px dashed rgba(34, 93, 73, 0.24);
+      border-left: 3px solid rgba(34, 93, 73, 0.6);
+    }
+    body.dark-ui .cat-msg-bubble.is-ambient {
+      background: rgba(23, 34, 52, 0.72);
+      border-color: rgba(148, 163, 184, 0.22);
+      border-left-color: rgba(74, 222, 128, 0.65);
+    }
+    .cat-msg-sender {
+      display: block;
+      font-size: 9.5px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      opacity: 0.68;
+      margin-bottom: 1px;
+    }
+    .cat-msg-bubble.is-cat .cat-msg-sender { color: #225D49; }
+    body.dark-ui .cat-msg-bubble.is-cat .cat-msg-sender { color: #56C271; }
+    .cat-msg-bubble.is-fox .cat-msg-sender { color: #B45309; }
+    body.dark-ui .cat-msg-bubble.is-fox .cat-msg-sender { color: #FBBF24; }
+
+    /* Анимация живого набора (3 точки) */
+    .cat-typing-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 14px;
+      padding: 0 2px;
+    }
+    .cat-typing-dots span {
+      width: 5px;
+      height: 5px;
+      border-radius: 999px;
+      background: currentColor;
+      opacity: 0.35;
+      animation: catDotBounce 1.15s ease-in-out infinite;
+    }
+    .cat-typing-dots span:nth-child(2) { animation-delay: 0.16s; }
+    .cat-typing-dots span:nth-child(3) { animation-delay: 0.32s; }
+    @keyframes catDotBounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.32; }
+      40% { transform: translateY(-3.5px); opacity: 0.95; }
+    }
+
+    /* Нижняя зона: быстрые чипы + инпут */
+    .cat-dock-foot {
+      padding: 4px 10px 8px;
+      flex-shrink: 0;
+    }
+
+    .cat-dock-chips {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      max-height: 0;
+      opacity: 0;
+      margin-bottom: 0;
+      pointer-events: none;
+      transition: max-height 0.22s ease, opacity 0.18s ease, margin-bottom 0.18s ease;
+    }
+    .cat-dock-foot:focus-within .cat-dock-chips,
+    .desk-dialogue-dock.chips-open .cat-dock-chips {
+      max-height: 30px;
+      opacity: 1;
+      margin-bottom: 6px;
+      pointer-events: auto;
+    }
+    .cat-quick-chip {
+      flex-shrink: 0;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      background: rgba(255, 253, 248, 0.85);
+      border: 1px solid rgba(36, 28, 21, 0.16);
+      color: #241C15;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+    .cat-quick-chip:hover {
+      background: #FFF3D1;
+      border-color: rgba(245, 166, 35, 0.65);
+    }
+    .cat-quick-chip:active {
+      transform: scale(0.96);
+    }
+    body.dark-ui .cat-quick-chip {
+      background: rgba(26, 39, 59, 0.88);
+      border-color: rgba(148, 163, 184, 0.22);
+      color: #CBD5E1;
+    }
+    body.dark-ui .cat-quick-chip:hover {
+      background: rgba(34, 93, 73, 0.35);
+      border-color: rgba(86, 194, 113, 0.45);
+      color: #F8FAFC;
+    }
+
+    .cat-ask-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 253, 248, 0.96);
+      border: 1.5px solid rgba(36, 28, 21, 0.2);
+      border-radius: 13px;
+      padding: 3px 4px 3px 10px;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .cat-ask-bar:focus-within {
+      border-color: #225D49;
+      box-shadow: 0 0 0 3px rgba(34, 93, 73, 0.16);
+    }
+    body.dark-ui .cat-ask-bar {
+      background: rgba(12, 19, 31, 0.92);
+      border-color: rgba(148, 163, 184, 0.24);
+    }
+    body.dark-ui .cat-ask-bar:focus-within {
+      border-color: #4ADE80;
+      box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.14);
+    }
+
+    .cat-ask-input {
+      flex: 1;
+      min-width: 0;
+      background: transparent !important;
+      border: none !important;
+      outline: none !important;
+      font-size: 12px;
+      font-weight: 700;
+      color: #241C15;
+      padding: 4px 0;
+    }
+    .cat-ask-input::placeholder {
+      color: rgba(36, 28, 21, 0.45);
+      font-weight: 700;
+    }
+    body.dark-ui .cat-ask-input {
+      color: #F8FAFC !important;
+    }
+    body.dark-ui .cat-ask-input::placeholder {
+      color: rgba(203, 213, 225, 0.46);
+    }
+
+    .cat-ask-send {
+      width: 28px;
+      height: 28px;
+      border-radius: 10px;
+      border: none;
+      background: #225D49;
+      color: #FDF6E7;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.14s ease, filter 0.15s ease, opacity 0.15s ease;
+    }
+    .cat-ask-send:hover { filter: brightness(1.1); }
+    .cat-ask-send:active { transform: scale(0.92); }
+    .cat-ask-send:disabled { opacity: 0.45; cursor: not-allowed; }
+    body.dark-ui .cat-ask-send {
+      background: #2A7A5E;
+      color: #F8FAFC;
     }
 
     @media (min-width: 900px) {
@@ -2556,60 +2962,89 @@
         flex-direction: column;
       }
 
-      /* На ПК скрываем накладывающиеся на лица пузыри — диалог идёт в нижнем доке */
+      /* На ПК диалог и мини-чат живут в элегантном нижнем доке, не закрывая героев */
       #roomBanterStack,
-      #roomBubble {
+      #roomBubble,
+      #mobileAskCatFab,
+      #roomCatCloseMobileBtn {
         display: none !important;
       }
 
       .desk-dialogue-dock {
         display: flex;
-        flex-direction: column;
-        justify-content: center;
-        gap: 6px;
-        min-height: 82px;
-        max-height: 138px;
-        overflow-y: auto;
-        padding: 9px 12px;
-        background: #FDF6E7;
-        border-top: 2.5px solid var(--ink);
-        flex-shrink: 0;
+        max-height: 186px;
+        border-top: 1.5px solid rgba(36, 28, 21, 0.16);
       }
-
       body.dark-ui .desk-dialogue-dock {
-        background: #162030;
-        border-top-color: #2D3F59;
-        color: #F1F5F9;
+        border-top-color: rgba(148, 163, 184, 0.2);
       }
-
-      .desk-dock-line {
-        display: flex;
-        align-items: flex-start;
-        gap: 8px;
-        font-size: 12px;
-        font-weight: 800;
-        line-height: 1.32;
-        animation: fadeIn 0.2s ease;
-      }
-
-      .desk-dock-line .speech-tag {
-        margin-bottom: 0;
-        margin-top: 1px;
-        flex-shrink: 0;
+      .desk-dialogue-dock.expanded {
+        max-height: 360px;
       }
     }
 
-    /* Чуть компактнее пузыри на мобилке, чтобы меньше закрывали арт */
+    /* На мобилке: элегантные полупрозрачные облачка + выдвижной чат Кота */
     @media (max-width: 899px) {
+      #roomCatExpandBtn {
+        display: none !important;
+      }
+      .desk-dialogue-dock.mobile-open {
+        display: flex;
+        position: absolute;
+        left: 8px;
+        right: 8px;
+        bottom: 8px;
+        max-height: 62%;
+        z-index: 32;
+        border-radius: 18px;
+        border: 1.5px solid rgba(36, 28, 21, 0.22);
+        box-shadow: 0 14px 36px rgba(18, 26, 38, 0.34);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        animation: catMsgIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      body.dark-ui .desk-dialogue-dock.mobile-open {
+        border-color: rgba(148, 163, 184, 0.26);
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+      }
       .room-banter-stack {
         top: 78px;
-        gap: 5px;
+        gap: 6px;
       }
       .room-banter-stack .speech-bubble {
-        max-width: 74%;
-        padding: 5px 9px;
-        font-size: 11px;
-        line-height: 1.24;
+        pointer-events: auto;
+        cursor: pointer;
+        max-width: 78%;
+        padding: 7px 11px;
+        font-size: 11.2px;
+        font-weight: 700;
+        line-height: 1.3;
+        border-width: 1.5px;
+        border-color: rgba(36, 28, 21, 0.22);
+        border-radius: 14px;
+        background: rgba(255, 253, 248, 0.92);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        box-shadow: 0 6px 18px rgba(18, 26, 38, 0.2);
+      }
+      .room-banter-stack .speech-bubble.is-cat {
+        border-left: 3px solid #225D49;
+      }
+      .room-banter-stack .speech-bubble.is-fox {
+        background: rgba(255, 248, 232, 0.94);
+        border-left: 3px solid #F5A623;
+      }
+      body.dark-ui .room-banter-stack .speech-bubble.is-cat {
+        background: rgba(19, 29, 46, 0.9);
+        color: #F1F5F9;
+        border-color: rgba(148, 163, 184, 0.24);
+        border-left-color: #4ADE80;
+      }
+      body.dark-ui .room-banter-stack .speech-bubble.is-fox {
+        background: rgba(38, 30, 19, 0.92);
+        color: #FEF3C7;
+        border-color: rgba(245, 166, 35, 0.32);
+        border-left-color: #F5A623;
       }
     }
 
@@ -2798,12 +3233,22 @@
         <span id="roomLootText">Посылка!</span>
       </button>
 
-      <!-- ОБЛАЧКО РЕПЛИКИ ПЕРСОНАЖА -->
+      <!-- ОБЛАЧКО РЕПЛИКИ ПЕРСОНАЖА (МОБИЛЬНЫЙ СЛОЙ) -->
       <div id="roomBubble" class="speech-bubble" style="left: 12px; top: 86px;"></div>
       <div id="roomBanterStack" class="room-banter-stack">
-        <div id="roomBubbleCat" class="speech-bubble is-cat hidden"></div>
-        <div id="roomBubbleFox" class="speech-bubble is-fox hidden"></div>
+        <div id="roomBubbleCat" onclick="openRoomCatDrawer()" class="speech-bubble is-cat hidden"></div>
+        <div id="roomBubbleFox" onclick="openRoomCatDrawer()" class="speech-bubble is-fox hidden"></div>
       </div>
+
+      <!-- МОБИЛЬНАЯ КАПСУЛА «СПРОСИТЬ КОТА» -->
+      <button id="mobileAskCatFab" type="button" onclick="openRoomCatDrawer()" class="mobile-ask-cat-fab" aria-label="Спросить Кота">
+        <span class="cat-mini-ava-wrap">
+          <img src="./cat_idle.png?v=6" class="cat-mini-ava" alt="Кот" onerror="this.style.display='none'" />
+          <span class="cat-status-dot"></span>
+        </span>
+        <span>Спросить Кота</span>
+        <span class="text-[10px] opacity-65">✨</span>
+      </button>
 
       <!-- СЛОЙ КИНОПЕРЕХОДОВ -->
       <div id="transitionLayer" onclick="skipTransition()">
@@ -2831,12 +3276,50 @@
       <div id="videoPreloadPool" class="hidden" aria-hidden="true"></div>
       </div>
 
-      <!-- ДОК-ПАНЕЛЬ ДИАЛОГА НА ПК (ПОД КАРТИНКОЙ — НИКОГДА НЕ ЗАКРЫВАЕТ ГЕРОЕВ) -->
-      <div id="deskRoomDialogueDock" class="desk-dialogue-dock no-scrollbar">
-        <p id="deskDialogueIdle" class="text-xs font-bold opacity-70 text-center">
-          💬 Кликни по Коту или Лису, чтобы поболтать — реплики появятся здесь
-        </p>
-        <div id="deskDialogueLines" class="hidden flex flex-col gap-1.5"></div>
+      <!-- ЖИВОЙ ДОК КОТА: РЕПЛИКИ + МИНИ-ЧАТ «СПРОСИТЬ КОТА» -->
+      <div id="deskRoomDialogueDock" class="desk-dialogue-dock">
+        <div class="cat-dock-head">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="cat-mini-ava-wrap">
+              <img src="./cat_idle.png?v=6" class="cat-mini-ava" alt="Кот" onerror="this.style.display='none'" />
+              <span class="cat-status-dot"></span>
+            </span>
+            <div class="min-w-0">
+              <p class="cat-dock-title truncate">Кот-компаньон</p>
+              <p id="roomCatStatusText" class="cat-dock-sub truncate">в комнате • готов ответить</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button id="roomCatResetBtn" type="button" onclick="resetRoomCatDock()" class="cat-dock-iconbtn hidden" title="Очистить диалог">↺</button>
+            <button id="roomCatExpandBtn" type="button" onclick="toggleRoomCatExpand()" class="cat-dock-iconbtn" title="Развернуть / свернуть">⤢</button>
+            <button id="roomCatCloseMobileBtn" type="button" onclick="closeRoomCatDrawer()" class="cat-dock-iconbtn" title="Свернуть">✕</button>
+          </div>
+        </div>
+
+        <div id="roomCatFeed" class="cat-dock-feed no-scrollbar"></div>
+
+        <div class="cat-dock-foot">
+          <div id="roomCatChips" class="cat-dock-chips no-scrollbar">
+            <button type="button" onmousedown="event.preventDefault()" onclick="askRoomCat('Составь короткий план подготовки на сегодня на 20 минут под мой прогресс')" class="cat-quick-chip">✨ План на вечер</button>
+            <button type="button" onmousedown="event.preventDefault()" onclick="askRoomCat('Назови 3 главные ловушки первой части, на которых чаще всего теряют баллы')" class="cat-quick-chip">🧠 Ловушки КИМ</button>
+            <button type="button" onmousedown="event.preventDefault()" onclick="askRoomCat('Задай мне одну короткую устную мини-задачку на разминку без ответа сразу')" class="cat-quick-chip">🎲 Мини-задачка</button>
+          </div>
+          <form class="cat-ask-bar" onsubmit="event.preventDefault(); askRoomCat();">
+            <input
+              id="roomCatInput"
+              type="text"
+              autocomplete="off"
+              placeholder="Спросить Кота о чём угодно..."
+              class="cat-ask-input"
+            />
+            <button id="roomCatSendBtn" type="submit" class="cat-ask-send" aria-label="Отправить вопрос Коту" title="Спросить (Enter)">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="19" x2="12" y2="5"></line>
+                <polyline points="5 12 12 5 19 12"></polyline>
+              </svg>
+            </button>
+          </form>
+        </div>
       </div>
       </div>
 
@@ -7109,6 +7592,9 @@ ${t.text}
       if (badge) badge.textContent = `ИИ-помощник • осталось ${left} вопр. сегодня`;
       const setEl = document.getElementById("settingsAiQuota");
       if (setEl) setEl.textContent = `Осталось ${left} вопр. на сегодня`;
+      if (typeof updateRoomCatStatus === "function" && !roomCatBusy && !charTalkBusy) {
+        updateRoomCatStatus();
+      }
     }
 
     async function testAiServer() {
@@ -7793,85 +8279,375 @@ ${t.text}
       }
     }
 
-    // ==================== ЖИВЫЕ ИИ-ДИАЛОГИ КОТА И ЛИСА В КОМНАТЕ ====================
+    // ==================== ЖИВЫЕ ИИ-ДИАЛОГИ КОТА, ЛИСА И «СПРОСИТЬ КОТА» ====================
     let charTalkBusy = false;
+    let roomCatBusy = false;
     let roomBanterHistory = [];
     let roomBanterTimers = [];
+    let roomCatHistory = [];
+    let roomCatHasDialogue = false;
+    let roomCatAmbientIdx = -1;
+    let roomCatAmbientTimer = null;
 
-    function clearRoomBanter() {
-      roomBanterTimers.forEach((t) => clearTimeout(t));
-      roomBanterTimers = [];
+    function updateRoomCatStatus(customText = "") {
+      const el = document.getElementById("roomCatStatusText");
+      if (!el) return;
+      if (customText) {
+        el.textContent = customText;
+        return;
+      }
+      const left = getAiRemaining();
+      const moodTag = state.mood === "toxic" ? "в ударе" : (state.mood === "sad" ? "скучает" : "в комнате");
+      el.textContent = `${moodTag} • ${left} вопр. сегодня`;
+    }
+
+    function updateRoomCatResetVisibility() {
+      const btn = document.getElementById("roomCatResetBtn");
+      if (btn) btn.classList.toggle("hidden", !roomCatHasDialogue);
+    }
+
+    function toggleRoomCatExpand(forceState) {
+      const dock = document.getElementById("deskRoomDialogueDock");
+      const btn = document.getElementById("roomCatExpandBtn");
+      if (!dock) return;
+      const next = typeof forceState === "boolean" ? forceState : !dock.classList.contains("expanded");
+      dock.classList.toggle("expanded", next);
+      if (btn) btn.textContent = next ? "⤡" : "⤢";
+    }
+
+    function openRoomCatDrawer() {
+      const dock = document.getElementById("deskRoomDialogueDock");
+      const fab = document.getElementById("mobileAskCatFab");
+      if (!dock) return;
+      SFX.penClick();
+      dock.classList.add("mobile-open");
+      if (fab) fab.classList.add("fab-hidden");
+      hideMobileBanterOverlay();
+      if (!roomCatHasDialogue) renderAmbientCatLine(false);
+      updateRoomCatStatus();
+      setTimeout(() => {
+        const inp = document.getElementById("roomCatInput");
+        if (inp) inp.focus();
+      }, 120);
+    }
+
+    function closeRoomCatDrawer() {
+      const dock = document.getElementById("deskRoomDialogueDock");
+      const fab = document.getElementById("mobileAskCatFab");
+      if (dock) dock.classList.remove("mobile-open");
+      if (fab) fab.classList.remove("fab-hidden");
+    }
+
+    function hideMobileBanterOverlay() {
       stopTypewriter("roomBubbleCatText", false);
       stopTypewriter("roomBubbleFoxText", false);
-      stopTypewriter("deskBubbleCatText", false);
-      stopTypewriter("deskBubbleFoxText", false);
       const bCat = document.getElementById("roomBubbleCat");
       const bFox = document.getElementById("roomBubbleFox");
       if (bCat) { bCat.classList.remove("visible"); bCat.classList.add("hidden"); }
       if (bFox) { bFox.classList.remove("visible"); bFox.classList.add("hidden"); }
-      const dLines = document.getElementById("deskDialogueLines");
-      const dIdle = document.getElementById("deskDialogueIdle");
-      if (dLines) { dLines.innerHTML = ""; dLines.classList.add("hidden"); }
-      if (dIdle) dIdle.classList.remove("hidden");
     }
 
-    function showCharacterBubble(who, text, useTypewriter = true) {
-      const label = who === "cat" ? "🐱 Кот" : "🦊 Лего-лис";
+    function getAmbientCatLines() {
+      const h = new Date().getHours();
+      const solved = (state.solvedIds || []).length;
+      const mistakes = (state.mistakes || []).length;
+      const stage = getStoryStage();
+      const lines = [];
 
-      // На ПК (>= 900px) выводим диалог в нижнюю док-панель под комнатой — ничего не перекрывает лица
-      if (window.innerWidth >= 900) {
-        const dLines = document.getElementById("deskDialogueLines");
-        const dIdle = document.getElementById("deskDialogueIdle");
-        if (dLines) {
-          if (dIdle) dIdle.classList.add("hidden");
-          dLines.classList.remove("hidden");
-          const rowId = who === "cat" ? "deskBubbleCat" : "deskBubbleFox";
-          const textId = who === "cat" ? "deskBubbleCatText" : "deskBubbleFoxText";
-          let row = document.getElementById(rowId);
-          if (!row) {
-            row = document.createElement("div");
-            row.id = rowId;
-            row.className = "desk-dock-line";
-            dLines.appendChild(row);
-          }
-          row.innerHTML = `<span class="speech-tag ${who}">${label}</span><span id="${textId}" class="flex-1 min-w-0"></span>`;
-          if (useTypewriter) {
-            runTypewriter(textId, text, who, 18);
-          } else {
-            const tEl = document.getElementById(textId);
-            if (tEl) tEl.textContent = text;
-          }
-          const dock = document.getElementById("deskRoomDialogueDock");
-          if (dock) dock.scrollTop = dock.scrollHeight;
-          return;
-        }
+      if (h >= 5 && h < 12) lines.push("Доброе утро! Свежая голова — идеальное время для пары номеров.");
+      else if (h >= 12 && h < 18) lines.push("Кофе ещё тёплый. Спроси меня любую тему или кликни по тетради.");
+      else if (h >= 18 && h < 23) lines.push("Вечерний заход — самый продуктивный. Что разберём сегодня?");
+      else lines.push("Ночной режим включён. Если застрял на формуле — пиши прямо сюда.");
+
+      if (state.mood === "toxic") {
+        lines.push("Сидим смотрим на комнату или всё-таки выбьем баллы на максимум?");
+      } else if (state.mood === "sad") {
+        lines.push("Тетрадь скучает без тебя… Спроси хоть одну формулу, разомнёмся!");
       }
 
+      if (mistakes > 0) {
+        lines.push(`В списке ошибок ждёт ${mistakes} шт. — могу разобрать любую прямо здесь.`);
+      }
+      if (solved === 0) {
+        lines.push("Кликни по нам с Лисом или задай мне любой вопрос по математике ниже.");
+      } else if (solved < 15) {
+        lines.push(`Уже решено ${solved} задач — хороший темп! Нужна подсказка или план?`);
+      } else {
+        lines.push(`Серия ${state.streak} дн., решено ${solved} задач. Чем помочь на этом витке?`);
+      }
+
+      if (stage === 0) lines.push("Будильник снова замер на 19:30… Задашь вопрос или откроем тетрадь?");
+      else if (stage >= 2) lines.push("Петля уже трещит. Спрашивай любую тему — разложим по полочкам.");
+
+      return lines;
+    }
+
+    function renderAmbientCatLine(rotate = false) {
+      const feed = document.getElementById("roomCatFeed");
+      if (!feed || roomCatHasDialogue) return;
+      const lines = getAmbientCatLines();
+      if (!lines.length) return;
+      if (rotate || roomCatAmbientIdx < 0) {
+        let next = (roomCatAmbientIdx + 1) % lines.length;
+        if (lines.length > 1 && next === roomCatAmbientIdx) next = (next + 1) % lines.length;
+        roomCatAmbientIdx = next;
+      }
+      const txt = lines[roomCatAmbientIdx % lines.length];
+      feed.innerHTML = `
+        <div class="cat-msg-row">
+          <img src="./cat_idle.png?v=6" class="cat-msg-ava" alt="Кот" onerror="this.style.display='none'" />
+          <div class="cat-msg-bubble is-cat is-ambient">${escapeHtml(txt)}</div>
+        </div>
+      `;
+    }
+
+    function startRoomAmbientLoop() {
+      renderAmbientCatLine(false);
+      updateRoomCatStatus();
+      if (roomCatAmbientTimer) clearInterval(roomCatAmbientTimer);
+      roomCatAmbientTimer = setInterval(() => {
+        const room = document.getElementById("screenRoom");
+        const inp = document.getElementById("roomCatInput");
+        if (!room || room.classList.contains("hidden")) return;
+        if (roomCatHasDialogue || roomCatBusy || charTalkBusy) return;
+        if (inp && document.activeElement === inp) return;
+        renderAmbientCatLine(true);
+      }, 28000);
+    }
+
+    function clearRoomBanter() {
+      roomBanterTimers.forEach((t) => clearTimeout(t));
+      roomBanterTimers = [];
+      hideMobileBanterOverlay();
+      stopTypewriter("deskBubbleCatText", false);
+      stopTypewriter("deskBubbleFoxText", false);
+    }
+
+    function resetRoomCatDock() {
+      SFX.penClick();
+      clearRoomBanter();
+      roomCatHistory = [];
+      roomCatHasDialogue = false;
+      roomCatBusy = false;
+      charTalkBusy = false;
+      toggleRoomCatExpand(false);
+      updateRoomCatResetVisibility();
+      updateRoomCatStatus();
+      renderAmbientCatLine(true);
+    }
+
+    function appendRoomDockMsg(who, text, opts = {}) {
+      const feed = document.getElementById("roomCatFeed");
+      if (!feed) return null;
+
+      if (!roomCatHasDialogue) {
+        feed.innerHTML = "";
+        roomCatHasDialogue = true;
+        updateRoomCatResetVisibility();
+      }
+
+      const row = document.createElement("div");
+      if (opts.id) row.id = opts.id;
+      row.className = who === "user" ? "cat-msg-row is-user" : "cat-msg-row";
+
+      if (who === "user") {
+        row.innerHTML = `<div class="cat-msg-bubble is-user">${escapeHtml(text)}</div>`;
+      } else {
+        const isFox = who === "fox";
+        const avaSrc = isFox ? "./fox_idle.png?v=6" : "./cat_idle.png?v=6";
+        const senderName = isFox ? "Лего-лис" : "Кот";
+        const bodyIdAttr = opts.textId ? ` id="${opts.textId}"` : "";
+        const innerBody = opts.typing
+          ? `<div class="cat-typing-dots"><span></span><span></span><span></span></div>`
+          : (opts.richHtml ? formatAiMathText(text, true) : escapeHtml(text));
+
+        row.innerHTML = `
+          <img src="${avaSrc}" class="cat-msg-ava ${isFox ? "is-fox" : ""}" alt="${senderName}" onerror="this.style.display='none'" />
+          <div class="cat-msg-bubble ${isFox ? "is-fox" : "is-cat"}">
+            ${opts.showSender ? `<span class="cat-msg-sender">${senderName}</span>` : ""}
+            <span${bodyIdAttr}>${opts.useTypewriter ? "" : innerBody}</span>
+          </div>
+        `;
+      }
+
+      feed.appendChild(row);
+
+      while (feed.children.length > 24) {
+        feed.removeChild(feed.firstChild);
+      }
+      feed.scrollTop = feed.scrollHeight;
+
+      if (opts.useTypewriter && opts.textId) {
+        runTypewriter(opts.textId, text, who, 16);
+      }
+      return row;
+    }
+
+    function appendRoomCatBuyButton() {
+      const feed = document.getElementById("roomCatFeed");
+      if (!feed) return;
+      const wrap = document.createElement("div");
+      wrap.className = "cat-msg-row";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "comic-btn px-3 py-1.5 text-[11px] font-black bg-[#F5A623] text-[#241C15]";
+      btn.textContent = "⚡ Открыть +10 вопросов ИИ (25 🪙)";
+      btn.onclick = () => {
+        if (state.walletRub < 25) {
+          SFX.wrong();
+          return showToast("Нужно 25 🪙 в Копилке!");
+        }
+        state.walletRub -= 25;
+        getAiRemaining();
+        state.aiUsage.extra = (state.aiUsage.extra || 0) + 10;
+        saveState();
+        SFX.coins();
+        renderHUD();
+        updateAiQuotaBadge();
+        wrap.remove();
+        appendRoomDockMsg("cat", "⚡ Готово, открыл ещё +10 вопросов на сегодня! Задавай свой вопрос.");
+      };
+      wrap.appendChild(btn);
+      feed.appendChild(wrap);
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    function buildRoomCatSystemPrompt() {
+      const stage = getStoryStage();
+      const moodDesc = state.mood === "toxic"
+        ? "слегка подкалывающий и бодрый (но добрый и поддерживающий)"
+        : (state.mood === "sad" ? "тёплый, слегка скучающий и ободряющий" : "уютный, остроумный и живой");
+      return `Ты — Кот-компаньон в зелёном худи с кружкой π, умный и дружелюбный ИИ-напарник в приложении подготовки к ЕГЭ/ОГЭ.
+Пользователь написал тебе прямо из своей комнаты подготовки и может спросить О ЧЁМ УГОДНО: формулу, объяснение темы по математике, план подготовки, мотивацию, совет по экзамену или просто поболтать.
+
+Контекст ученика:
+- Экзамен: ${state.exam} (${state.subject === "eng" ? "английский" : "математика"})
+- Серия дней: ${state.streak}, решено задач: ${(state.solvedIds || []).length}, ошибок в работе: ${(state.mistakes || []).length}
+- Сюжетный этап комнаты: ${stage}, настроение: ${moodDesc}
+
+Правила ответа:
+1. Общайся на «ты», живо и по-человечески — без канцелярита и воды.
+2. Отвечай компактно и элегантно (обычно 2–5 коротких предложений, либо аккуратный мини-список по делу, если просят план/шаги).
+3. СТРОГО ЗАПРЕЩЕНО использовать LaTeX и знаки доллара $ (никаких \frac, $x^2$). Пиши математику чистым Unicode: π, ², ³, √, ·, ≠, ≤, ≥, ⇒.
+4. Если ученик просит мини-задачку — дай одну короткую, красивую задачу уровня его экзамена и предложи написать ответ следующим сообщением.`;
+    }
+
+    async function askRoomCat(prefillText = "") {
+      if (roomCatBusy) return;
+      if (isExamAiLocked()) {
+        SFX.wrong();
+        return showToast("🔒 Режим экзамена: Кот-ИИ отключён до сдачи!");
+      }
+
+      const inp = document.getElementById("roomCatInput");
+      const q = (prefillText || (inp ? inp.value : "")).trim();
+      if (!q) {
+        if (inp) inp.focus();
+        return;
+      }
+      if (inp) inp.value = "";
+
+      SFX.penClick();
+      hideMobileBanterOverlay();
+      appendRoomDockMsg("user", q);
+
+      if (getAiRemaining() <= 0) {
+        appendRoomDockMsg("cat", "Бесплатные вопросы ИИ на сегодня закончились. Можно докупить +10 вопросов за 25 🪙 — и продолжим!");
+        appendRoomCatBuyButton();
+        return;
+      }
+
+      roomCatBusy = true;
+      const sendBtn = document.getElementById("roomCatSendBtn");
+      if (sendBtn) sendBtn.disabled = true;
+      updateRoomCatStatus("печатает…");
+
+      const typingRow = appendRoomDockMsg("cat", "", { typing: true });
+      roomCatHistory.push({ role: "user", parts: [{ text: q }] });
+      if (roomCatHistory.length > 12) roomCatHistory = roomCatHistory.slice(-12);
+
+      const reply = await callGeminiAPI(roomCatHistory, buildRoomCatSystemPrompt());
+
+      if (typingRow && typingRow.remove) typingRow.remove();
+      roomCatBusy = false;
+      if (sendBtn) sendBtn.disabled = false;
+
+      if (reply) {
+        consumeAiQuota();
+        roomCatHistory.push({ role: "model", parts: [{ text: reply }] });
+        if (roomCatHistory.length > 12) roomCatHistory = roomCatHistory.slice(-12);
+        SFX.typeBlip("cat");
+        appendRoomDockMsg("cat", reply, { richHtml: true });
+        if (window.innerWidth >= 900 && reply.length > 200) {
+          toggleRoomCatExpand(true);
+        }
+      } else {
+        roomCatHistory.pop();
+        SFX.wrong();
+        appendRoomDockMsg("cat", "Хм, сигнал из комнаты на секунду пропал — ИИ-сервер не ответил. Попробуй отправить вопрос ещё раз через пару секунд!");
+      }
+      updateRoomCatStatus();
+    }
+
+    function showCharacterBubble(who, text, useTypewriter = true, isTypingDots = false) {
+      const label = who === "cat" ? "Кот" : "Лего-лис";
+      const isFox = who === "fox";
+      const avaSrc = isFox ? "./fox_idle.png?v=6" : "./cat_idle.png?v=6";
+      const dock = document.getElementById("deskRoomDialogueDock");
+      const dockVisible = window.innerWidth >= 900 || (dock && dock.classList.contains("mobile-open"));
+
+      const rowId = `banterRow_${who}`;
+      const textId = who === "cat" ? "deskBubbleCatText" : "deskBubbleFoxText";
+      const existing = document.getElementById(rowId);
+      if (existing) existing.remove();
+      appendRoomDockMsg(who, text, {
+        id: rowId,
+        textId,
+        showSender: true,
+        typing: isTypingDots,
+        useTypewriter: dockVisible && useTypewriter && !isTypingDots
+      });
+
+      if (dockVisible) return;
+
       const id = who === "cat" ? "roomBubbleCat" : "roomBubbleFox";
-      const textId = who === "cat" ? "roomBubbleCatText" : "roomBubbleFoxText";
+      const mobTextId = who === "cat" ? "roomBubbleCatText" : "roomBubbleFoxText";
       const el = document.getElementById(id);
       const stack = document.getElementById("roomBanterStack");
       if (!el) return;
 
-      el.innerHTML = `<span class="speech-tag ${who}">${label}</span><div id="${textId}"></div>`;
+      const bodyHtml = isTypingDots
+        ? `<div class="cat-typing-dots"><span></span><span></span><span></span></div>`
+        : `<div id="${mobTextId}"></div>`;
+
+      el.innerHTML = `
+        <div class="flex items-center gap-1.5 mb-0.5">
+          <img src="${avaSrc}" class="w-4 h-4 rounded-full object-cover object-top" alt="${label}" onerror="this.style.display='none'" />
+          <span class="text-[9.5px] font-black uppercase tracking-wider opacity-75">${label}</span>
+        </div>
+        ${bodyHtml}
+      `;
       if (stack && el.classList.contains("hidden")) {
         stack.appendChild(el);
       }
       el.classList.remove("hidden");
       requestAnimationFrame(() => el.classList.add("visible"));
 
-      if (useTypewriter) {
-        runTypewriter(textId, text, who, 20);
-      } else {
-        const tEl = document.getElementById(textId);
-        if (tEl) tEl.textContent = text;
+      if (!isTypingDots) {
+        if (useTypewriter) {
+          runTypewriter(mobTextId, text, who, 18);
+        } else {
+          const tEl = document.getElementById(mobTextId);
+          if (tEl) tEl.textContent = text;
+        }
       }
     }
 
     function parseBanterReply(raw) {
       if (!raw) return null;
       const lines = raw
-        .split(/\r?\n/)
+        .split(/?
+/)
         .map((l) => l.trim())
         .filter(Boolean);
 
@@ -7934,24 +8710,29 @@ ${t.text}
     }
 
     async function tapCharacter(who, ev) {
-      if (charTalkBusy) return;
+      if (charTalkBusy || roomCatBusy) return;
       charTalkBusy = true;
       haptic("light");
       SFX.penClick();
       spawnTapSpark(ev);
 
-      // Прячем общее облачко, если оно открыто
       const genericBubble = document.getElementById("roomBubble");
       if (genericBubble) genericBubble.classList.remove("visible");
 
       clearRoomBanter();
 
+      if (!roomCatHistory.length) {
+        const feed = document.getElementById("roomCatFeed");
+        if (feed) feed.innerHTML = "";
+        roomCatHasDialogue = false;
+      }
+
       const other = who === "cat" ? "fox" : "cat";
       const firstName = who === "cat" ? "Кот" : "Лего-лис";
       const secondName = other === "cat" ? "Кот" : "Лего-лис";
 
-      // Мгновенно показываем индикатор, что персонаж «собирается с мыслями»
-      showCharacterBubble(who, "💭 ...", false);
+      updateRoomCatStatus(`${firstName} отвечает…`);
+      showCharacterBubble(who, "", false, true);
 
       const stage = getStoryStage();
       const stageDesc = {
@@ -7969,7 +8750,10 @@ ${t.text}
         : (state.mood === "sad" ? "слегка грустный и скучающий, просят вернуться к задачам" : "уютный, весёлый и живой (режим Чилл)");
 
       const recentMemo = roomBanterHistory.length
-        ? `\nНе повторяй темы из прошлых реплик:\n${roomBanterHistory.slice(-4).join("\n")}`
+        ? `
+Не повторяй темы из прошлых реплик:
+${roomBanterHistory.slice(-4).join("
+")}`
         : "";
 
       const sysPrompt = `Ты пишешь живые мини-диалоги для двух персонажей в комнате приложения подготовки к ЕГЭ:
@@ -8003,19 +8787,18 @@ ${t.text}
         if (roomBanterHistory.length > 8) roomBanterHistory.shift();
       }
 
-      // 1-я реплика (персонаж, по которому тапнули)
-      showCharacterBubble(who, banter.first, true);
+      showCharacterBubble(who, banter.first, true, false);
 
-      // 2-я реплика (ответ собеседника) — вылетает сразу после допечатывания первой
-      const firstDur = Math.min(2400, Math.max(950, banter.first.length * 22 + 350));
+      const firstDur = Math.min(2200, Math.max(850, banter.first.length * 18 + 300));
       const tReply = setTimeout(() => {
-        showCharacterBubble(other, banter.second, true);
+        showCharacterBubble(other, banter.second, true, false);
         charTalkBusy = false;
+        updateRoomCatStatus();
 
-        const secondDur = Math.min(2600, Math.max(1000, banter.second.length * 22));
+        const secondDur = Math.min(2400, Math.max(950, banter.second.length * 18));
         const tHide = setTimeout(() => {
-          clearRoomBanter();
-        }, secondDur + 4800);
+          hideMobileBanterOverlay();
+        }, secondDur + 6200);
         roomBanterTimers.push(tHide);
       }, firstDur);
 
@@ -8025,9 +8808,7 @@ ${t.text}
     function showRoomBubble(text, left = "12px", right = "auto") {
       clearRoomBanter();
       if (window.innerWidth >= 900) {
-        showCharacterBubble("cat", text, false);
-        clearTimeout(window._bubbleTimer);
-        window._bubbleTimer = setTimeout(() => clearRoomBanter(), 4200);
+        appendRoomDockMsg("cat", text, { showSender: true });
         return;
       }
       const b = document.getElementById("roomBubble");
@@ -8037,7 +8818,7 @@ ${t.text}
       b.textContent = text;
       b.classList.add("visible");
       clearTimeout(window._bubbleTimer);
-      window._bubbleTimer = setTimeout(() => b.classList.remove("visible"), 3600);
+      window._bubbleTimer = setTimeout(() => b.classList.remove("visible"), 4200);
     }
 
     // ==================== 9.5 СЮЖЕТ: «ПЕТЛЯ 29 МАЯ» ====================
@@ -10686,6 +11467,7 @@ ${t.text}
       updateSoundIcons();
       renderHUD();
       initDesktopKeyboardShortcuts();
+      startRoomAmbientLoop();
       loadTasksDatabase();
       loadStoryDatabase();
       bindCanvasEvents("scratchCanvas", () => ({ erase: scratchErasing, color: scratchColor, size: scratchErasing ? 16 : 2.6 }));
@@ -11570,6 +12352,8 @@ ${t.text}
           sessionIndex--;
           renderCurrentTask();
         } else if (e.key === "Escape") {
+          const rDock = document.getElementById("deskRoomDialogueDock");
+          if (rDock && rDock.classList.contains("mobile-open")) { closeRoomCatDrawer(); return; }
           const closable = ["modalDrawBoard", "modalAi", "modalFormulas", "modalCover", "modalProfile", "modalSettings", "modalWallet", "modalAlarm", "modalTutor", "modalLootBox"];
           for (const id of closable) {
             const el = document.getElementById(id);
